@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+:root {
+  --bordeaux-500: #4A100F;
+  --bordeaux-600: #3d0d0c;
+  --brown-500: #28120F;
+  --brown-400: #6b4a35;
+  --gold-400: #B69A50;
+  --gold-300: #d4b970;
+  --gold-500: #9a8240;
+  --cream-100: #F5F2ED;
+  --cream-200: #EBE6DE;
+  --cream-300: #D9D2C6;
+  --cream-400: #B8AE9E;
+  --cream-500: #978A76;
+}
+
+@theme {
+  --color-bordeaux-50: #fdf5f5;
+  --color-bordeaux-100: #fbe8e8;
+  --color-bordeaux-200: #f5c4c3;
+  --color-bordeaux-300: #e89a98;
+  --color-bordeaux-400: #d46b68;
+  --color-bordeaux-500: #4A100F;
+  --color-bordeaux-600: #3d0d0c;
+  --color-bordeaux-700: #2e0a09;
+  --color-bordeaux-800: #1f0706;
+  --color-bordeaux-900: #100303;
+  --color-brown-50: #faf7f5;
+  --color-brown-100: #f0e8e3;
+  --color-brown-200: #d4c4b8;
+  --color-brown-300: #a88f7a;
+  --color-brown-400: #6b4a35;
+  --color-brown-500: #28120F;
+  --color-brown-600: #1f0e0b;
+  --color-brown-700: #160a08;
+  --color-brown-800: #0d0605;
+  --color-brown-900: #050302;
+  --color-gold-50: #fbf8f0;
+  --color-gold-100: #f5ecd6;
+  --color-gold-200: #e8d5a3;
+  --color-gold-300: #d4b970;
+  --color-gold-400: #B69A50;
+  --color-gold-500: #9a8240;
+  --color-gold-600: #7a6733;
+  --color-gold-700: #5c4d26;
+  --color-gold-800: #3d3319;
+  --color-gold-900: #1f1a0d;
+  --color-cream-50: #FDFCFA;
+  --color-cream-100: #F5F2ED;
+  --color-cream-200: #EBE6DE;
+  --color-cream-300: #D9D2C6;
+  --color-cream-400: #B8AE9E;
+  --color-cream-500: #978A76;
+  --color-cream-600: #766A5A;
+  --color-cream-700: #554B3F;
+  --color-cream-800: #352D25;
+  --color-cream-900: #1A1612;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #F5F2ED;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', serif;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .gradient-hero {
+    background: linear-gradient(135deg, #4A100F 0%, #28120F 50%, #4A100F 100%);
+  }
+
+  .gradient-gold {
+    background: linear-gradient(135deg, #B69A50 0%, #d4b970 50%, #9a8240 100%);
+  }
+
+  .text-gradient-gold {
+    background: linear-gradient(135deg, #B69A50 0%, #d4b970 50%, #9a8240 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .glass-card {
+    background: rgba(245, 242, 237, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(182, 154, 80, 0.2);
+  }
+
+  .glass-card-light {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(74, 16, 15, 0.1);
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-float-delay {
+    animation: float 6s ease-in-out infinite 2s;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse-slow 4s ease-in-out infinite;
+  }
+
+  .institutional-border {
+    border: 1px solid rgba(74, 16, 15, 0.1);
+  }
+
+  .gold-accent {
+    position: relative;
+  }
+
+  .gold-accent::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #B69A50 0%, #d4b970 50%, #B69A50 100%);
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
