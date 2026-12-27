@@ -35,6 +35,22 @@ import {
   Linkedin,
 } from 'lucide-react'
 
+// Paleta de cores institucional
+const COLORS = {
+  bordeaux: '#4A100F',
+  bordeauxDark: '#3d0d0c',
+  brown: '#28120F',
+  brownLight: '#6b4a35',
+  gold: '#B69A50',
+  goldLight: '#d4b970',
+  goldDark: '#9a8240',
+  cream: '#F5F2ED',
+  creamDark: '#EBE6DE',
+  creamDarker: '#D9D2C6',
+  creamText: '#B8AE9E',
+  white: '#FFFFFF',
+}
+
 function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
@@ -151,37 +167,38 @@ function App() {
   ]
 
   return (
-    <div className="min-h-screen bg-cream-100">
+    <div className="min-h-screen" style={{ backgroundColor: COLORS.cream }}>
       {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-bordeaux-500/10">
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b" style={{ backgroundColor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(12px)', borderColor: `${COLORS.bordeaux}15` }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-lg bg-bordeaux-500 flex items-center justify-center shadow-sm">
-                <Scale className="w-5 h-5 text-gold-400" />
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center shadow-sm" style={{ backgroundColor: COLORS.bordeaux }}>
+                <Scale className="w-5 h-5" style={{ color: COLORS.gold }} />
               </div>
               <div>
-                <span className="text-xl font-bold text-bordeaux-500 tracking-tight">Decreto</span>
-                <span className="hidden sm:block text-[10px] text-brown-400 font-medium -mt-0.5 tracking-wider uppercase">República de Angola</span>
+                <span className="text-xl font-bold tracking-tight" style={{ color: COLORS.bordeaux }}>Decreto</span>
+                <span className="hidden sm:block text-[10px] font-medium -mt-0.5 tracking-wider uppercase" style={{ color: COLORS.brownLight }}>República de Angola</span>
               </div>
             </div>
 
             <div className="hidden md:flex items-center gap-8">
-              <a href="#funcionalidades" className="text-sm font-medium text-brown-500 hover:text-bordeaux-500 transition-colors">Funcionalidades</a>
-              <a href="#publico" className="text-sm font-medium text-brown-500 hover:text-bordeaux-500 transition-colors">Para Quem</a>
-              <a href="#biblioteca" className="text-sm font-medium text-brown-500 hover:text-bordeaux-500 transition-colors">Biblioteca</a>
-              <a href="#precos" className="text-sm font-medium text-brown-500 hover:text-bordeaux-500 transition-colors">Preços</a>
-              <a href="#faq" className="text-sm font-medium text-brown-500 hover:text-bordeaux-500 transition-colors">FAQ</a>
+              <a href="#funcionalidades" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>Funcionalidades</a>
+              <a href="#publico" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>Para Quem</a>
+              <a href="#biblioteca" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>Biblioteca</a>
+              <a href="#precos" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>Preços</a>
+              <a href="#faq" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>FAQ</a>
             </div>
 
             <div className="hidden md:flex items-center gap-3">
-              <a href="#download" className="px-5 py-2.5 bg-bordeaux-500 text-white text-sm font-semibold rounded-lg hover:bg-bordeaux-600 transition-all shadow-sm hover:shadow-md">
+              <a href="#download" className="px-5 py-2.5 text-white text-sm font-semibold rounded-lg transition-all shadow-sm hover:shadow-md" style={{ backgroundColor: COLORS.bordeaux }}>
                 Descarregar App
               </a>
             </div>
 
             <button
-              className="md:hidden p-2 text-bordeaux-500"
+              className="md:hidden p-2"
+              style={{ color: COLORS.bordeaux }}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -196,15 +213,16 @@ function App() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden bg-white border-t border-cream-200"
+              className="md:hidden border-t"
+              style={{ backgroundColor: COLORS.white, borderColor: COLORS.creamDark }}
             >
               <div className="px-4 py-4 space-y-3">
-                <a href="#funcionalidades" className="block py-2 text-brown-500 font-medium" onClick={() => setMobileMenuOpen(false)}>Funcionalidades</a>
-                <a href="#publico" className="block py-2 text-brown-500 font-medium" onClick={() => setMobileMenuOpen(false)}>Para Quem</a>
-                <a href="#biblioteca" className="block py-2 text-brown-500 font-medium" onClick={() => setMobileMenuOpen(false)}>Biblioteca</a>
-                <a href="#precos" className="block py-2 text-brown-500 font-medium" onClick={() => setMobileMenuOpen(false)}>Preços</a>
-                <a href="#faq" className="block py-2 text-brown-500 font-medium" onClick={() => setMobileMenuOpen(false)}>FAQ</a>
-                <a href="#download" className="block py-3 text-center bg-bordeaux-500 text-white font-semibold rounded-lg" onClick={() => setMobileMenuOpen(false)}>Descarregar App</a>
+                <a href="#funcionalidades" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Funcionalidades</a>
+                <a href="#publico" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Para Quem</a>
+                <a href="#biblioteca" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Biblioteca</a>
+                <a href="#precos" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Preços</a>
+                <a href="#faq" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>FAQ</a>
+                <a href="#download" className="block py-3 text-center text-white font-semibold rounded-lg" style={{ backgroundColor: COLORS.bordeaux }} onClick={() => setMobileMenuOpen(false)}>Descarregar App</a>
               </div>
             </motion.div>
           )}
@@ -212,16 +230,11 @@ function App() {
       </nav>
 
       {/* Hero Section */}
-      <section className="gradient-hero relative overflow-hidden pt-20">
-        {/* Decorative patterns */}
+      <section className="relative overflow-hidden pt-20" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-gold-400/5 rounded-full blur-3xl animate-pulse-slow"></div>
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-bordeaux-400/10 rounded-full blur-3xl animate-pulse-slow"></div>
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold-400/40 to-transparent"></div>
-          {/* Subtle pattern overlay */}
-          <div className="absolute inset-0 opacity-[0.03]" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23B69A50' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-          }}></div>
+          <div className="absolute top-20 left-10 w-72 h-72 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
+          <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: `${COLORS.bordeaux}15` }}></div>
+          <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `linear-gradient(90deg, transparent, ${COLORS.gold}60, transparent)` }}></div>
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
@@ -231,28 +244,28 @@ function App() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-400/10 border border-gold-400/20 mb-6">
-                <Star className="w-4 h-4 text-gold-400" />
-                <span className="text-sm font-medium text-gold-300">Plataforma Jurídica Oficial</span>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6" style={{ backgroundColor: `${COLORS.gold}15`, border: `1px solid ${COLORS.gold}30` }}>
+                <Star className="w-4 h-4" style={{ color: COLORS.gold }} />
+                <span className="text-sm font-medium" style={{ color: COLORS.goldLight }}>Plataforma Jurídica Oficial</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
                 Toda a Lei de Angola,
-                <span className="text-gradient-gold block">na Palma da Mão</span>
+                <span className="block" style={{ background: `linear-gradient(135deg, ${COLORS.gold} 0%, ${COLORS.goldLight} 50%, ${COLORS.goldDark} 100%)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>na Palma da Mão</span>
               </h1>
 
-              <p className="text-lg text-cream-300 mb-8 max-w-xl leading-relaxed">
+              <p className="text-lg mb-8 max-w-xl leading-relaxed" style={{ color: COLORS.creamDarker }}>
                 Pesquise diplomas, artigos de lei e aceda a livros jurídicos de referência. 
                 Ideal para juízes, procuradores, advogados e toda a administração pública. 
                 <strong className="text-white"> Sem livros pesados. Sem post-its.</strong>
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 mb-10">
-                <a href="#download" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gold-400 text-brown-500 font-bold rounded-lg hover:bg-gold-300 transition-all transform hover:scale-105 shadow-lg shadow-gold-400/20">
+                <a href="#download" className="inline-flex items-center justify-center gap-2 px-8 py-4 font-bold rounded-lg transition-all transform hover:scale-105 shadow-lg" style={{ backgroundColor: COLORS.gold, color: COLORS.brown, boxShadow: `0 10px 25px ${COLORS.gold}30` }}>
                   <Download className="w-5 h-5" />
                   Descarregar Grátis
                 </a>
-                <a href="#funcionalidades" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-gold-400/30 text-gold-300 font-semibold rounded-lg hover:bg-gold-400/10 transition-all">
+                <a href="#funcionalidades" className="inline-flex items-center justify-center gap-2 px-8 py-4 font-semibold rounded-lg transition-all" style={{ border: `1px solid ${COLORS.gold}40`, color: COLORS.goldLight }}>
                   Saber Mais
                   <ArrowRight className="w-5 h-5" />
                 </a>
@@ -261,7 +274,7 @@ function App() {
               <div className="flex items-center gap-6">
                 <div className="flex -space-x-3">
                   {[1,2,3,4].map((i) => (
-                    <div key={i} className="w-10 h-10 rounded-full bg-gradient-to-br from-bordeaux-400 to-brown-500 border-2 border-bordeaux-600 flex items-center justify-center text-xs font-bold text-gold-300">
+                    <div key={i} className="w-10 h-10 rounded-full border-2 flex items-center justify-center text-xs font-bold" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux}, ${COLORS.brown})`, borderColor: COLORS.bordeauxDark, color: COLORS.goldLight }}>
                       {['J', 'P', 'A', 'M'][i-1]}
                     </div>
                   ))}
@@ -269,10 +282,10 @@ function App() {
                 <div>
                   <div className="flex items-center gap-1 mb-0.5">
                     {[1,2,3,4,5].map((i) => (
-                      <Star key={i} className="w-4 h-4 text-gold-400 fill-gold-400" />
+                      <Star key={i} className="w-4 h-4 fill-current" style={{ color: COLORS.gold }} />
                     ))}
                   </div>
-                  <p className="text-sm text-cream-400">Usado por profissionais em todo Angola</p>
+                  <p className="text-sm" style={{ color: COLORS.creamText }}>Usado por profissionais em todo Angola</p>
                 </div>
               </div>
             </motion.div>
@@ -285,29 +298,29 @@ function App() {
             >
               <div className="relative">
                 {/* Phone Mockup */}
-                <div className="relative mx-auto w-72 h-[580px] bg-brown-500 rounded-[3rem] border-4 border-brown-400 shadow-2xl shadow-black/50 overflow-hidden">
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-brown-500 rounded-b-2xl z-10"></div>
-                  <div className="h-full bg-gradient-to-b from-bordeaux-500 to-brown-500 p-6 pt-10">
+                <div className="relative mx-auto w-72 h-[580px] rounded-[3rem] border-4 shadow-2xl overflow-hidden" style={{ backgroundColor: COLORS.brown, borderColor: COLORS.brownLight, boxShadow: '0 25px 50px rgba(0,0,0,0.5)' }}>
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 rounded-b-2xl z-10" style={{ backgroundColor: COLORS.brown }}></div>
+                  <div className="h-full p-6 pt-10" style={{ background: `linear-gradient(to bottom, ${COLORS.bordeaux}, ${COLORS.brown})` }}>
                     <div className="flex items-center gap-2 mb-6">
-                      <Scale className="w-6 h-6 text-gold-400" />
+                      <Scale className="w-6 h-6" style={{ color: COLORS.gold }} />
                       <span className="text-white font-bold text-lg">Decreto</span>
                     </div>
-                    <div className="bg-white/10 rounded-xl p-3 mb-4 border border-gold-400/10">
-                      <div className="flex items-center gap-2 text-white/60">
+                    <div className="rounded-xl p-3 mb-4 border" style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: `${COLORS.gold}15` }}>
+                      <div className="flex items-center gap-2" style={{ color: 'rgba(255,255,255,0.6)' }}>
                         <Search className="w-4 h-4" />
                         <span className="text-sm">Pesquisar diplomas...</span>
                       </div>
                     </div>
                     <div className="space-y-3">
                       {['Constituição da República', 'Código Penal', 'Código Civil', 'Lei do Trabalho'].map((item, i) => (
-                        <div key={i} className="bg-white/10 rounded-lg p-3 border border-gold-400/10">
+                        <div key={i} className="rounded-lg p-3 border" style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: `${COLORS.gold}15` }}>
                           <p className="text-white text-sm font-medium">{item}</p>
-                          <p className="text-gold-400/60 text-xs mt-1">Actualizado 2024</p>
+                          <p className="text-xs mt-1" style={{ color: `${COLORS.gold}80` }}>Actualizado 2024</p>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-4 bg-gold-400/10 rounded-lg p-3 border border-gold-400/20">
-                      <p className="text-gold-300 text-xs font-medium">📚 200+ livros disponíveis</p>
+                    <div className="mt-4 rounded-lg p-3 border" style={{ backgroundColor: `${COLORS.gold}15`, borderColor: `${COLORS.gold}30` }}>
+                      <p className="text-xs font-medium" style={{ color: COLORS.goldLight }}>📚 200+ livros disponíveis</p>
                     </div>
                   </div>
                 </div>
@@ -322,7 +335,7 @@ function App() {
 
                 <div className="absolute -bottom-4 -left-4 glass-card rounded-xl p-3 animate-float-delay">
                   <div className="flex items-center gap-2">
-                    <Clock className="w-5 h-5 text-gold-400" />
+                    <Clock className="w-5 h-5" style={{ color: COLORS.gold }} />
                     <span className="text-white text-sm font-medium">2 segundos</span>
                   </div>
                 </div>
@@ -332,7 +345,7 @@ function App() {
         </div>
 
         {/* Stats Bar */}
-        <div className="relative border-t border-gold-400/20">
+        <div className="relative" style={{ borderTop: `1px solid ${COLORS.gold}30` }}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {stats.map((stat, i) => (
@@ -343,8 +356,8 @@ function App() {
                   transition={{ duration: 0.5, delay: 0.5 + i * 0.1 }}
                   className="text-center"
                 >
-                  <div className="text-2xl lg:text-3xl font-bold text-gold-400">{stat.value}</div>
-                  <div className="text-sm text-cream-400 mt-1">{stat.label}</div>
+                  <div className="text-2xl lg:text-3xl font-bold" style={{ color: COLORS.gold }}>{stat.value}</div>
+                  <div className="text-sm mt-1" style={{ color: COLORS.creamText }}>{stat.label}</div>
                 </motion.div>
               ))}
             </div>
@@ -353,56 +366,56 @@ function App() {
       </section>
 
       {/* Problem Section */}
-      <section className="py-20 bg-cream-100">
+      <section className="py-20" style={{ backgroundColor: COLORS.cream }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold text-bordeaux-500 mb-4">
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: COLORS.bordeaux }}>
               Chega de carregar livros pesados
             </h2>
-            <p className="text-lg text-brown-400">
+            <p className="text-lg" style={{ color: COLORS.brownLight }}>
               Profissionais do direito em Angola perdem tempo e energia a transportar volumes de legislação. 
               O Decreto resolve este problema de uma vez por todas.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center p-8 bg-white rounded-xl institutional-border shadow-sm">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-bordeaux-50 flex items-center justify-center">
-                <X className="w-8 h-8 text-bordeaux-500" />
+            <div className="text-center p-8 rounded-xl shadow-sm" style={{ backgroundColor: COLORS.white, border: `1px solid ${COLORS.bordeaux}15` }}>
+              <div className="w-16 h-16 mx-auto mb-4 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${COLORS.bordeaux}10` }}>
+                <X className="w-8 h-8" style={{ color: COLORS.bordeaux }} />
               </div>
-              <h3 className="text-xl font-bold text-bordeaux-500 mb-2">Antes</h3>
-              <p className="text-brown-400">Livros pesados com post-its, pesquisa lenta, risco de esquecer documentos em audiências.</p>
+              <h3 className="text-xl font-bold mb-2" style={{ color: COLORS.bordeaux }}>Antes</h3>
+              <p style={{ color: COLORS.brownLight }}>Livros pesados com post-its, pesquisa lenta, risco de esquecer documentos em audiências.</p>
             </div>
-            <div className="text-center p-8 bg-white rounded-xl institutional-border shadow-sm">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-gold-50 flex items-center justify-center">
-                <ArrowRight className="w-8 h-8 text-gold-400" />
+            <div className="text-center p-8 rounded-xl shadow-sm" style={{ backgroundColor: COLORS.white, border: `1px solid ${COLORS.bordeaux}15` }}>
+              <div className="w-16 h-16 mx-auto mb-4 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${COLORS.gold}15` }}>
+                <ArrowRight className="w-8 h-8" style={{ color: COLORS.gold }} />
               </div>
-              <h3 className="text-xl font-bold text-bordeaux-500 mb-2">Transição</h3>
-              <p className="text-brown-400">Descarregue o Decreto, crie a sua conta e comece a explorar toda a legislação angolana.</p>
+              <h3 className="text-xl font-bold mb-2" style={{ color: COLORS.bordeaux }}>Transição</h3>
+              <p style={{ color: COLORS.brownLight }}>Descarregue o Decreto, crie a sua conta e comece a explorar toda a legislação angolana.</p>
             </div>
-            <div className="text-center p-8 bg-white rounded-xl institutional-border shadow-sm">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-green-50 flex items-center justify-center">
+            <div className="text-center p-8 rounded-xl shadow-sm" style={{ backgroundColor: COLORS.white, border: `1px solid ${COLORS.bordeaux}15` }}>
+              <div className="w-16 h-16 mx-auto mb-4 rounded-xl flex items-center justify-center" style={{ backgroundColor: '#f0fdf4' }}>
                 <Check className="w-8 h-8 text-green-700" />
               </div>
-              <h3 className="text-xl font-bold text-bordeaux-500 mb-2">Depois</h3>
-              <p className="text-brown-400">Pesquisa instantânea, acesso offline, todos os diplomas e livros num só lugar.</p>
+              <h3 className="text-xl font-bold mb-2" style={{ color: COLORS.bordeaux }}>Depois</h3>
+              <p style={{ color: COLORS.brownLight }}>Pesquisa instantânea, acesso offline, todos os diplomas e livros num só lugar.</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section id="funcionalidades" className="py-20 lg:py-28 bg-white">
+      <section id="funcionalidades" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.white }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-bordeaux-50 border border-bordeaux-100 mb-4">
-              <Zap className="w-4 h-4 text-bordeaux-500" />
-              <span className="text-sm font-medium text-bordeaux-500">Funcionalidades</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ backgroundColor: `${COLORS.bordeaux}08`, border: `1px solid ${COLORS.bordeaux}15` }}>
+              <Zap className="w-4 h-4" style={{ color: COLORS.bordeaux }} />
+              <span className="text-sm font-medium" style={{ color: COLORS.bordeaux }}>Funcionalidades</span>
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-bordeaux-500 mb-4">
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: COLORS.bordeaux }}>
               Tudo o que precisa, num só lugar
             </h2>
-            <p className="text-lg text-brown-400">
+            <p className="text-lg" style={{ color: COLORS.brownLight }}>
               Ferramentas poderosas desenhadas especificamente para profissionais do direito em Angola.
             </p>
           </div>
@@ -415,13 +428,20 @@ function App() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="group p-8 rounded-xl bg-cream-100 border border-cream-200 hover:border-gold-400/50 hover:shadow-lg transition-all duration-300"
+                className="group p-8 rounded-xl transition-all duration-300 hover:shadow-lg"
+                style={{ backgroundColor: COLORS.cream, border: `1px solid ${COLORS.creamDark}` }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = `${COLORS.gold}60`
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = COLORS.creamDark
+                }}
               >
-                <div className="w-14 h-14 rounded-lg bg-bordeaux-500 flex items-center justify-center text-gold-400 mb-5 group-hover:scale-110 transition-transform shadow-sm">
+                <div className="w-14 h-14 rounded-lg flex items-center justify-center mb-5 transition-transform group-hover:scale-110 shadow-sm" style={{ backgroundColor: COLORS.bordeaux, color: COLORS.gold }}>
                   {feature.icon}
                 </div>
-                <h3 className="text-xl font-bold text-bordeaux-500 mb-2">{feature.title}</h3>
-                <p className="text-brown-400 leading-relaxed">{feature.description}</p>
+                <h3 className="text-xl font-bold mb-2" style={{ color: COLORS.bordeaux }}>{feature.title}</h3>
+                <p className="leading-relaxed" style={{ color: COLORS.brownLight }}>{feature.description}</p>
               </motion.div>
             ))}
           </div>
@@ -429,26 +449,22 @@ function App() {
       </section>
 
       {/* Target Audience Section */}
-      <section id="publico" className="py-20 lg:py-28 gradient-hero relative overflow-hidden">
+      <section id="publico" className="py-20 lg:py-28 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-gold-400/5 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 w-72 h-72 bg-bordeaux-400/10 rounded-full blur-3xl"></div>
-          {/* Pattern */}
-          <div className="absolute inset-0 opacity-[0.02]" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23B69A50' fill-opacity='1' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E")`
-          }}></div>
+          <div className="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
+          <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: `${COLORS.bordeaux}15` }}></div>
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-400/10 border border-gold-400/20 mb-4">
-              <Users className="w-4 h-4 text-gold-400" />
-              <span className="text-sm font-medium text-gold-300">Para Quem</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ backgroundColor: `${COLORS.gold}15`, border: `1px solid ${COLORS.gold}30` }}>
+              <Users className="w-4 h-4" style={{ color: COLORS.gold }} />
+              <span className="text-sm font-medium" style={{ color: COLORS.goldLight }}>Para Quem</span>
             </div>
             <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
               Feito para profissionais do Direito
             </h2>
-            <p className="text-lg text-cream-300">
+            <p className="text-lg" style={{ color: COLORS.creamDarker }}>
               O Decreto foi desenhado a pensar nas necessidades reais de quem trabalha com o sistema jurídico angolano todos os dias.
             </p>
           </div>
@@ -461,13 +477,13 @@ function App() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="glass-card rounded-xl p-6 hover:bg-white/10 transition-all"
+                className="glass-card rounded-xl p-6 transition-all hover:bg-white/10"
               >
-                <div className="w-14 h-14 rounded-lg bg-gold-400/10 flex items-center justify-center text-gold-400 mb-4">
+                <div className="w-14 h-14 rounded-lg flex items-center justify-center mb-4" style={{ backgroundColor: `${COLORS.gold}15`, color: COLORS.gold }}>
                   {item.icon}
                 </div>
                 <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
-                <p className="text-cream-400">{item.description}</p>
+                <p style={{ color: COLORS.creamText }}>{item.description}</p>
               </motion.div>
             ))}
           </div>
@@ -475,34 +491,34 @@ function App() {
       </section>
 
       {/* Library Section */}
-      <section id="biblioteca" className="py-20 lg:py-28 bg-cream-100">
+      <section id="biblioteca" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.cream }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-50 border border-gold-200 mb-4">
-                <BookMarked className="w-4 h-4 text-gold-600" />
-                <span className="text-sm font-medium text-gold-700">Biblioteca Jurídica</span>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ backgroundColor: `${COLORS.gold}15`, border: `1px solid ${COLORS.gold}30` }}>
+                <BookMarked className="w-4 h-4" style={{ color: COLORS.goldDark }} />
+                <span className="text-sm font-medium" style={{ color: COLORS.goldDark }}>Biblioteca Jurídica</span>
               </div>
-              <h2 className="text-3xl lg:text-4xl font-bold text-bordeaux-500 mb-4">
+              <h2 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: COLORS.bordeaux }}>
                 Livros jurídicos caros,
-                <span className="text-gradient-gold">acessíveis a todos</span>
+                <span className="block" style={{ background: `linear-gradient(135deg, ${COLORS.gold} 0%, ${COLORS.goldLight} 50%, ${COLORS.goldDark} 100%)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>acessíveis a todos</span>
               </h2>
-              <p className="text-lg text-brown-400 mb-6 leading-relaxed">
+              <p className="text-lg mb-6 leading-relaxed" style={{ color: COLORS.brownLight }}>
                 Tenha acesso a uma biblioteca completa de livros jurídicos de referência angolana. 
                 Obras que individualmente custam centenas de milhares de kwanzas, disponíveis por apenas 
-                <strong className="text-bordeaux-500"> 10.000 Kz/mês</strong>.
+                <strong style={{ color: COLORS.bordeaux }}> 10.000 Kz/mês</strong>.
               </p>
               <ul className="space-y-3 mb-8">
                 {['Códigos actualizados e comentados', 'Doutrina jurídica angolana', 'Jurisprudência dos tribunais superiores', 'Manuais de prática forense'].map((item, i) => (
                   <li key={i} className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-gold-50 border border-gold-200 flex items-center justify-center flex-shrink-0">
-                      <Check className="w-4 h-4 text-gold-600" />
+                    <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${COLORS.gold}15`, border: `1px solid ${COLORS.gold}30` }}>
+                      <Check className="w-4 h-4" style={{ color: COLORS.goldDark }} />
                     </div>
-                    <span className="text-brown-500">{item}</span>
+                    <span style={{ color: COLORS.brownLight }}>{item}</span>
                   </li>
                 ))}
               </ul>
-              <a href="#precos" className="inline-flex items-center gap-2 text-bordeaux-500 font-semibold hover:text-bordeaux-600 transition-colors">
+              <a href="#precos" className="inline-flex items-center gap-2 font-semibold transition-colors" style={{ color: COLORS.bordeaux }}>
                 Ver planos de subscrição
                 <ArrowRight className="w-5 h-5" />
               </a>
@@ -516,14 +532,15 @@ function App() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: i * 0.05 }}
-                  className="group p-4 rounded-xl bg-white border border-cream-200 hover:border-gold-400/50 hover:shadow-md transition-all"
+                  className="group p-4 rounded-xl transition-all hover:shadow-md"
+                  style={{ backgroundColor: COLORS.white, border: `1px solid ${COLORS.creamDark}` }}
                 >
-                  <div className="w-10 h-10 rounded-lg bg-bordeaux-50 flex items-center justify-center mb-3">
-                    <BookOpen className="w-5 h-5 text-bordeaux-500" />
+                  <div className="w-10 h-10 rounded-lg flex items-center justify-center mb-3" style={{ backgroundColor: `${COLORS.bordeaux}10` }}>
+                    <BookOpen className="w-5 h-5" style={{ color: COLORS.bordeaux }} />
                   </div>
-                  <h4 className="font-semibold text-bordeaux-500 text-sm mb-1 group-hover:text-bordeaux-600 transition-colors">{book.title}</h4>
-                  <p className="text-xs text-brown-400">{book.category}</p>
-                  <p className="text-xs text-cream-500 mt-1">{book.pages} páginas</p>
+                  <h4 className="font-semibold text-sm mb-1 transition-colors" style={{ color: COLORS.bordeaux }}>{book.title}</h4>
+                  <p className="text-xs" style={{ color: COLORS.brownLight }}>{book.category}</p>
+                  <p className="text-xs mt-1" style={{ color: COLORS.creamText }}>{book.pages} páginas</p>
                 </motion.div>
               ))}
             </div>
@@ -532,17 +549,17 @@ function App() {
       </section>
 
       {/* Pricing Section */}
-      <section id="precos" className="py-20 lg:py-28 bg-white">
+      <section id="precos" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.white }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-bordeaux-50 border border-bordeaux-100 mb-4">
-              <Shield className="w-4 h-4 text-bordeaux-500" />
-              <span className="text-sm font-medium text-bordeaux-500">Preços</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ backgroundColor: `${COLORS.bordeaux}08`, border: `1px solid ${COLORS.bordeaux}15` }}>
+              <Shield className="w-4 h-4" style={{ color: COLORS.bordeaux }} />
+              <span className="text-sm font-medium" style={{ color: COLORS.bordeaux }}>Preços</span>
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-bordeaux-500 mb-4">
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: COLORS.bordeaux }}>
               Simples e Acessível
             </h2>
-            <p className="text-lg text-brown-400">
+            <p className="text-lg" style={{ color: COLORS.brownLight }}>
               Uma subscrição única para acesso completo a toda a legislação e biblioteca jurídica.
             </p>
           </div>
@@ -552,21 +569,22 @@ function App() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="relative bg-cream-100 rounded-2xl shadow-xl shadow-bordeaux-500/5 border-2 border-bordeaux-500 overflow-hidden"
+              className="relative rounded-2xl shadow-xl overflow-hidden"
+              style={{ backgroundColor: COLORS.cream, border: `2px solid ${COLORS.bordeaux}`, boxShadow: `0 20px 40px ${COLORS.bordeaux}10` }}
             >
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold-400 via-gold-300 to-gold-500"></div>
+              <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `linear-gradient(90deg, ${COLORS.gold}, ${COLORS.goldLight}, ${COLORS.gold})` }}></div>
               
               <div className="p-8 lg:p-10">
                 <div className="text-center mb-8">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-50 text-gold-700 text-sm font-medium mb-4 border border-gold-200">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium mb-4" style={{ backgroundColor: `${COLORS.gold}15`, color: COLORS.goldDark, border: `1px solid ${COLORS.gold}30` }}>
                     <Star className="w-4 h-4" />
                     Plano Completo
                   </div>
                   <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-5xl lg:text-6xl font-bold text-bordeaux-500">10.000</span>
-                    <span className="text-xl text-brown-400 font-medium">Kz/mês</span>
+                    <span className="text-5xl lg:text-6xl font-bold" style={{ color: COLORS.bordeaux }}>10.000</span>
+                    <span className="text-xl font-medium" style={{ color: COLORS.brownLight }}>Kz/mês</span>
                   </div>
-                  <p className="text-brown-400 mt-2">Acesso completo a todo o conteúdo</p>
+                  <p className="mt-2" style={{ color: COLORS.brownLight }}>Acesso completo a todo o conteúdo</p>
                 </div>
 
                 <div className="space-y-4 mb-8">
@@ -581,39 +599,39 @@ function App() {
                     'Sem anúncios',
                   ].map((feature, i) => (
                     <div key={i} className="flex items-center gap-3">
-                      <div className="w-5 h-5 rounded-full bg-gold-50 border border-gold-200 flex items-center justify-center flex-shrink-0">
-                        <Check className="w-3 h-3 text-gold-600" />
+                      <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${COLORS.gold}15`, border: `1px solid ${COLORS.gold}30` }}>
+                        <Check className="w-3 h-3" style={{ color: COLORS.goldDark }} />
                       </div>
-                      <span className="text-brown-500">{feature}</span>
+                      <span style={{ color: COLORS.brownLight }}>{feature}</span>
                     </div>
                   ))}
                 </div>
 
-                <a href="#download" className="block w-full text-center px-8 py-4 bg-bordeaux-500 text-white font-bold rounded-lg hover:bg-bordeaux-600 transition-all shadow-md hover:shadow-lg">
+                <a href="#download" className="block w-full text-center px-8 py-4 text-white font-bold rounded-lg transition-all shadow-md hover:shadow-lg" style={{ backgroundColor: COLORS.bordeaux }}>
                   Começar Agora
                 </a>
 
-                <p className="text-center text-sm text-brown-400 mt-4">
+                <p className="text-center text-sm mt-4" style={{ color: COLORS.brownLight }}>
                   Cancele quando quiser. Sem compromissos.
                 </p>
               </div>
             </motion.div>
 
             {/* Value comparison */}
-            <div className="mt-8 p-6 bg-cream-100 rounded-xl border border-cream-200">
-              <h4 className="font-bold text-bordeaux-500 mb-3 text-center">Poupe dinheiro com o Decreto</h4>
+            <div className="mt-8 p-6 rounded-xl" style={{ backgroundColor: COLORS.cream, border: `1px solid ${COLORS.creamDark}` }}>
+              <h4 className="font-bold mb-3 text-center" style={{ color: COLORS.bordeaux }}>Poupe dinheiro com o Decreto</h4>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-brown-400 text-sm">Livros jurídicos (compra individual)</span>
-                  <span className="text-bordeaux-500 font-semibold text-sm">+500.000 Kz</span>
+                  <span className="text-sm" style={{ color: COLORS.brownLight }}>Livros jurídicos (compra individual)</span>
+                  <span className="font-semibold text-sm" style={{ color: COLORS.bordeaux }}>+500.000 Kz</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-brown-400 text-sm">Códigos actualizados anualmente</span>
-                  <span className="text-bordeaux-500 font-semibold text-sm">+200.000 Kz/ano</span>
+                  <span className="text-sm" style={{ color: COLORS.brownLight }}>Códigos actualizados anualmente</span>
+                  <span className="font-semibold text-sm" style={{ color: COLORS.bordeaux }}>+200.000 Kz/ano</span>
                 </div>
-                <div className="border-t border-cream-200 pt-3 flex items-center justify-between">
-                  <span className="text-bordeaux-500 font-semibold">Decreto (subscrição mensal)</span>
-                  <span className="text-gold-600 font-bold text-lg">10.000 Kz/mês</span>
+                <div className="pt-3 flex items-center justify-between" style={{ borderTop: `1px solid ${COLORS.creamDark}` }}>
+                  <span className="font-semibold" style={{ color: COLORS.bordeaux }}>Decreto (subscrição mensal)</span>
+                  <span className="font-bold text-lg" style={{ color: COLORS.goldDark }}>10.000 Kz/mês</span>
                 </div>
               </div>
             </div>
@@ -622,12 +640,9 @@ function App() {
       </section>
 
       {/* Download Section */}
-      <section id="download" className="py-20 lg:py-28 gradient-hero relative overflow-hidden">
+      <section id="download" className="py-20 lg:py-28 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gold-400/5 rounded-full blur-3xl"></div>
-          <div className="absolute inset-0 opacity-[0.02]" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23B69A50' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-          }}></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full blur-3xl" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -636,35 +651,35 @@ function App() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gold-400 flex items-center justify-center shadow-xl shadow-gold-400/20">
-              <Scale className="w-10 h-10 text-bordeaux-500" />
+            <div className="w-20 h-20 mx-auto mb-6 rounded-2xl flex items-center justify-center shadow-xl" style={{ backgroundColor: COLORS.gold, boxShadow: `0 10px 25px ${COLORS.gold}30` }}>
+              <Scale className="w-10 h-10" style={{ color: COLORS.bordeaux }} />
             </div>
 
             <h2 className="text-3xl lg:text-5xl font-bold text-white mb-4">
               Descarregue o Decreto
             </h2>
-            <p className="text-lg text-cream-300 mb-10 max-w-2xl mx-auto">
+            <p className="text-lg mb-10 max-w-2xl mx-auto" style={{ color: COLORS.creamDarker }}>
               Disponível gratuitamente para iOS e Android. Comece a pesquisar legislação angolana em menos de 1 minuto.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-              <button className="flex items-center gap-3 px-8 py-4 bg-white rounded-xl hover:bg-cream-50 transition-colors shadow-lg group">
-                <Apple className="w-8 h-8 text-bordeaux-500" />
+              <button className="flex items-center gap-3 px-8 py-4 rounded-xl transition-colors shadow-lg group" style={{ backgroundColor: COLORS.white }}>
+                <Apple className="w-8 h-8" style={{ color: COLORS.bordeaux }} />
                 <div className="text-left">
-                  <p className="text-xs text-brown-400">Disponível na</p>
-                  <p className="text-lg font-bold text-bordeaux-500 group-hover:text-bordeaux-600 transition-colors">App Store</p>
+                  <p className="text-xs" style={{ color: COLORS.brownLight }}>Disponível na</p>
+                  <p className="text-lg font-bold transition-colors" style={{ color: COLORS.bordeaux }}>App Store</p>
                 </div>
               </button>
-              <button className="flex items-center gap-3 px-8 py-4 bg-white rounded-xl hover:bg-cream-50 transition-colors shadow-lg group">
-                <Play className="w-8 h-8 text-bordeaux-500" />
+              <button className="flex items-center gap-3 px-8 py-4 rounded-xl transition-colors shadow-lg group" style={{ backgroundColor: COLORS.white }}>
+                <Play className="w-8 h-8" style={{ color: COLORS.bordeaux }} />
                 <div className="text-left">
-                  <p className="text-xs text-brown-400">Disponível no</p>
-                  <p className="text-lg font-bold text-bordeaux-500 group-hover:text-bordeaux-600 transition-colors">Google Play</p>
+                  <p className="text-xs" style={{ color: COLORS.brownLight }}>Disponível no</p>
+                  <p className="text-lg font-bold transition-colors" style={{ color: COLORS.bordeaux }}>Google Play</p>
                 </div>
               </button>
             </div>
 
-            <div className="flex items-center justify-center gap-8 text-cream-400 text-sm">
+            <div className="flex items-center justify-center gap-8 text-sm" style={{ color: COLORS.creamText }}>
               <div className="flex items-center gap-2">
                 <Smartphone className="w-4 h-4" />
                 <span>iOS 14+ & Android 8+</span>
@@ -679,17 +694,17 @@ function App() {
       </section>
 
       {/* FAQ Section */}
-      <section id="faq" className="py-20 lg:py-28 bg-cream-100">
+      <section id="faq" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.cream }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-bordeaux-50 border border-bordeaux-100 mb-4">
-              <FileText className="w-4 h-4 text-bordeaux-500" />
-              <span className="text-sm font-medium text-bordeaux-500">FAQ</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ backgroundColor: `${COLORS.bordeaux}08`, border: `1px solid ${COLORS.bordeaux}15` }}>
+              <FileText className="w-4 h-4" style={{ color: COLORS.bordeaux }} />
+              <span className="text-sm font-medium" style={{ color: COLORS.bordeaux }}>FAQ</span>
             </div>
-            <h2 className="text-3xl lg:text-4xl font-bold text-bordeaux-500 mb-4">
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: COLORS.bordeaux }}>
               Perguntas Frequentes
             </h2>
-            <p className="text-lg text-brown-400">
+            <p className="text-lg" style={{ color: COLORS.brownLight }}>
               Tire as suas dúvidas sobre o Decreto.
             </p>
           </div>
@@ -702,17 +717,19 @@ function App() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.3, delay: i * 0.05 }}
-                className="bg-white border border-cream-200 rounded-xl overflow-hidden shadow-sm"
+                className="rounded-xl overflow-hidden shadow-sm"
+                style={{ backgroundColor: COLORS.white, border: `1px solid ${COLORS.creamDark}` }}
               >
                 <button
-                  className="w-full flex items-center justify-between p-5 text-left hover:bg-cream-50 transition-colors"
+                  className="w-full flex items-center justify-between p-5 text-left transition-colors"
+                  style={{ color: COLORS.bordeaux }}
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                 >
-                  <span className="font-semibold text-bordeaux-500 pr-4">{faq.question}</span>
+                  <span className="font-semibold pr-4">{faq.question}</span>
                   {openFaq === i ? (
-                    <ChevronUp className="w-5 h-5 text-gold-400 flex-shrink-0" />
+                    <ChevronUp className="w-5 h-5 flex-shrink-0" style={{ color: COLORS.gold }} />
                   ) : (
-                    <ChevronDown className="w-5 h-5 text-brown-400 flex-shrink-0" />
+                    <ChevronDown className="w-5 h-5 flex-shrink-0" style={{ color: COLORS.brownLight }} />
                   )}
                 </button>
                 <AnimatePresence>
@@ -723,7 +740,7 @@ function App() {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <div className="px-5 pb-5 text-brown-400 leading-relaxed">
+                      <div className="px-5 pb-5 leading-relaxed" style={{ color: COLORS.brownLight }}>
                         {faq.answer}
                       </div>
                     </motion.div>
@@ -736,15 +753,15 @@ function App() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-bordeaux-500">
+      <section className="py-16" style={{ backgroundColor: COLORS.bordeaux }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl lg:text-3xl font-bold text-white mb-4">
             Pronto para modernizar a sua prática jurídica?
           </h2>
-          <p className="text-lg text-cream-200 mb-8">
+          <p className="text-lg mb-8" style={{ color: COLORS.creamDark }}>
             Junte-se a milhares de profissionais que já usam o Decreto no dia-a-dia.
           </p>
-          <a href="#download" className="inline-flex items-center gap-2 px-8 py-4 bg-gold-400 text-bordeaux-500 font-bold rounded-lg hover:bg-gold-300 transition-all transform hover:scale-105 shadow-lg shadow-gold-400/20">
+          <a href="#download" className="inline-flex items-center gap-2 px-8 py-4 font-bold rounded-lg transition-all transform hover:scale-105 shadow-lg" style={{ backgroundColor: COLORS.gold, color: COLORS.bordeaux, boxShadow: `0 10px 25px ${COLORS.gold}30` }}>
             <Download className="w-5 h-5" />
             Descarregar Decreto Agora
           </a>
@@ -752,80 +769,80 @@ function App() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-brown-500 text-white py-16">
+      <footer className="text-white py-16" style={{ backgroundColor: COLORS.brown }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-bordeaux-500 flex items-center justify-center">
-                  <Scale className="w-5 h-5 text-gold-400" />
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: COLORS.bordeaux }}>
+                  <Scale className="w-5 h-5" style={{ color: COLORS.gold }} />
                 </div>
                 <div>
                   <span className="text-xl font-bold">Decreto</span>
-                  <span className="block text-[10px] text-gold-400 font-medium -mt-0.5 tracking-wider uppercase">República de Angola</span>
+                  <span className="block text-[10px] font-medium -mt-0.5 tracking-wider uppercase" style={{ color: COLORS.gold }}>República de Angola</span>
                 </div>
               </div>
-              <p className="text-cream-400 text-sm leading-relaxed mb-4">
+              <p className="text-sm leading-relaxed mb-4" style={{ color: COLORS.creamText }}>
                 O sistema de suporte jurídico mais completo de Angola. Legislação, livros e pesquisa ao seu dispor.
               </p>
               <div className="flex items-center gap-3">
-                <a href="#" className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center hover:bg-gold-400/20 transition-colors">
-                  <Facebook className="w-4 h-4 text-gold-400" />
+                <a href="#" className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
+                  <Facebook className="w-4 h-4" style={{ color: COLORS.gold }} />
                 </a>
-                <a href="#" className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center hover:bg-gold-400/20 transition-colors">
-                  <Instagram className="w-4 h-4 text-gold-400" />
+                <a href="#" className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
+                  <Instagram className="w-4 h-4" style={{ color: COLORS.gold }} />
                 </a>
-                <a href="#" className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center hover:bg-gold-400/20 transition-colors">
-                  <Linkedin className="w-4 h-4 text-gold-400" />
+                <a href="#" className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
+                  <Linkedin className="w-4 h-4" style={{ color: COLORS.gold }} />
                 </a>
               </div>
             </div>
 
             <div>
-              <h4 className="font-semibold text-gold-400 mb-4">Produto</h4>
+              <h4 className="font-semibold mb-4" style={{ color: COLORS.gold }}>Produto</h4>
               <ul className="space-y-2">
-                <li><a href="#funcionalidades" className="text-cream-400 text-sm hover:text-gold-300 transition-colors">Funcionalidades</a></li>
-                <li><a href="#precos" className="text-cream-400 text-sm hover:text-gold-300 transition-colors">Preços</a></li>
-                <li><a href="#biblioteca" className="text-cream-400 text-sm hover:text-gold-300 transition-colors">Biblioteca</a></li>
-                <li><a href="#download" className="text-cream-400 text-sm hover:text-gold-300 transition-colors">Descarregar</a></li>
+                <li><a href="#funcionalidades" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Funcionalidades</a></li>
+                <li><a href="#precos" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Preços</a></li>
+                <li><a href="#biblioteca" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Biblioteca</a></li>
+                <li><a href="#download" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Descarregar</a></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold text-gold-400 mb-4">Suporte</h4>
+              <h4 className="font-semibold mb-4" style={{ color: COLORS.gold }}>Suporte</h4>
               <ul className="space-y-2">
-                <li><a href="#faq" className="text-cream-400 text-sm hover:text-gold-300 transition-colors">FAQ</a></li>
-                <li><a href="#" className="text-cream-400 text-sm hover:text-gold-300 transition-colors">Centro de Ajuda</a></li>
-                <li><a href="#" className="text-cream-400 text-sm hover:text-gold-300 transition-colors">Termos de Uso</a></li>
-                <li><a href="#" className="text-cream-400 text-sm hover:text-gold-300 transition-colors">Política de Privacidade</a></li>
+                <li><a href="#faq" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>FAQ</a></li>
+                <li><a href="#" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Centro de Ajuda</a></li>
+                <li><a href="#" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Termos de Uso</a></li>
+                <li><a href="#" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Política de Privacidade</a></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold text-gold-400 mb-4">Contacto</h4>
+              <h4 className="font-semibold mb-4" style={{ color: COLORS.gold }}>Contacto</h4>
               <ul className="space-y-3">
-                <li className="flex items-center gap-2 text-cream-400 text-sm">
-                  <Mail className="w-4 h-4 text-gold-400" />
+                <li className="flex items-center gap-2 text-sm" style={{ color: COLORS.creamText }}>
+                  <Mail className="w-4 h-4" style={{ color: COLORS.gold }} />
                   info@decreto.ao
                 </li>
-                <li className="flex items-center gap-2 text-cream-400 text-sm">
-                  <Phone className="w-4 h-4 text-gold-400" />
+                <li className="flex items-center gap-2 text-sm" style={{ color: COLORS.creamText }}>
+                  <Phone className="w-4 h-4" style={{ color: COLORS.gold }} />
                   +244 923 000 000
                 </li>
-                <li className="flex items-center gap-2 text-cream-400 text-sm">
-                  <MapPin className="w-4 h-4 text-gold-400" />
+                <li className="flex items-center gap-2 text-sm" style={{ color: COLORS.creamText }}>
+                  <MapPin className="w-4 h-4" style={{ color: COLORS.gold }} />
                   Luanda, Angola
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-cream-500 text-sm">
+          <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4" style={{ borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+            <p className="text-sm" style={{ color: COLORS.creamText }}>
               © 2024 Decreto. Todos os direitos reservados.
             </p>
-            <p className="text-cream-500 text-sm flex items-center gap-1">
-              Feito com ❤️ em <span className="text-gold-400 font-medium">Angola</span>
+            <p className="text-sm flex items-center gap-1" style={{ color: COLORS.creamText }}>
+              Feito com ❤️ em <span className="font-medium" style={{ color: COLORS.gold }}>Angola</span>
             </p>
           </div>
         </div>
