@@ -53,6 +53,7 @@ export async function askLegalQuestion({ client, query, history = [] }) {
     answer: data.answer.trim(),
     sources: Array.isArray(data.sources) ? data.sources : [],
     aiConfigured: data.aiConfigured === true,
+    aiInvoked: data.aiInvoked === true,
     sourceCount: Number.isFinite(data.sourceCount) ? data.sourceCount : 0
   };
 }
