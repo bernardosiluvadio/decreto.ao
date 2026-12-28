@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { getPageFromHash, getPageFromPath, PAGE_PATHS, PAGE_TITLES, type PageKey } from './navigation.js'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Scale,
@@ -51,9 +52,58 @@ const COLORS = {
   white: '#FFFFFF',
 }
 
+
+
 function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [activePage, setActivePage] = useState<PageKey>(() => getPageFromPath(window.location.pathname))
+
+  const navigateToPage = (page: PageKey) => {
+    const destination = PAGE_PATHS[page]
+    if (window.location.pathname !== destination) {
+      window.history.pushState({}, '', destination)
+    }
+    setActivePage(page)
+    setMobileMenuOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const getNavStyle = (page: PageKey) => ({
+    color: activePage === page ? COLORS.bordeaux : COLORS.brownLight,
+    borderBottom: activePage === page ? `2px solid ${COLORS.gold}` : '2px solid transparent',
+    paddingBottom: '6px',
+  })
+
+  const handleAppClick = (event: MouseEvent<HTMLDivElement>) => {
+    const element = event.target as HTMLElement
+    const anchor = element.closest('a[href^="#"]') as HTMLAnchorElement | null
+    if (!anchor) return
+
+    const hash = anchor.getAttribute('href')?.slice(1)
+    if (!hash) return
+
+    const page = getPageFromHash(hash)
+    if (!page) return
+
+    event.preventDefault()
+    navigateToPage(page)
+  }
+
+  useEffect(() => {
+    const syncPageWithHistory = () => {
+      setActivePage(getPageFromPath(window.location.pathname))
+      setMobileMenuOpen(false)
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+
+    window.addEventListener('popstate', syncPageWithHistory)
+    return () => window.removeEventListener('popstate', syncPageWithHistory)
+  }, [])
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[activePage]
+  }, [activePage])
 
   const features = [
     {
@@ -167,12 +217,12 @@ function App() {
   ]
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: COLORS.cream }}>
+    <div className="min-h-screen" style={{ backgroundColor: COLORS.cream }} onClick={handleAppClick}>
       {/* Navbar */}
       <nav className="fixed top-0 left-0 right-0 z-50 border-b" style={{ backgroundColor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(12px)', borderColor: `${COLORS.bordeaux}15` }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
-            <div className="flex items-center gap-2.5">
+            <a href="/" aria-label="Voltar à página inicial" className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-lg flex items-center justify-center shadow-sm" style={{ backgroundColor: COLORS.bordeaux }}>
                 <Scale className="w-5 h-5" style={{ color: COLORS.gold }} />
               </div>
@@ -180,14 +230,14 @@ function App() {
                 <span className="text-xl font-bold tracking-tight" style={{ color: COLORS.bordeaux }}>Decreto</span>
                 <span className="hidden sm:block text-[10px] font-medium -mt-0.5 tracking-wider uppercase" style={{ color: COLORS.brownLight }}>República de Angola</span>
               </div>
-            </div>
+            </a>
 
             <div className="hidden md:flex items-center gap-8">
-              <a href="#funcionalidades" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>Funcionalidades</a>
-              <a href="#publico" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>Para Quem</a>
-              <a href="#biblioteca" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>Biblioteca</a>
-              <a href="#precos" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>Preços</a>
-              <a href="#faq" className="text-sm font-medium transition-colors hover:opacity-80" style={{ color: COLORS.brownLight }}>FAQ</a>
+              <a href="#funcionalidades" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('funcionalidades')}>Funcionalidades</a>
+              <a href="#publico" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('publico')}>Para Quem</a>
+              <a href="#biblioteca" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('biblioteca')}>Biblioteca</a>
+              <a href="#precos" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('precos')}>Preços</a>
+              <a href="#faq" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('faq')}>FAQ</a>
             </div>
 
             <div className="hidden md:flex items-center gap-3">
@@ -217,11 +267,11 @@ function App() {
               style={{ backgroundColor: COLORS.white, borderColor: COLORS.creamDark }}
             >
               <div className="px-4 py-4 space-y-3">
-                <a href="#funcionalidades" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Funcionalidades</a>
-                <a href="#publico" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Para Quem</a>
-                <a href="#biblioteca" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Biblioteca</a>
-                <a href="#precos" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Preços</a>
-                <a href="#faq" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>FAQ</a>
+                <a href="#funcionalidades" aria-current={activePage === 'funcionalidades' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'funcionalidades' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'funcionalidades' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Funcionalidades</a>
+                <a href="#publico" aria-current={activePage === 'publico' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'publico' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'publico' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Para Quem</a>
+                <a href="#biblioteca" aria-current={activePage === 'biblioteca' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'biblioteca' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'biblioteca' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Biblioteca</a>
+                <a href="#precos" aria-current={activePage === 'precos' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'precos' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'precos' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Preços</a>
+                <a href="#faq" aria-current={activePage === 'faq' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'faq' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'faq' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>FAQ</a>
                 <a href="#download" className="block py-3 text-center text-white font-semibold rounded-lg" style={{ backgroundColor: COLORS.bordeaux }} onClick={() => setMobileMenuOpen(false)}>Descarregar App</a>
               </div>
             </motion.div>
@@ -229,6 +279,8 @@ function App() {
         </AnimatePresence>
       </nav>
 
+      {activePage === 'inicio' && (
+        <>
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-20" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0 overflow-hidden">
@@ -404,7 +456,10 @@ function App() {
         </div>
       </section>
 
-      {/* Features Section */}
+        </>
+      )}
+
+      {activePage === 'funcionalidades' && (
       <section id="funcionalidades" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.white }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -448,7 +503,9 @@ function App() {
         </div>
       </section>
 
-      {/* Target Audience Section */}
+      )}
+
+      {activePage === 'publico' && (
       <section id="publico" className="py-20 lg:py-28 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0">
           <div className="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
@@ -490,7 +547,9 @@ function App() {
         </div>
       </section>
 
-      {/* Library Section */}
+      )}
+
+      {activePage === 'biblioteca' && (
       <section id="biblioteca" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.cream }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -548,7 +607,9 @@ function App() {
         </div>
       </section>
 
-      {/* Pricing Section */}
+      )}
+
+      {activePage === 'precos' && (
       <section id="precos" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.white }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -639,7 +700,9 @@ function App() {
         </div>
       </section>
 
-      {/* Download Section */}
+      )}
+
+      {activePage === 'download' && (
       <section id="download" className="py-20 lg:py-28 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full blur-3xl" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
@@ -693,7 +756,9 @@ function App() {
         </div>
       </section>
 
-      {/* FAQ Section */}
+      )}
+
+      {activePage === 'faq' && (
       <section id="faq" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.cream }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
@@ -752,7 +817,9 @@ function App() {
         </div>
       </section>
 
-      {/* CTA Section */}
+      )}
+
+      {activePage === 'inicio' && (
       <section className="py-16" style={{ backgroundColor: COLORS.bordeaux }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl lg:text-3xl font-bold text-white mb-4">
@@ -767,6 +834,8 @@ function App() {
           </a>
         </div>
       </section>
+
+      )}
 
       {/* Footer */}
       <footer className="text-white py-16" style={{ backgroundColor: COLORS.brown }}>
