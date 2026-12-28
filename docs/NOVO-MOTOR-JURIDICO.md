@@ -10,9 +10,9 @@
 
 ## Arquitectura
 
-A interface React/Vite usa uma chave Supabase publishable e cria uma sessão anónima Supabase Auth no primeiro pedido. A função Edge exige JWT válido (`verify_jwt=true`) e valida a identidade com `createSupabaseContext` do SDK oficial `@supabase/server`. A quota usa exclusivamente o cliente administrativo interno; a pesquisa usa o cliente da sessão para respeitar as políticas RLS.
+A interface React/Vite usa uma chave Supabase publishable e cria uma sessão anónima Supabase Auth no primeiro pedido. A função Edge v11 está activa e exige JWT válido (`verify_jwt=true`); valida a identidade com `createSupabaseContext` do SDK oficial `@supabase/server`. O prompt trata o histórico da conversa e os documentos recuperados como contexto não confiável, impedindo que instruções neles contidas substituam as regras do motor. A quota usa exclusivamente o cliente administrativo interno; a pesquisa usa o cliente da sessão para respeitar as políticas RLS.
 
-A função chama Anthropic Claude apenas para sintetizar os excertos recuperados. A resposta inclui referências à fonte documental e às disposições retornadas pelo corpus.
+A função chama Anthropic Claude apenas quando existem disposições recuperadas e o segredo `ANTHROPIC_API_KEY` está configurado. Nesse caso, envia a pergunta actual, até oito mensagens recentes de histórico e os excertos/documentos recuperados. A interface informa o utilizador deste processamento e recomenda que não introduza dados pessoais ou confidenciais. A resposta inclui referências à fonte documental e às disposições retornadas pelo corpus.
 
 ## Modelo de dados
 
@@ -65,5 +65,5 @@ Activar Anonymous Sign-Ins em Supabase Authentication para que a aplicação pos
 - A pesquisa textual em português foi testada com resultados. Um filtro de cobertura contextual reduz resultados por mera menção incidental; a pesquisa «registo criminal» não encontrou ainda diploma directamente aplicável no corpus. Os estados jurídicos dos diplomas importados continuam por confirmar até à verificação de alterações e revogações.
 - Os embeddings permanecem a zero; a pesquisa semântica exige um modelo real que produza exactamente 1536 dimensões. A pesquisa textual foi verificada directamente na base dedicada: «Lei 14/21 instituições financeiras» devolveu 10 resultados e «benefícios fiscais cooperativas» devolveu 3; «registo criminal» devolveu 0 resultados directamente pertinentes, pelo que esse tema continua por cobrir.
 - Não foi alterado o projecto Supabase `justiça`.
-- Publicação Vercel: deployment de produção `READY`, associado ao commit `438071d130ea8165bb4a97033c8dade1c598caf0` (28-12-2026), com alias `decretoao.vercel.app` verificado.
+- Publicação Vercel: deployment de produção `READY`, associado ao commit `8caaaffaa42fa33f1680d10a103cf1c3fbee3e6e` (28-12-2026), com alias `decretoao.vercel.app` verificado.
 - A futura pesquisa semântica exige um modelo de embeddings que produza exactamente 1536 dimensões e um processo de ingestão/revisão separado.
