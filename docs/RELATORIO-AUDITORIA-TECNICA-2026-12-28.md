@@ -24,7 +24,7 @@ O advisor identificou três chaves estrangeiras sem índices de cobertura. Foram
 - `legal_versions_source_id_idx` em `legal_versions(source_id)`;
 - `legal_provisions_parent_id_idx` em `legal_provisions(parent_id)`.
 
-A migração correspondente está versionada em `supabase/migrations/20261228150000_add_legal_foreign_key_indexes.sql` e foi aplicada ao projecto dedicado. Após a aplicação, o advisor deixou de reportar chaves estrangeiras sem índice.
+A migração correspondente está versionada em `supabase/migrations/20261228145601_add_legal_foreign_key_indexes.sql` e foi aplicada ao projecto dedicado. Após a aplicação, o advisor deixou de reportar chaves estrangeiras sem índice.
 
 ## Segurança e permissões
 
