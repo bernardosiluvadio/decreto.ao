@@ -7,7 +7,11 @@ const migration = readFileSync(
   "utf8"
 );
 const expansion = readFileSync(
-  new URL("../supabase/migrations/20261228014000_expand_public_legal_source_registry.sql", import.meta.url),
+  new URL("../supabase/migrations/20261228014742_expand_public_legal_source_registry.sql", import.meta.url),
+  "utf8"
+);
+const discovery = readFileSync(
+  new URL("../supabase/migrations/20261228015524_add_public_official_source_discovery.sql", import.meta.url),
   "utf8"
 );
 
@@ -24,9 +28,11 @@ test("registers official and institutional public Angolan legal sources", () => 
     "arseg-legislacao",
     "maptss-legislacao-laboral",
     "cmc-legislacao",
-    "bna-legislacao"
+    "bna-legislacao",
+    "sic-legislacao",
+    "minjusdh-legislacao"
   ]) {
-    assert.ok(migration.includes(slug) || expansion.includes(slug), `Missing source registry entry: ${slug}`);
+    assert.ok(migration.includes(slug) || expansion.includes(slug) || discovery.includes(slug), `Missing source registry entry: ${slug}`);
   }
 });
 
@@ -53,4 +59,10 @@ test("enforces official source access and blocks public reads outside approved r
   assert.match(migration, /r\.ingestion_enabled = true/);
   assert.match(migration, /r\.access_policy in \('open_public','open_public_partial','contract_active'\)/);
   assert.match(migration, /publication_series is distinct from 'III'/);
+});
+
+test("keeps SIC and Justice Ministry portals in discovery-only mode until documents and rights are verified", () => {
+  assert.match(discovery, /'sic-legislacao'[\\s\\S]*?'access_to_verify',[\\s\\S]*?true,true,true,false,false/);
+  assert.match(discovery, /'minjusdh-legislacao'[\\s\\S]*?'access_to_verify',[\\s\\S]*?true,true,true,false,false/);
+  assert.match(discovery, /linked_pdf_has_lexlink_notice/);
 });
