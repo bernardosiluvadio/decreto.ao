@@ -6,7 +6,7 @@ const PORTUGUESE_QUERY_NOISE = new Set([
   "norma","normas","normativo","normativos","legislacao","lei","leis",
   "diploma","diplomas","regime","regras","regra","regula","regulam",
   "regulamenta","regulamentam","rege","regem","estabelece","estabelecem",
-  "prevê","preve","preveem","existe","existem","actualmente","atualmente",
+  "preve","preveem","existe","existem","actualmente","atualmente",
   "vigente","vigentes","n"
 ]);
 
@@ -14,14 +14,14 @@ export function normalizeLegalSearchQuery(value) {
   if (typeof value !== "string") return "";
   const normalized = value
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-PT")
-    .replace(/\\bn\\s*(?:\\.º|º|°)\\b/gu, " ")
-    .replace(/[^\\p{L}\\p{N}./-]+/gu, " ")
+    .replace(/\bn\s*(?:\.º|º|°)\b/gu, " ")
+    .replace(/[^\p{L}\p{N}./-]+/gu, " ")
     .trim();
 
   const terms = normalized
-    .split(/\\s+/)
+    .split(/\s+/)
     .filter((term) => term.length > 1 && !PORTUGUESE_QUERY_NOISE.has(term));
 
   return terms.join(" ").slice(0, 180);
