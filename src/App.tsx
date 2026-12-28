@@ -348,6 +348,9 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
               </button>
             </div>
           </form>
+          <p className="mt-2 w-full max-w-[760px] px-2 text-[10px] leading-5 text-[#9b9085]">
+            Aviso de dados: a consulta é processada pelo motor documental. Quando há resultados e a síntese por IA está activa, a pergunta, o histórico recente e os excertos recuperados são enviados à Anthropic. Não inclua dados pessoais nem informação confidencial.
+          </p>
 
           {errorMessage && (
             <p role="alert" className="mt-4 w-full max-w-[760px] rounded-lg border border-[#ead3cf] bg-[#fff8f7] px-4 py-3 text-[12px] leading-5 text-[#8b2922]">
@@ -542,6 +545,10 @@ function App() {
     {
       question: 'A resposta substitui aconselhamento jurídico?',
       answer: 'Não. O decreto.ao é uma ferramenta de pesquisa documental. Confirme sempre o diploma, a versão, as alterações e a vigência nas fontes oficiais e faça a análise jurídica adequada ao caso concreto.',
+    },
+    {
+      question: 'Como são tratados os meus dados?',
+      answer: 'A plataforma usa uma sessão anónima e guarda o identificador dessa sessão e a contagem horária de consultas para aplicar limites de utilização. Quando existem resultados e a síntese por IA está activa, a pergunta, o histórico recente e os excertos jurídicos recuperados são enviados à API da Anthropic para gerar a resposta. Não introduza nomes, números de Bilhete de Identidade, números de processo ou informação pessoal/confidencial. A política de privacidade completa está em preparação.',
     },
     {
       question: 'Que documentos estão disponíveis?',
