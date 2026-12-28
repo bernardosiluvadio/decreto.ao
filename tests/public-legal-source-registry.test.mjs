@@ -1,21 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 
-const migrationDirectory = new URL("../supabase/migrations/", import.meta.url);
-const migrationName = readdirSync(migrationDirectory)
-  .find((name) => name.endsWith("_public_legal_source_registry.sql"));
+const migration = readFileSync(
+  new URL("../supabase/migrations/20261228013029_public_legal_source_registry.sql", import.meta.url),
+  "utf8"
+);
+const expansion = readFileSync(
+  new URL("../supabase/migrations/20261228014000_expand_public_legal_source_registry.sql", import.meta.url),
+  "utf8"
+);
 
-test("public legal source registry migration exists", () => {
-  assert.ok(migrationName, "The public source registry migration must be checked in.");
-});
-
-const migration = migrationName
-  ? readFileSync(new URL(migrationName, import.meta.url), "utf8")
-  : "";
-
-test("registers official public Angolan legal sources", () => {
+test("registers official and institutional public Angolan legal sources", () => {
   for (const slug of [
     "diariodarepublica-i-serie",
     "assembleia-laws",
@@ -26,29 +22,35 @@ test("registers official public Angolan legal sources", () => {
     "tribunal-constitucional-jurisprudencia",
     "inacom-legislacao",
     "arseg-legislacao",
-    "maptss-legislacao-laboral"
+    "maptss-legislacao-laboral",
+    "cmc-legislacao",
+    "bna-legislacao"
   ]) {
-    assert.ok(migration.includes(slug), `Missing official source registry entry: ${slug}`);
+    assert.ok(migration.includes(slug) || expansion.includes(slug), `Missing source registry entry: ${slug}`);
   }
 });
 
-test("keeps the National Press Third Series excluded until a verified contract is enabled", () => {
+test("keeps the National Press Third Series excluded until a verified contract and explicit authorization", () => {
   assert.match(migration, /imprensa-nacional-iii-serie/);
   assert.match(migration, /excluded_by_owner/);
-  assert.match(migration, /third_series_authorized\s*=\s*false/i);
+  assert.match(migration, /third_series_authorized boolean not null default false/i);
   assert.match(migration, /contract_verified_at/);
-  assert.match(migration, /publication_series\s*=\s*'III'/i);
+  assert.match(migration, /new\.publication_series = 'III'/);
+  assert.match(migration, /access_policy <> 'contract_active'/);
 });
 
-test("does not treat the Second Series as generally open without verifying each access route", () => {
-  assert.match(migration, /imprensa-nacional-ii-serie/);
-  assert.match(migration, /access_to_verify/);
-  assert.match(migration, /ingestion_enabled\s*=\s*false/i);
+test("does not enable paid Second Series access without authorization", () => {
+  assert.match(migration, /'imprensa-nacional-ii-serie'[\s\S]*?'access_to_verify',true,true,true,false/);
 });
 
-test("blocks ingestion from sources that are not public or contract-authorized", () => {
+test("only enables CMC open public documents while BNA remains discovery-only pending verification", () => {
+  assert.match(expansion, /'cmc-legislacao'[\s\S]*?'open_public',\s*true,true,true,true/);
+  assert.match(expansion, /'bna-legislacao'[\s\S]*?'access_to_verify',\s*true,true,true,false/);
+});
+
+test("enforces official source access and blocks public reads outside approved registry policies", () => {
   assert.match(migration, /enforce_legal_source_access/);
-  assert.match(migration, /ingestion_enabled/);
-  assert.match(migration, /open_public/);
-  assert.match(migration, /open_public_partial/);
+  assert.match(migration, /r\.ingestion_enabled = true/);
+  assert.match(migration, /r\.access_policy in \('open_public','open_public_partial','contract_active'\)/);
+  assert.match(migration, /publication_series is distinct from 'III'/);
 });
