@@ -73,7 +73,7 @@ test("Lei n.º 14/21 stages 444 articles and exposes the version only after the 
   assert.equal(secondPayload.at(-1).provision_number, "444.º");
   assert.doesNotMatch(first, /set full_text=.*is_verified=true,is_public=true/s);
   assert.match(second, /article_count/);
-  assert.match(second, /count\(\*\).*legal_provisions/s);
+  assert.match(second, /full_text=concat_ws[\s\S]*legal_provisions/);
 });
 
 test("the Lei 5/20 search identifier migration changes only its search heading metadata", () => {
