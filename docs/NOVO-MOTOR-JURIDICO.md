@@ -60,9 +60,10 @@ Activar Anonymous Sign-Ins em Supabase Authentication para que a aplicação pos
 - Função Edge publicada com verificação JWT activa.
 - Interface ligada à nova função.
 - O catálogo de fontes públicas está documentado em `docs/CATALOGO-FONTES-JURIDICAS.md`. Em 28-12-2026, existem 16 entradas. A III Série da Imprensa Nacional está expressamente excluída; a II Série, BNA, SIC e Ministério da Justiça permanecem sem ingestão automática até verificação de acesso/licença.
-- O corpus contém 5 fontes documentais, 7 diplomas/actos, 7 versões e 868 artigos/disposições extraídos de fontes públicas oficiais, incluindo a Rectificação n.º 17/26 publicada na I Série n.º 171.
+- Estado confirmado na base de dados em 28-12-2026: 16 fontes institucionais registadas, 11 fontes documentais, 14 actos jurídicos, 14 versões e 1.580 artigos/disposições/unidades pesquisáveis. Estes números descrevem o corpus efectivamente carregado, não a cobertura integral de toda a legislação angolana.
 - O detalhe das fontes e dos documentos já importados consta em `docs/CATALOGO-FONTES-JURIDICAS.md`.
 - A pesquisa textual em português foi testada com resultados. Um filtro de cobertura contextual reduz resultados por mera menção incidental; a pesquisa «registo criminal» não encontrou ainda diploma directamente aplicável no corpus. Os estados jurídicos dos diplomas importados continuam por confirmar até à verificação de alterações e revogações.
-- Os embeddings permanecem a zero; a pesquisa semântica exige um modelo real que produza exactamente 1536 dimensões. A pesquisa textual já foi testada nos temas biocombustíveis, laboral, branqueamento de capitais e valores mobiliários.
+- Os embeddings permanecem a zero; a pesquisa semântica exige um modelo real que produza exactamente 1536 dimensões. A pesquisa textual foi verificada directamente na base dedicada: «Lei 14/21 instituições financeiras» devolveu 10 resultados e «benefícios fiscais cooperativas» devolveu 3; «registo criminal» devolveu 0 resultados directamente pertinentes, pelo que esse tema continua por cobrir.
 - Não foi alterado o projecto Supabase `justiça`.
+- Publicação Vercel: deployment de produção `READY`, associado ao commit `438071d130ea8165bb4a97033c8dade1c598caf0` (28-12-2026), com alias `decretoao.vercel.app` verificado.
 - A futura pesquisa semântica exige um modelo de embeddings que produza exactamente 1536 dimensões e um processo de ingestão/revisão separado.
