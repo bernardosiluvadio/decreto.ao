@@ -1,0 +1,1 @@
+export const __LOCAL_PATH__ = "/mnt/data/decreto-engine-check/src/server/legal-engine.mjs";
