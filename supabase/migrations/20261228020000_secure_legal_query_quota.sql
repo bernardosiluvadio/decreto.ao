@@ -19,7 +19,7 @@ grant select, insert, update on public.legal_query_usage to authenticated;
 create or replace function public.consume_legal_query_quota(p_limit integer default 20)
 returns boolean
 language plpgsql
-stable
+volatile
 security invoker
 set search_path = public, pg_catalog
 as $$
