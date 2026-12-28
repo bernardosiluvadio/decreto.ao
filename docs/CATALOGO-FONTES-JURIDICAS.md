@@ -95,7 +95,7 @@ A pesquisa usa texto completo e classificação contextual. Os embeddings contin
 
 ### Publicação
 
-As migrações da expansão estão versionadas no GitHub e a base Supabase dedicada foi actualizada. Em 28-12-2026, o GitHub Actions concluiu com sucesso os testes, o typecheck e a compilação do commit `438071d130ea8165bb4a97033c8dade1c598caf0`. A Vercel confirmou o deployment de produção `READY` para esse mesmo commit, e o domínio `decretoao.vercel.app` está verificado. A publicação da interface está concluída; a cobertura documental e a pesquisa semântica continuam a ter as limitações descritas neste catálogo.
+As migrações da expansão estão versionadas no GitHub e a base Supabase dedicada foi actualizada. Em 28-12-2026, o GitHub Actions concluiu com sucesso os testes, o typecheck e a compilação do commit `8caaaffaa42fa33f1680d10a103cf1c3fbee3e6e`. A Vercel confirmou o deployment de produção `READY` para esse mesmo commit, e o domínio `decretoao.vercel.app` está verificado. A publicação da interface está concluída; a cobertura documental e a pesquisa semântica continuam a ter as limitações descritas neste catálogo.
 
 ## Descobertas oficiais prioritárias ainda não incorporadas no corpus
 
