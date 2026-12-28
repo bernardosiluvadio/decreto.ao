@@ -68,7 +68,6 @@ Deno.serve(async (request: Request) => {
     return json({ error: "O pedido não contém JSON válido." }, 400);
   }
 
-
   const query = cleanQuestion(body?.query);
   if (!query) return json({ error: "Escreva a sua pergunta jurídica." }, 400);
 
