@@ -18,5 +18,6 @@ test("does not publish placeholder contact details or dead footer links", () => 
 
 test("explains the current limited corpus and the need to verify legal status", () => {
   assert.match(app, /corpus jurídico actualmente disponível/i);
-  assert.match(app, /vigência.*por confirmar|estado jurídico.*por confirmar/i);
+  assert.match(app, /cobertura.*parcial|corpus.*parcial/i);
+  assert.match(app, /vigência.*verificação|vigência.*confirmar/i);
 });
