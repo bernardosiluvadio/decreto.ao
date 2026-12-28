@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react'
+import { getPageFromHash, getPageFromPath, PAGE_PATHS, PAGE_TITLES, type PageKey } from './navigation.js'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Scale,
@@ -52,41 +53,11 @@ const COLORS = {
 }
 
 
-type PageKey = 'inicio' | 'funcionalidades' | 'publico' | 'biblioteca' | 'precos' | 'download' | 'faq'
-
-const PAGE_PATHS: Record<PageKey, string> = {
-  inicio: '/',
-  funcionalidades: '/funcionalidades',
-  publico: '/publico',
-  biblioteca: '/biblioteca',
-  precos: '/precos',
-  download: '/download',
-  faq: '/faq',
-}
-
-const PAGE_TITLES: Record<PageKey, string> = {
-  inicio: 'Decreto.ao — Suporte Jurídico Digital para Angola',
-  funcionalidades: 'Funcionalidades | Decreto.ao',
-  publico: 'Para Quem | Decreto.ao',
-  biblioteca: 'Biblioteca Jurídica | Decreto.ao',
-  precos: 'Preços | Decreto.ao',
-  download: 'Descarregar a aplicação | Decreto.ao',
-  faq: 'Perguntas Frequentes | Decreto.ao',
-}
-
-function getPageFromPath(): PageKey {
-  const currentPath = window.location.pathname
-  const path = currentPath.length > 1 && currentPath.endsWith('/')
-    ? currentPath.slice(0, -1)
-    : currentPath
-  const match = (Object.entries(PAGE_PATHS) as [PageKey, string][]).find(([, route]) => route === path)
-  return match?.[0] ?? 'inicio'
-}
 
 function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [activePage, setActivePage] = useState<PageKey>(() => getPageFromPath())
+  const [activePage, setActivePage] = useState<PageKey>(() => getPageFromPath(window.location.pathname))
 
   const navigateToPage = (page: PageKey) => {
     const destination = PAGE_PATHS[page]
@@ -112,16 +83,7 @@ function App() {
     const hash = anchor.getAttribute('href')?.slice(1)
     if (!hash) return
 
-    const hashPages: Record<string, PageKey> = {
-      funcionalidades: 'funcionalidades',
-      publico: 'publico',
-      biblioteca: 'biblioteca',
-      precos: 'precos',
-      download: 'download',
-      faq: 'faq',
-    }
-
-    const page = hashPages[hash]
+    const page = getPageFromHash(hash)
     if (!page) return
 
     event.preventDefault()
@@ -130,7 +92,7 @@ function App() {
 
   useEffect(() => {
     const syncPageWithHistory = () => {
-      setActivePage(getPageFromPath())
+      setActivePage(getPageFromPath(window.location.pathname))
       setMobileMenuOpen(false)
       window.scrollTo({ top: 0, behavior: 'auto' })
     }
@@ -260,7 +222,7 @@ function App() {
       <nav className="fixed top-0 left-0 right-0 z-50 border-b" style={{ backgroundColor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(12px)', borderColor: `${COLORS.bordeaux}15` }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
-            <div className="flex items-center gap-2.5">
+            <a href="/" aria-label="Voltar à página inicial" className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-lg flex items-center justify-center shadow-sm" style={{ backgroundColor: COLORS.bordeaux }}>
                 <Scale className="w-5 h-5" style={{ color: COLORS.gold }} />
               </div>
@@ -268,7 +230,7 @@ function App() {
                 <span className="text-xl font-bold tracking-tight" style={{ color: COLORS.bordeaux }}>Decreto</span>
                 <span className="hidden sm:block text-[10px] font-medium -mt-0.5 tracking-wider uppercase" style={{ color: COLORS.brownLight }}>República de Angola</span>
               </div>
-            </div>
+            </a>
 
             <div className="hidden md:flex items-center gap-8">
               <a href="#funcionalidades" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('funcionalidades')}>Funcionalidades</a>
@@ -305,11 +267,11 @@ function App() {
               style={{ backgroundColor: COLORS.white, borderColor: COLORS.creamDark }}
             >
               <div className="px-4 py-4 space-y-3">
-                <a href="#funcionalidades" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Funcionalidades</a>
-                <a href="#publico" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Para Quem</a>
-                <a href="#biblioteca" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Biblioteca</a>
-                <a href="#precos" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>Preços</a>
-                <a href="#faq" className="block py-2 font-medium" style={{ color: COLORS.brownLight }} onClick={() => setMobileMenuOpen(false)}>FAQ</a>
+                <a href="#funcionalidades" aria-current={activePage === 'funcionalidades' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'funcionalidades' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'funcionalidades' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Funcionalidades</a>
+                <a href="#publico" aria-current={activePage === 'publico' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'publico' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'publico' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Para Quem</a>
+                <a href="#biblioteca" aria-current={activePage === 'biblioteca' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'biblioteca' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'biblioteca' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Biblioteca</a>
+                <a href="#precos" aria-current={activePage === 'precos' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'precos' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'precos' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Preços</a>
+                <a href="#faq" aria-current={activePage === 'faq' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'faq' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'faq' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>FAQ</a>
                 <a href="#download" className="block py-3 text-center text-white font-semibold rounded-lg" style={{ backgroundColor: COLORS.bordeaux }} onClick={() => setMobileMenuOpen(false)}>Descarregar App</a>
               </div>
             </motion.div>
@@ -498,7 +460,6 @@ function App() {
       )}
 
       {activePage === 'funcionalidades' && (
-      {/* Features Section */}
       <section id="funcionalidades" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.white }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -545,7 +506,6 @@ function App() {
       )}
 
       {activePage === 'publico' && (
-      {/* Target Audience Section */}
       <section id="publico" className="py-20 lg:py-28 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0">
           <div className="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
@@ -590,7 +550,6 @@ function App() {
       )}
 
       {activePage === 'biblioteca' && (
-      {/* Library Section */}
       <section id="biblioteca" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.cream }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -651,7 +610,6 @@ function App() {
       )}
 
       {activePage === 'precos' && (
-      {/* Pricing Section */}
       <section id="precos" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.white }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -745,7 +703,6 @@ function App() {
       )}
 
       {activePage === 'download' && (
-      {/* Download Section */}
       <section id="download" className="py-20 lg:py-28 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full blur-3xl" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
@@ -802,7 +759,6 @@ function App() {
       )}
 
       {activePage === 'faq' && (
-      {/* FAQ Section */}
       <section id="faq" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.cream }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
@@ -864,7 +820,6 @@ function App() {
       )}
 
       {activePage === 'inicio' && (
-      {/* CTA Section */}
       <section className="py-16" style={{ backgroundColor: COLORS.bordeaux }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl lg:text-3xl font-bold text-white mb-4">
