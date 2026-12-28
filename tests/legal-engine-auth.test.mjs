@@ -14,7 +14,7 @@ test("validates user JWTs through Supabase server context", () => {
 });
 
 test("executes quota with the internal admin client and search with user RLS", () => {
-  assert.match(source, /context\.supabaseAdmin\.rpc\(["']consume_legal_query_quota["']/);
+  assert.match(source, /context\.supabaseAdmin\.rpc\(\s*["']consume_legal_query_quota["']/);
   assert.match(source, /p_user_id:\s*userId/);
-  assert.match(source, /context\.supabase\.rpc\(["']search_legal_provisions["']/);
+  assert.match(source, /context\.supabase\.rpc\(\s*["']search_legal_provisions["']/);
 });
