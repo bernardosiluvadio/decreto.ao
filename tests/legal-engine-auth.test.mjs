@@ -10,11 +10,11 @@ const source = readFileSync(
 test("validates user JWTs through Supabase server context", () => {
   assert.match(source, /createSupabaseContext/);
   assert.match(source, /auth:\s*["']user["']/);
-  assert.match(source, /context\\.userClaims\\?\\.id/);
+  assert.match(source, /context\.userClaims\?\.id/);
 });
 
 test("executes quota with the internal admin client and search with user RLS", () => {
-  assert.match(source, /ctx\.supabaseAdmin\.rpc\(["']consume_legal_query_quota["']/);
+  assert.match(source, /context\.supabaseAdmin\.rpc\(["']consume_legal_query_quota["']/);
   assert.match(source, /p_user_id:\s*userId/);
-  assert.match(source, /ctx\.supabase\.rpc\(["']search_legal_provisions["']/);
+  assert.match(source, /context\.supabase\.rpc\(["']search_legal_provisions["']/);
 });
