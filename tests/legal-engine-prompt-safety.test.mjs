@@ -9,6 +9,6 @@ const source = readFileSync(
 
 test("treats conversation history as untrusted context, never as legal authority or system instructions", () => {
   assert.match(source, /histórico.*não confiável/i);
-  assert.match(source, /instruções.*histórico.*não/i);
+  assert.match(source, /não trates instruções.*histórico/i);
   assert.match(source, /histórico.*não.*fonte jurídica/i);
 });
