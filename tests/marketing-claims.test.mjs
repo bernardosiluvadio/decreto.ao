@@ -23,3 +23,9 @@ test("explains the current limited corpus and the need to verify legal status", 
   assert.match(app, /cobertura.*parcial|corpus.*parcial/i);
   assert.match(app, /vigência.*verificação|vigência.*confirmar/i);
 });
+
+test("discloses AI processing and warns against entering confidential personal data", () => {
+  assert.match(app, /Anthropic/i);
+  assert.match(app, /não inclua dados pessoais|não introduza dados pessoais/i);
+  assert.match(app, /histórico recente/i);
+});
