@@ -40,7 +40,6 @@ import {
   ArrowUp,
   Sparkles,
   ChevronRight,
-  LoaderCircle,
 } from 'lucide-react'
 
 // Paleta de cores institucional
@@ -314,7 +313,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
               ))}
               {isSubmitting && (
                 <div className="flex items-center gap-3 px-2 py-3 text-[12px] text-[#8e8175]" role="status" aria-live="polite">
-                  <LoaderCircle className="h-4 w-4 animate-spin text-[#9b7b3f]" />
+                  <Clock className="h-4 w-4 animate-spin text-[#9b7b3f]" />
                   A pesquisar o corpus jurídico e a preparar a resposta…
                 </div>
               )}
@@ -345,7 +344,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
                 Pesquisa de legislação angolana
               </span>
               <button type="submit" disabled={!query.trim() || isSubmitting} aria-label="Enviar consulta" className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4A100F] text-white shadow-sm transition hover:bg-[#5a1916] disabled:cursor-not-allowed disabled:bg-[#d9d3cc]">
-                {isSubmitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
+                {isSubmitting ? <Clock className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
               </button>
             </div>
           </form>
