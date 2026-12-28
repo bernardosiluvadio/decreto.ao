@@ -289,7 +289,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
                   <div className="whitespace-pre-wrap text-[13px] leading-7 text-[#49362e]">{message.content}</div>
                   {message.sources && message.sources.length > 0 && (
                     <div className="mt-5 space-y-2 border-t border-[#f1ede8] pt-4">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#9b7b3f]">Fontes documentais validadas</p>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#9b7b3f]">Fontes documentais recuperadas</p>
                       {message.sources.map((source, sourceIndex) => (
                         <details key={sourceIndex} className="group rounded-xl border border-[#eee9e2] bg-[#fffdfa] px-3.5 py-3">
                           <summary className="flex cursor-pointer list-none items-start justify-between gap-3 text-left">
