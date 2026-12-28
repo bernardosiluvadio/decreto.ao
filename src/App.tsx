@@ -317,7 +317,9 @@ function App() {
         </AnimatePresence>
       </nav>
 
-      {activePage === 'inicio' && (\n        <>\n      {/* Hero Section */}
+      {activePage === 'inicio' && (
+        <>
+      {/* Hero Section */}
       <section className="relative overflow-hidden pt-20" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-20 left-10 w-72 h-72 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
@@ -492,7 +494,11 @@ function App() {
         </div>
       </section>
 
-        </>\n      )}\n\n      {activePage === 'funcionalidades' && (\n      {/* Features Section */}
+        </>
+      )}
+
+      {activePage === 'funcionalidades' && (
+      {/* Features Section */}
       <section id="funcionalidades" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.white }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -536,7 +542,10 @@ function App() {
         </div>
       </section>
 
-      )}\n\n      {activePage === 'publico' && (\n      {/* Target Audience Section */}
+      )}
+
+      {activePage === 'publico' && (
+      {/* Target Audience Section */}
       <section id="publico" className="py-20 lg:py-28 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0">
           <div className="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
@@ -578,7 +587,10 @@ function App() {
         </div>
       </section>
 
-      )}\n\n      {activePage === 'biblioteca' && (\n      {/* Library Section */}
+      )}
+
+      {activePage === 'biblioteca' && (
+      {/* Library Section */}
       <section id="biblioteca" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.cream }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -636,7 +648,10 @@ function App() {
         </div>
       </section>
 
-      )}\n\n      {activePage === 'precos' && (\n      {/* Pricing Section */}
+      )}
+
+      {activePage === 'precos' && (
+      {/* Pricing Section */}
       <section id="precos" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.white }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -727,7 +742,10 @@ function App() {
         </div>
       </section>
 
-      )}\n\n      {activePage === 'download' && (\n      {/* Download Section */}
+      )}
+
+      {activePage === 'download' && (
+      {/* Download Section */}
       <section id="download" className="py-20 lg:py-28 relative overflow-hidden" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
         <div className="absolute inset-0">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full blur-3xl" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
@@ -781,7 +799,10 @@ function App() {
         </div>
       </section>
 
-      )}\n\n      {activePage === 'faq' && (\n      {/* FAQ Section */}
+      )}
+
+      {activePage === 'faq' && (
+      {/* FAQ Section */}
       <section id="faq" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.cream }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
@@ -840,7 +861,10 @@ function App() {
         </div>
       </section>
 
-      )}\n\n      {activePage === 'inicio' && (\n      {/* CTA Section */}
+      )}
+
+      {activePage === 'inicio' && (
+      {/* CTA Section */}
       <section className="py-16" style={{ backgroundColor: COLORS.bordeaux }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl lg:text-3xl font-bold text-white mb-4">
@@ -856,7 +880,9 @@ function App() {
         </div>
       </section>
 
-      )}\n\n      {/* Footer */}
+      )}
+
+      {/* Footer */}
       <footer className="text-white py-16" style={{ backgroundColor: COLORS.brown }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
