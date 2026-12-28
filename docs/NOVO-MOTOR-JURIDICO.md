@@ -1,0 +1,56 @@
+# Novo motor jurídico do decreto.ao
+
+## Projecto
+
+- Repositório: `bernardosiluvadio/decreto.ao`
+- Base de dados dedicada: Supabase projecto `weagqvtlkilujvrbnkbd`
+- Região: `eu-west-1`
+- Função: `decreto-legal-engine`
+- URL: `https://weagqvtlkilujvrbnkbd.supabase.co/functions/v1/decreto-legal-engine`
+
+## Arquitectura
+
+A interface React/Vite usa uma chave Supabase publishable e cria uma sessão anónima Supabase Auth no primeiro pedido. A função Edge exige JWT válido (`verify_jwt=true`), aplica quota por utilizador autenticado e pesquisa o corpus através das funções SQL próprias.
+
+A função chama Groq apenas para sintetizar os excertos recuperados. A resposta inclui referências à fonte documental e às disposições retornadas pelo corpus.
+
+## Modelo de dados
+
+- `legal_sources`: publicações e documentos originais, com estado de validação.
+- `legal_acts`: identificação do diploma, número, ano, datas e estado jurídico.
+- `legal_versions`: versões e texto integral de cada diploma.
+- `legal_provisions`: artigos e unidades normativas, pesquisa textual em português e embedding `vector(1536)`.
+- `legal_query_usage`: contagem de pedidos por sessão e hora.
+
+Só são pesquisáveis documentos com `is_public=true`, `validation_status='validated'` na fonte e `is_verified=true` na versão. O estado jurídico (vigente, alterado, revogado, histórico, etc.) é mantido como campo independente.
+
+## Funções SQL
+
+- `search_legal_provisions(text, integer)`: pesquisa textual em português.
+- `match_legal_provisions(vector(1536), integer)`: pesquisa semântica, preparada para embeddings de 1536 dimensões.
+- `consume_legal_query_quota(integer)`: limita consultas a 20 por hora por utilizador anónimo/autenticado.
+
+## Variáveis e segredos
+
+Vercel:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Supabase Edge Function Secrets:
+- `GROQ_API_KEY` (obrigatória para síntese IA)
+- `GROQ_MODEL` (opcional; por omissão `openai/gpt-oss-120b`)
+
+Nunca colocar a chave secret do Supabase, a chave Groq ou credenciais de base de dados no frontend ou no Git.
+
+## Configuração de autenticação
+
+Activar Anonymous Sign-Ins em Supabase Authentication para que a aplicação possa criar uma sessão anónima. A função valida o JWT antes de aceitar pedidos.
+
+## Estado e limites actuais
+
+- Esquema de base de dados aplicado num projecto novo e vazio.
+- Função Edge publicada com verificação JWT activa.
+- Interface ligada à nova função.
+- O corpus começa vazio. Não foi feita qualquer ingestão de diplomas. Os resultados só aparecem depois de fontes oficiais serem introduzidas e validadas.
+- Não foi alterado o projecto Supabase `justiça`.
+- A futura pesquisa semântica exige um modelo de embeddings que produza exactamente 1536 dimensões e um processo de ingestão/revisão separado.
