@@ -1,7 +1,7 @@
 const PORTUGUESE_QUERY_NOISE = new Set([
   "a","as","o","os","um","uma","uns","umas","de","da","do","das","dos",
   "em","no","na","nos","nas","ao","aos","à","às","por","para","com","sem",
-  "e","ou","que","qual","quais","como","quando","onde","porque","sobre",
+  "e","ou","que","qual","quais","como","quando","onde","porque","sobre","sao",
   "angola","angolano","angolana","angolanos","angolanas",
   "norma","normas","normativo","normativos","legislacao","lei","leis",
   "diploma","diplomas","regime","regras","regra","regula","regulam",
