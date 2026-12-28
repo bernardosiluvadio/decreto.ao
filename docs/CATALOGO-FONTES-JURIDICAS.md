@@ -97,6 +97,27 @@ A pesquisa usa texto completo e classificação contextual. Os embeddings contin
 
 As migrações da expansão estão versionadas no GitHub e a base Supabase dedicada foi actualizada. Em 28-12-2026, o GitHub Actions concluiu com sucesso os testes, o typecheck e a compilação do commit `438071d130ea8165bb4a97033c8dade1c598caf0`. A Vercel confirmou o deployment de produção `READY` para esse mesmo commit, e o domínio `decretoao.vercel.app` está verificado. A publicação da interface está concluída; a cobertura documental e a pesquisa semântica continuam a ter as limitações descritas neste catálogo.
 
+## Descobertas oficiais prioritárias ainda não incorporadas no corpus
+
+A pesquisa de fontes confirmou documentos relevantes publicados no portal institucional do Tribunal Supremo. Estes documentos são fontes oficiais identificadas, mas ainda não foram descarregados, confrontados integralmente, extraídos e validados para ingestão. A sua descoberta não altera as contagens do corpus:
+
+| Documento | Fonte oficial | Tratamento necessário |
+|---|---|---|
+| Lei n.º 38/20 — Código Penal e Lei n.º 39/20 — Código do Processo Penal, edição conjunta do Diário da República I Série n.º 179, de 11-11-2020 | https://tribunalsupremo.ao/uploads/documentacao/recuperados-wordpress/codigo-penal-e-de-processo-penal-17544.pdf | Separar em dois actos e extrair as disposições com proveniência por página. |
+| Lei n.º 12/24 — altera o Código Penal | https://www.tribunalsupremo.ao/DocumentacaoPublico/Detalhes?slug=lei-que-altera-o-codigo-penal | Obter e conferir o PDF oficial; mapear cada alteração à Lei n.º 38/20. |
+| Lei n.º 14/22 — altera o Código do Processo Penal | https://tribunalsupremo.ao/uploads/documentacao/recuperados-wordpress/lei-que-altera-o-codigo-de-processo-penal-17556.pdf | Extrair as alterações e mapear cada artigo à Lei n.º 39/20. |
+| Código da Família, edição disponibilizada pelo Tribunal Supremo | https://tribunalsupremo.ao/wp-content/uploads/2026/07/CODIGO-DA-FAMILIA.pdf | Confirmar edição, alterações posteriores e texto integral antes de indexar. |
+
+### Registo criminal e identificação civil — nota de investigação
+
+A consulta «registo criminal» ainda não encontra resultados directamente pertinentes no corpus. A investigação localizou referências oficiais que devem ser incorporadas depois da validação documental: o artigo 5.º, n.º 3, da Lei n.º 38/20 prevê confidencialidade do registo criminal de menores de 18 anos; o artigo 319.º da Lei n.º 39/20 determina que o Ministério Público requisite o certificado de registo criminal do arguido durante a instrução preparatória; e o Decreto Presidencial n.º 188/21 é referido em fontes secundárias como eliminando a exigência de apresentação do certificado pelos cidadãos em procedimentos da Administração Pública Central e Local. Estas referências não substituem a pesquisa e validação dos diplomas integrais e das respectivas alterações.
+
+O Decreto-Lei n.º 43.089, de 26 de Julho de 1960, aparece em literatura jurídica secundária como diploma histórico sobre registo criminal. Não foi localizada nesta pesquisa uma cópia oficial primária nem confirmada a sua vigência actual. Não deve ser apresentado como lei vigente nem incorporado no corpus sem prova oficial e revisão jurídica.
+
+A Lei n.º 6/15, de 8 de Maio, sobre simplificação do registo de nascimento foi localizada em repositórios jurídicos não oficiais. A cópia deve ser confrontada com o Diário da República ou com uma reprodução oficial antes de ser considerada fonte validada. A pesquisa não confirmou ainda uma cópia oficial primária acessível do Código do Registo Civil consolidado.
+
+**Regra de publicação:** não classificar estes diplomas como vigentes apenas porque foram encontrados em portais institucionais ou bases secundárias. Primeiro confirmar a edição oficial, o texto, as alterações, rectificações e revogações; depois marcar a transcrição como validada. A vigência permanece unverified até revisão jurídica específica.
+
 ## Próxima expansão
 
 Prioridade de recolha:
