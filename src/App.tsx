@@ -188,7 +188,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
             </button>
             <button type="button" onClick={() => goTo('precos')} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] text-[#65574d] transition hover:bg-[#f7f5f2] hover:text-[#4A100F]">
               <FileText className="h-[17px] w-[17px] text-[#9b7b3f]" />
-              Planos e acesso
+              Acesso e estado
               <ChevronRight className="ml-auto h-4 w-4 text-[#c5bdb3]" />
             </button>
           </div>
@@ -473,7 +473,7 @@ function App() {
     },
     {
       icon: <Lock className="w-7 h-7" />,
-      title: 'Seguro & Confiável',
+      title: 'Transparência documental',
       description: 'A validação da transcrição é distinta da confirmação da vigência. O sistema assinala os limites documentais e evita afirmar o que não foi confirmado.',
     },
   ]
@@ -576,7 +576,7 @@ function App() {
               <a href="#funcionalidades" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('funcionalidades')}>Funcionalidades</a>
               <a href="#publico" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('publico')}>Para Quem</a>
               <a href="#biblioteca" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('biblioteca')}>Biblioteca</a>
-              <a href="#precos" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('precos')}>Preços</a>
+              <a href="#precos" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('precos')}>Acesso</a>
               <a href="#faq" className="text-sm font-medium transition-colors hover:opacity-80" style={getNavStyle('faq')}>FAQ</a>
             </div>
 
@@ -631,7 +631,7 @@ function App() {
               <span className="text-sm font-medium" style={{ color: COLORS.bordeaux }}>Funcionalidades</span>
             </div>
             <h2 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: COLORS.bordeaux }}>
-              Tudo o que precisa, num só lugar
+              Pesquisa jurídica com fontes identificadas
             </h2>
             <p className="text-lg" style={{ color: COLORS.brownLight }}>
               Ferramentas poderosas desenhadas especificamente para profissionais do direito em Angola.
@@ -800,7 +800,7 @@ function App() {
                 <div className="text-center mb-8">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium mb-4" style={{ backgroundColor: `${COLORS.gold}15`, color: COLORS.goldDark, border: `1px solid ${COLORS.gold}30` }}>
                     <Star className="w-4 h-4" />
-                    Acesso de avaliação
+                    Sem pagamentos
                   </div>
                   <div className="flex items-baseline justify-center gap-1">
                     <span className="text-3xl lg:text-4xl font-bold" style={{ color: COLORS.bordeaux }}>Acesso de avaliação</span>
@@ -1011,10 +1011,6 @@ function App() {
             <div>
               <h4 className="font-semibold mb-4" style={{ color: COLORS.gold }}>Contacto</h4>
               <ul className="space-y-3">
-                <li className="flex items-center gap-2 text-sm" style={{ color: COLORS.creamText }}>
-                  <MapPin className="w-4 h-4" style={{ color: COLORS.gold }} />
-                  Luanda, Angola
-                </li>
                 <li className="flex items-center gap-2 text-sm" style={{ color: COLORS.creamText }}>
                   <MapPin className="w-4 h-4" style={{ color: COLORS.gold }} />
                   Luanda, Angola
