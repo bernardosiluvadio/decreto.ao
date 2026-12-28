@@ -10,7 +10,7 @@ Actualizado em 28 de Dezembro de 2026. O catálogo distingue o portal de origem,
 - **Excluded by owner:** bloqueio expresso pelo titular do projecto.
 - **Contract active:** só pode ser usado após contrato comprovado e autorização explícita.
 
-A III Série da Imprensa Nacional está excluída de descoberta, descarga, armazenamento, indexação e apresentação até ser celebrado um contrato de acesso directo e concedida autorização expressa para activar essa fonte. A II Série não é tratada como genericamente gratuita: só poderá ser aproveitada uma cópia que esteja efectivamente disponível através de outra fonte oficial aberta e cuja edição seja classificada.
+A III Série da Imprensa Nacional fica reservada para uma fase futura, após celebração de contrato de acesso directo com a Imprensa Nacional e autorização expressa do titular do projecto. Até lá, não será pesquisada por meios pagos, descarregada, armazenada, indexada nem apresentada como conteúdo do corpus. A II Série poderá ser aproveitada quando o documento estiver efectivamente disponível em fonte pública oficial ou existir autorização/licença aplicável; não se contornam subscrições nem controlos de acesso.
 
 ## Fontes registadas
 
@@ -31,7 +31,26 @@ A III Série da Imprensa Nacional está excluída de descoberta, descarga, armaz
 | Serviço de Investigação Criminal | Access to verify | Índice oficial de diplomas; a cópia pública da Lei n.º 38/20 ligada pelo SIC contém aviso de direitos da LexLink, pelo que a ingestão dessa cópia permanece desligada até confirmar a licença ou obter o PDF oficial directo. |
 | Ministério da Justiça e dos Direitos Humanos | Access to verify | Portal institucional para descoberta. Notícias, propostas e consultas públicas não são diplomas promulgados; ingestão desligada até ser identificada uma área documental com PDFs oficiais. |
 | Imprensa Nacional — II Série | Access to verify | Sem acesso automático a canais pagos. Cópias abertas em repositórios oficiais podem ser avaliadas separadamente. |
-| Imprensa Nacional — III Série | Excluded by owner | Bloqueada até contrato directo e autorização expressa. |
+| Imprensa Nacional — III Série | Future contract required | Integração futura após contrato directo com a Imprensa Nacional e autorização expressa; excluída até lá. |
+
+## Política nacional de cobertura — todas as fontes públicas
+
+O âmbito do decreto.ao não se limita às fontes actualmente registadas nesta tabela. A plataforma deve descobrir, catalogar e utilizar progressivamente **todas as fontes públicas legalmente acessíveis em Angola**, em todo o território e em todos os sectores do ordenamento jurídico, sem se limitar a um conjunto fechado de instituições.
+
+A recolha deve abranger, quando exista publicação pública e a utilização seja legalmente permitida:
+
+- órgãos de soberania e administração central: Presidência da República, Assembleia Nacional, Governo, ministérios, secretarias de Estado e serviços da Administração Pública;
+- tribunais e justiça: Tribunal Constitucional, Tribunal Supremo, tribunais da Relação, tribunais de comarca, Procuradoria-Geral da República, órgãos de investigação e demais instituições judiciais;
+- administração local: governos provinciais, administrações municipais e serviços desconcentrados, incluindo actos normativos e regulamentos de competência própria;
+- reguladores e entidades públicas independentes: Banco Nacional de Angola, CMC, ARSEG, INACOM, ARC, AGT, UIF, ANPG e demais reguladores e institutos públicos;
+- sectores especializados: saúde, educação, trabalho, segurança social, finanças, contratação pública, ambiente, energia, águas, transportes, telecomunicações, comércio, indústria, agricultura, recursos minerais, cultura, habitação e protecção social;
+- jurisprudência, regulamentos, instruções, avisos, circulares, despachos, resoluções, rectificações, normas técnicas públicas e instrumentos internacionais oficialmente publicados ou ratificados, quando aplicáveis.
+
+A inclusão de uma instituição no âmbito de descoberta não significa que qualquer página sua seja fonte normativa. Notícias, comunicados, propostas, consultas públicas e materiais promocionais são classificados separadamente e não entram no corpus de legislação vigente. Cada registo deve guardar instituição emissora, URL original, tipo documental, data, número, série/edição quando aplicável, hash do ficheiro, data de recolha e estado de validação.
+
+**Hierarquia de confiança:** Diário da República e publicação oficial primária; reprodução integral em portal oficial da entidade emissora; repositório institucional oficial; fonte secundária apenas para descoberta e nunca como prova final de autenticidade ou vigência. Quando o documento original não estiver publicamente acessível ou a licença for incerta, a ingestão fica suspensa e é registada como access_to_verify. Não usar credenciais de terceiros, contornar paywalls, nem recolher áreas privadas.
+
+A página oficial do Diário da República Online actualmente disponibiliza gratuitamente a I Série e informa que a II e a III Série permanecem nos canais habituais da Imprensa Nacional/Jurisnet. O Executivo anunciou uma fase de expansão para disponibilizar a II e III Séries em 2027; isso será reavaliado quando a disponibilidade oficial ocorrer. A regra do projecto mantém-se: a III Série só será integrada após o contrato directo previsto com a Imprensa Nacional e autorização expressa do titular do projecto.
 
 ## Corpus documental indexado
 
