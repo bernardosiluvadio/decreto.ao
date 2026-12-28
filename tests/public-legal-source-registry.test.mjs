@@ -7,7 +7,7 @@ const migration = readFileSync(
   "utf8"
 );
 const expansion = readFileSync(
-  new URL("../supabase/migrations/20261228014000_expand_public_legal_source_registry.sql", import.meta.url),
+  new URL("../supabase/migrations/20261228014742_expand_public_legal_source_registry.sql", import.meta.url),
   "utf8"
 );
 
