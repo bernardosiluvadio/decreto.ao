@@ -454,27 +454,27 @@ function App() {
     {
       icon: <BookOpen className="w-7 h-7" />,
       title: 'Biblioteca Jurídica',
-      description: 'Acesso a livros jurídicos de alto valor, normalmente caros, com apenas uma subscrição mensal.',
+      description: 'Consulte diplomas e disposições que já foram incorporados no corpus documental, com a respectiva identificação da fonte.',
     },
     {
       icon: <FileText className="w-7 h-7" />,
       title: 'Diplomas Completos',
-      description: 'Todos os diplomas legais angolanos organizados e actualizados para consulta imediata.',
+      description: 'O acervo está em expansão. Cada documento deve ter origem identificada e validação documental antes de ser apresentado como fonte de pesquisa.',
     },
     {
       icon: <Zap className="w-7 h-7" />,
-      title: 'Acesso Instantâneo',
-      description: 'Encontre o que precisa em segundos, sem precisar de carregar livros físicos para audiências.',
+      title: 'Pesquisa online',
+      description: 'Pesquise o conteúdo documental disponível através de uma ligação à internet.',
     },
     {
       icon: <Globe className="w-7 h-7" />,
-      title: 'Offline Disponível',
-      description: 'Consulte legislação mesmo sem ligação à internet. Ideal para qualquer lugar.',
+      title: 'Fontes rastreáveis',
+      description: 'Cada resultado apresenta a referência do diploma e a ligação para consultar a fonte documental.',
     },
     {
       icon: <Lock className="w-7 h-7" />,
       title: 'Seguro & Confiável',
-      description: 'Dados jurídicos verificados e actualizados por especialistas em direito angolano.',
+      description: 'A validação da transcrição é distinta da confirmação da vigência. O sistema assinala os limites documentais e evita afirmar o que não foi confirmado.',
     },
   ]
 
@@ -482,78 +482,78 @@ function App() {
     {
       icon: <Gavel className="w-8 h-8" />,
       title: 'Juízes',
-      description: 'Consulta rápida de legislação durante audiências e deliberações.',
+      description: 'Apoio à localização de legislação e referências documentais, sujeito à conferência da fonte oficial.',
     },
     {
       icon: <Scale className="w-8 h-8" />,
       title: 'Procuradores',
-      description: 'Acesso imediato a artigos de lei para fundamentar acusações e defesas.',
+      description: 'Localização de disposições legais e fontes para análise e confirmação profissional.',
     },
     {
       icon: <Briefcase className="w-8 h-8" />,
       title: 'Advogados',
-      description: 'Pesquise diplomas e prepare casos com referências legais precisas.',
+      description: 'Pesquise diplomas disponíveis e confirme sempre o texto, a versão e a vigência antes de os utilizar.',
     },
     {
       icon: <Award className="w-8 h-8" />,
       title: 'Magistrados',
-      description: 'Ferramenta essencial para o exercício das funções magistrativas.',
+      description: 'Ferramenta de consulta documental complementar, sem substituir a análise jurídica nem as fontes oficiais.',
     },
     {
       icon: <Building2 className="w-8 h-8" />,
       title: 'Admin. Pública',
-      description: 'Suporte jurídico para decisões administrativas conformes à lei.',
+      description: 'Apoio à pesquisa de normas administrativas disponíveis no corpus documental.',
     },
     {
       icon: <Users className="w-8 h-8" />,
       title: 'Estudantes de Direito',
-      description: 'Material de estudo completo e acessível para formação jurídica.',
+      description: 'Acesso a diplomas e disposições documentais disponíveis para estudo e investigação.',
     },
   ]
 
   const books = [
-    { title: 'Código Penal de Angola', category: 'Direito Penal', pages: '856' },
-    { title: 'Código Civil Angolano', category: 'Direito Civil', pages: '1.240' },
-    { title: 'Código de Processo Civil', category: 'Processual Civil', pages: '678' },
-    { title: 'Código de Processo Penal', category: 'Processual Penal', pages: '542' },
-    { title: 'Lei Geral do Trabalho', category: 'Direito Laboral', pages: '320' },
-    { title: 'Lei de Investimento Privado', category: 'Direito Comercial', pages: '198' },
-    { title: 'Constituição da República', category: 'Direito Constitucional', pages: '412' },
-    { title: 'Código Comercial', category: 'Direito Comercial', pages: '756' },
+    { title: 'Lei Geral do Trabalho — Lei n.º 12/23', category: 'Direito Laboral', note: '322 disposições indexadas' },
+    { title: 'Lei n.º 5/20 — Branqueamento de Capitais', category: 'Direito Financeiro e Penal', note: 'Texto original e alterações relacionadas' },
+    { title: 'Lei n.º 11/24', category: 'Branqueamento de Capitais', note: 'Diploma modificativo indexado' },
+    { title: 'Lei n.º 14/21', category: 'Instituições Financeiras', note: '444 disposições indexadas' },
+    { title: 'Lei n.º 22/15', category: 'Valores Mobiliários', note: 'Código dos Valores Mobiliários' },
+    { title: 'Lei n.º 8/22', category: 'Direito Fiscal', note: 'Código dos Benefícios Fiscais' },
+    { title: 'Lei n.º 10/21', category: 'Investimento Privado', note: 'Diploma modificativo e republicação' },
+    { title: 'Decreto Presidencial n.º 237/26', category: 'Energia', note: 'Estratégia dos Biocombustíveis' },
   ]
 
   const faqs = [
     {
-      question: 'O que é o Decreto?',
-      answer: 'O Decreto é uma aplicação móvel para iOS e Android que funciona como um sistema completo de suporte jurídico em Angola. Permite pesquisar diplomas legais, artigos de lei e aceder a uma vasta biblioteca de livros jurídicos de referência.',
+      question: 'O que é o decreto.ao?',
+      answer: 'O decreto.ao é uma plataforma web de pesquisa jurídica dedicada ao ordenamento jurídico angolano. Permite pesquisar disposições incluídas no corpus documental disponível e consultar as respectivas referências e fontes.',
     },
     {
-      question: 'Quanto custa a subscrição?',
-      answer: 'A subscrição mensal do Decreto custa apenas 10.000 Kz (dez mil kwanzas). Este valor dá acesso completo a toda a legislação angolana e à biblioteca de livros jurídicos, que individualmente custariam centenas de milhares de kwanzas.',
+      question: 'A plataforma já tem planos pagos?',
+      answer: 'Não. Nesta fase de validação não há subscrições pagas nem pagamentos activados. Não efectue pagamentos em nome do decreto.ao. Qualquer plano comercial será anunciado apenas quando estiver efectivamente disponível.',
     },
     {
-      question: 'Posso usar o Decreto sem internet?',
-      answer: 'Sim! O Decreto permite descarregar diplomas e livros para consulta offline. Isto é especialmente útil em tribunais, plenárias ou locais com conectividade limitada.',
+      question: 'Posso consultar sem internet?',
+      answer: 'Não. A versão actual é uma aplicação web e precisa de ligação à internet para pesquisar e consultar o corpus. A consulta offline e a aplicação móvel ainda não estão disponíveis.',
     },
     {
-      question: 'A legislação é actualizada regularmente?',
-      answer: 'Sim. A nossa equipa de juristas actualiza constantemente a base de dados com novos diplomas, alterações legislativas e jurisprudência relevante do sistema jurídico angolano.',
+      question: 'Como são actualizadas as fontes?',
+      answer: 'As fontes públicas oficiais são identificadas e os documentos são incorporados após verificação da origem e da transcrição. A cobertura ainda é parcial e a vigência de cada diploma pode exigir uma verificação jurídica adicional. Não apresentamos o corpus como a totalidade da legislação angolana.',
     },
     {
-      question: 'Como funciona em audiências?',
-      answer: 'O Decreto foi desenhado para ser usado em audiências. Com a pesquisa inteligente, encontra qualquer artigo de lei em segundos, substituindo a necessidade de carregar livros físicos com post-its e marcadores.',
+      question: 'A resposta substitui aconselhamento jurídico?',
+      answer: 'Não. O decreto.ao é uma ferramenta de pesquisa documental. Confirme sempre o diploma, a versão, as alterações e a vigência nas fontes oficiais e faça a análise jurídica adequada ao caso concreto.',
     },
     {
-      question: 'Que formas de pagamento são aceites?',
-      answer: 'Aceitamos pagamento por transferência bancária, Multicaixa Express, e pagamento via operadoras móveis (Unitel Money, Africell Money). Brevemente também por cartão Visa/Mastercard.',
+      question: 'Que documentos estão disponíveis?',
+      answer: 'O corpus inclui, entre outros, legislação laboral, branqueamento de capitais, instituições financeiras, valores mobiliários, benefícios fiscais e investimento privado. O catálogo indica as fontes e os temas que ainda não estão cobertos.',
     },
   ]
 
   const stats = [
-    { value: '5.000+', label: 'Diplomas Legais' },
-    { value: '200+', label: 'Livros Jurídicos' },
-    { value: '10.000+', label: 'Artigos de Lei' },
-    { value: '24/7', label: 'Disponibilidade' },
+    { value: '16', label: 'Fontes institucionais registadas' },
+    { value: '11', label: 'Documentos no corpus' },
+    { value: '14', label: 'Diplomas e actos indexados' },
+    { value: '1.580', label: 'Disposições pesquisáveis' },
   ]
 
   return (
@@ -581,8 +581,8 @@ function App() {
             </div>
 
             <div className="hidden md:flex items-center gap-3">
-              <a href="#download" className="px-5 py-2.5 text-white text-sm font-semibold rounded-lg transition-all shadow-sm hover:shadow-md" style={{ backgroundColor: COLORS.bordeaux }}>
-                Descarregar App
+              <a href="/" className="px-5 py-2.5 text-white text-sm font-semibold rounded-lg transition-all shadow-sm hover:shadow-md" style={{ backgroundColor: COLORS.bordeaux }}>
+                Abrir pesquisa
               </a>
             </div>
 
@@ -612,7 +612,7 @@ function App() {
                 <a href="#biblioteca" aria-current={activePage === 'biblioteca' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'biblioteca' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'biblioteca' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Biblioteca</a>
                 <a href="#precos" aria-current={activePage === 'precos' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'precos' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'precos' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>Preços</a>
                 <a href="#faq" aria-current={activePage === 'faq' ? 'page' : undefined} className="block py-2 font-medium" style={{ color: activePage === 'faq' ? COLORS.bordeaux : COLORS.brownLight, fontWeight: activePage === 'faq' ? 700 : 500 }} onClick={() => setMobileMenuOpen(false)}>FAQ</a>
-                <a href="#download" className="block py-3 text-center text-white font-semibold rounded-lg" style={{ backgroundColor: COLORS.bordeaux }} onClick={() => setMobileMenuOpen(false)}>Descarregar App</a>
+                <a href="/" className="block py-3 text-center text-white font-semibold rounded-lg" style={{ backgroundColor: COLORS.bordeaux }} onClick={() => setMobileMenuOpen(false)}>Abrir pesquisa</a>
               </div>
             </motion.div>
           )}
@@ -726,9 +726,7 @@ function App() {
                 <span className="block" style={{ background: `linear-gradient(135deg, ${COLORS.gold} 0%, ${COLORS.goldLight} 50%, ${COLORS.goldDark} 100%)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>acessíveis a todos</span>
               </h2>
               <p className="text-lg mb-6 leading-relaxed" style={{ color: COLORS.brownLight }}>
-                Tenha acesso a uma biblioteca completa de livros jurídicos de referência angolana. 
-                Obras que individualmente custam centenas de milhares de kwanzas, disponíveis por apenas 
-                <strong style={{ color: COLORS.bordeaux }}> 10.000 Kz/mês</strong>.
+                Consulte uma selecção de diplomas já incorporados no corpus jurídico actualmente disponível. A cobertura é parcial e está em expansão; cada documento deve ser confirmado na sua fonte oficial.
               </p>
               <ul className="space-y-3 mb-8">
                 {['Códigos actualizados e comentados', 'Doutrina jurídica angolana', 'Jurisprudência dos tribunais superiores', 'Manuais de prática forense'].map((item, i) => (
@@ -762,7 +760,7 @@ function App() {
                   </div>
                   <h4 className="font-semibold text-sm mb-1 transition-colors" style={{ color: COLORS.bordeaux }}>{book.title}</h4>
                   <p className="text-xs" style={{ color: COLORS.brownLight }}>{book.category}</p>
-                  <p className="text-xs mt-1" style={{ color: COLORS.creamText }}>{book.pages} páginas</p>
+                  <p className="text-xs mt-1" style={{ color: COLORS.creamText }}>{book.note}</p>
                 </motion.div>
               ))}
             </div>
@@ -784,7 +782,7 @@ function App() {
               Simples e Acessível
             </h2>
             <p className="text-lg" style={{ color: COLORS.brownLight }}>
-              Uma subscrição única para acesso completo a toda a legislação e biblioteca jurídica.
+              A plataforma está disponível para consulta e validação. Os planos comerciais serão anunciados quando a cobertura, os serviços e os pagamentos estiverem formalmente prontos.
             </p>
           </div>
 
@@ -805,22 +803,19 @@ function App() {
                     Plano Completo
                   </div>
                   <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-5xl lg:text-6xl font-bold" style={{ color: COLORS.bordeaux }}>10.000</span>
-                    <span className="text-xl font-medium" style={{ color: COLORS.brownLight }}>Kz/mês</span>
+                    <span className="text-3xl lg:text-4xl font-bold" style={{ color: COLORS.bordeaux }}>Acesso de avaliação</span>
                   </div>
-                  <p className="mt-2" style={{ color: COLORS.brownLight }}>Acesso completo a todo o conteúdo</p>
+                  <p className="mt-2" style={{ color: COLORS.brownLight }}>Sem subscrição ou pagamento activo nesta fase</p>
                 </div>
 
                 <div className="space-y-4 mb-8">
                   {[
-                    'Pesquisa ilimitada de diplomas legais',
-                    'Acesso a todos os artigos de lei',
-                    'Biblioteca completa de livros jurídicos',
-                    'Consulta offline (download de conteúdo)',
-                    'Actualizações automáticas',
-                    'Suporte prioritário',
-                    'Disponível em iOS e Android',
-                    'Sem anúncios',
+                    'Pesquisa textual nos documentos disponíveis',
+                    'Referências e ligações às fontes documentais',
+                    'Consulta online através do navegador',
+                    'Corpus jurídico em expansão',
+                    'Indicação de limites de cobertura e validação',
+                    'Sem pagamentos activados nesta fase',
                   ].map((feature, i) => (
                     <div key={i} className="flex items-center gap-3">
                       <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${COLORS.gold}15`, border: `1px solid ${COLORS.gold}30` }}>
@@ -831,33 +826,20 @@ function App() {
                   ))}
                 </div>
 
-                <a href="#download" className="block w-full text-center px-8 py-4 text-white font-bold rounded-lg transition-all shadow-md hover:shadow-lg" style={{ backgroundColor: COLORS.bordeaux }}>
-                  Começar Agora
+                <a href="/" className="block w-full text-center px-8 py-4 text-white font-bold rounded-lg transition-all shadow-md hover:shadow-lg" style={{ backgroundColor: COLORS.bordeaux }}>
+                  Abrir pesquisa jurídica
                 </a>
 
                 <p className="text-center text-sm mt-4" style={{ color: COLORS.brownLight }}>
-                  Cancele quando quiser. Sem compromissos.
+                  Não são cobrados valores nesta fase de avaliação.
                 </p>
               </div>
             </motion.div>
 
             {/* Value comparison */}
-            <div className="mt-8 p-6 rounded-xl" style={{ backgroundColor: COLORS.cream, border: `1px solid ${COLORS.creamDark}` }}>
-              <h4 className="font-bold mb-3 text-center" style={{ color: COLORS.bordeaux }}>Poupe dinheiro com o Decreto</h4>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm" style={{ color: COLORS.brownLight }}>Livros jurídicos (compra individual)</span>
-                  <span className="font-semibold text-sm" style={{ color: COLORS.bordeaux }}>+500.000 Kz</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm" style={{ color: COLORS.brownLight }}>Códigos actualizados anualmente</span>
-                  <span className="font-semibold text-sm" style={{ color: COLORS.bordeaux }}>+200.000 Kz/ano</span>
-                </div>
-                <div className="pt-3 flex items-center justify-between" style={{ borderTop: `1px solid ${COLORS.creamDark}` }}>
-                  <span className="font-semibold" style={{ color: COLORS.bordeaux }}>Decreto (subscrição mensal)</span>
-                  <span className="font-bold text-lg" style={{ color: COLORS.goldDark }}>10.000 Kz/mês</span>
-                </div>
-              </div>
+            <div className="mt-8 rounded-xl p-6 text-center" style={{ backgroundColor: COLORS.cream, border: `1px solid ${COLORS.creamDark}` }}>
+              <p className="font-semibold" style={{ color: COLORS.bordeaux }}>Transparência sobre o estado do produto</p>
+              <p className="mt-2 text-sm leading-relaxed" style={{ color: COLORS.brownLight }}>A pesquisa textual está activa. A pesquisa semântica, a cobertura integral da legislação e os serviços móveis ainda não estão disponíveis. O estado de cada diploma deve ser confirmado antes de uso profissional.</p>
             </div>
           </div>
         </div>
@@ -882,38 +864,22 @@ function App() {
             </div>
 
             <h2 className="text-3xl lg:text-5xl font-bold text-white mb-4">
-              Descarregue o Decreto
+              Aceda ao decreto.ao
             </h2>
             <p className="text-lg mb-10 max-w-2xl mx-auto" style={{ color: COLORS.creamDarker }}>
-              Disponível gratuitamente para iOS e Android. Comece a pesquisar legislação angolana em menos de 1 minuto.
+              A plataforma funciona no navegador do telemóvel ou computador. A aplicação móvel para iOS e Android ainda não foi publicada.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-              <button className="flex items-center gap-3 px-8 py-4 rounded-xl transition-colors shadow-lg group" style={{ backgroundColor: COLORS.white }}>
-                <Apple className="w-8 h-8" style={{ color: COLORS.bordeaux }} />
-                <div className="text-left">
-                  <p className="text-xs" style={{ color: COLORS.brownLight }}>Disponível na</p>
-                  <p className="text-lg font-bold transition-colors" style={{ color: COLORS.bordeaux }}>App Store</p>
-                </div>
-              </button>
-              <button className="flex items-center gap-3 px-8 py-4 rounded-xl transition-colors shadow-lg group" style={{ backgroundColor: COLORS.white }}>
-                <Play className="w-8 h-8" style={{ color: COLORS.bordeaux }} />
-                <div className="text-left">
-                  <p className="text-xs" style={{ color: COLORS.brownLight }}>Disponível no</p>
-                  <p className="text-lg font-bold transition-colors" style={{ color: COLORS.bordeaux }}>Google Play</p>
-                </div>
-              </button>
+            <div className="mb-12">
+              <a href="/" className="inline-flex items-center justify-center gap-3 rounded-xl px-8 py-4 font-semibold shadow-lg" style={{ backgroundColor: COLORS.white, color: COLORS.bordeaux }}>
+                <Search className="h-5 w-5" />
+                Abrir pesquisa jurídica
+              </a>
             </div>
 
-            <div className="flex items-center justify-center gap-8 text-sm" style={{ color: COLORS.creamText }}>
-              <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4" />
-                <span>iOS 14+ & Android 8+</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4" />
-                <span>Seguro & Privado</span>
-              </div>
+            <div className="flex items-center justify-center gap-2 text-sm" style={{ color: COLORS.creamText }}>
+              <Shield className="w-4 h-4" />
+              <span>Consulta documental online · confirme sempre a fonte oficial</span>
             </div>
           </motion.div>
         </div>
@@ -989,11 +955,11 @@ function App() {
             Pronto para modernizar a sua prática jurídica?
           </h2>
           <p className="text-lg mb-8" style={{ color: COLORS.creamDark }}>
-            Junte-se a milhares de profissionais que já usam o Decreto no dia-a-dia.
+            Consulte o corpus jurídico actualmente disponível e acompanhe a expansão da plataforma.
           </p>
-          <a href="#download" className="inline-flex items-center gap-2 px-8 py-4 font-bold rounded-lg transition-all transform hover:scale-105 shadow-lg" style={{ backgroundColor: COLORS.gold, color: COLORS.bordeaux, boxShadow: `0 10px 25px ${COLORS.gold}30` }}>
-            <Download className="w-5 h-5" />
-            Descarregar Decreto Agora
+          <a href="/" className="inline-flex items-center gap-2 px-8 py-4 font-bold rounded-lg transition-all transform hover:scale-105 shadow-lg" style={{ backgroundColor: COLORS.gold, color: COLORS.bordeaux, boxShadow: `0 10px 25px ${COLORS.gold}30` }}>
+            <Search className="w-5 h-5" />
+            Abrir decreto.ao
           </a>
         </div>
       </section>
@@ -1015,18 +981,10 @@ function App() {
                 </div>
               </div>
               <p className="text-sm leading-relaxed mb-4" style={{ color: COLORS.creamText }}>
-                O sistema de suporte jurídico mais completo de Angola. Legislação, livros e pesquisa ao seu dispor.
+                Plataforma de pesquisa documental do ordenamento jurídico angolano. O corpus é parcial, tem fontes identificadas e continua em expansão.
               </p>
               <div className="flex items-center gap-3">
-                <a href="#" className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-                  <Facebook className="w-4 h-4" style={{ color: COLORS.gold }} />
-                </a>
-                <a href="#" className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-                  <Instagram className="w-4 h-4" style={{ color: COLORS.gold }} />
-                </a>
-                <a href="#" className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-                  <Linkedin className="w-4 h-4" style={{ color: COLORS.gold }} />
-                </a>
+                <p className="text-xs leading-relaxed" style={{ color: COLORS.creamText }}>Os canais oficiais de comunicação serão anunciados nesta página.</p>
               </div>
             </div>
 
@@ -1044,9 +1002,9 @@ function App() {
               <h4 className="font-semibold mb-4" style={{ color: COLORS.gold }}>Suporte</h4>
               <ul className="space-y-2">
                 <li><a href="#faq" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>FAQ</a></li>
-                <li><a href="#" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Centro de Ajuda</a></li>
-                <li><a href="#" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Termos de Uso</a></li>
-                <li><a href="#" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Política de Privacidade</a></li>
+                <li><span className="text-sm" style={{ color: COLORS.creamText }}>Centro de ajuda — em preparação</span></li>
+                <li><span className="text-sm" style={{ color: COLORS.creamText }}>Termos de utilização — em preparação</span></li>
+                <li><span className="text-sm" style={{ color: COLORS.creamText }}>Política de privacidade — em preparação</span></li>
               </ul>
             </div>
 
@@ -1054,12 +1012,8 @@ function App() {
               <h4 className="font-semibold mb-4" style={{ color: COLORS.gold }}>Contacto</h4>
               <ul className="space-y-3">
                 <li className="flex items-center gap-2 text-sm" style={{ color: COLORS.creamText }}>
-                  <Mail className="w-4 h-4" style={{ color: COLORS.gold }} />
-                  info@decreto.ao
-                </li>
-                <li className="flex items-center gap-2 text-sm" style={{ color: COLORS.creamText }}>
-                  <Phone className="w-4 h-4" style={{ color: COLORS.gold }} />
-                  +244 923 000 000
+                  <MapPin className="w-4 h-4" style={{ color: COLORS.gold }} />
+                  Luanda, Angola
                 </li>
                 <li className="flex items-center gap-2 text-sm" style={{ color: COLORS.creamText }}>
                   <MapPin className="w-4 h-4" style={{ color: COLORS.gold }} />
@@ -1071,7 +1025,7 @@ function App() {
 
           <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4" style={{ borderTop: '1px solid rgba(255,255,255,0.1)' }}>
             <p className="text-sm" style={{ color: COLORS.creamText }}>
-              © 2024 Decreto. Todos os direitos reservados.
+              © 2026 decreto.ao. Todos os direitos reservados.
             </p>
             <p className="text-sm flex items-center gap-1" style={{ color: COLORS.creamText }}>
               Feito com ❤️ em <span className="font-medium" style={{ color: COLORS.gold }}>Angola</span>
