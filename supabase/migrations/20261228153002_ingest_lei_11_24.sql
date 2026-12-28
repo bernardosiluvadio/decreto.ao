@@ -1,14 +1,6 @@
 -- Idempotent ingestion of complete, structured legal text.
 -- Legal status remains unverified; text/provenance validation is a separate flag.
-insert into public.legal_acts
-    (jurisdiction,act_type,act_number,act_year,official_title,legal_status,promulgated_on,published_on,effective_from,source_id,is_public,metadata)
-  select 'AO','Lei','10',2018,
-    'Lei n.º 11/24, de 4 de Julho — Altera a Lei n.º 5/20 e adita artigos ao regime de prevenção e combate ao branqueamento de capitais, financiamento do terrorismo e proliferação de armas de destruição em massa','unverified',null,date '2018-06-26',date '2018-06-26',s.id,false,
-    $json${"version_scope":"amending_law_2024","amends_act":"Lei n.º 5/20","amended_sections":18,"added_sections":18,"legal_status_review":"pending"}$json$
-  from public.legal_sources s
-  where s.external_reference='DR-I-2024-126-LEI-11-24'
-    and not exists (select 1 from public.legal_acts a where a.source_id=s.id and a.act_type='Lei' and a.act_number='10' and a.act_year=2018);
-  insert into public.legal_versions
+insert into public.legal_versions
    (act_id,source_id,version_label,version_number,published_at,effective_from,is_consolidated,is_verified,is_public,full_text)
  select a.id,s.id,'original',1,date '2024-07-04',date '2024-07-04',false,false,false,null
  from public.legal_acts a join public.legal_sources s on s.id=a.source_id
