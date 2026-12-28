@@ -10,7 +10,7 @@
 
 ## Arquitectura
 
-A interface React/Vite usa uma chave Supabase publishable e cria uma sessão anónima Supabase Auth no primeiro pedido. A função Edge exige JWT válido (`verify_jwt=true`), aplica quota por utilizador autenticado e pesquisa o corpus através das funções SQL próprias.
+A interface React/Vite usa uma chave Supabase publishable e cria uma sessão anónima Supabase Auth no primeiro pedido. A função Edge exige JWT válido (`verify_jwt=true`) e valida a identidade com `createSupabaseContext` do SDK oficial `@supabase/server`. A quota usa exclusivamente o cliente administrativo interno; a pesquisa usa o cliente da sessão para respeitar as políticas RLS.
 
 A função chama Anthropic Claude apenas para sintetizar os excertos recuperados. A resposta inclui referências à fonte documental e às disposições retornadas pelo corpus.
 
@@ -30,7 +30,7 @@ Só são pesquisáveis documentos com `is_public=true`, `validation_status='vali
 - `match_legal_provisions(vector(1536), integer)`: pesquisa semântica, preparada para embeddings de 1536 dimensões.
 - `consume_legal_query_quota(integer)`: incrementa atomicamente o contador horário, limitado a 20 consultas por sessão.
 
-A tabela `legal_query_usage` não concede permissões directas de leitura ou escrita aos papéis `anon` e `authenticated`. A função de quota é o único ponto de mutação, usa `SECURITY DEFINER` com `search_path` fixo, obtém o utilizador através de `auth.uid()` e limita o parâmetro de quota. A chamada é permitida apenas a sessões autenticadas.
+A tabela `legal_query_usage` não concede permissões directas de leitura ou escrita aos papéis `anon` e `authenticated`. O RPC `consume_legal_query_quota(uuid, integer)` é `SECURITY INVOKER`, usa `search_path` fixo e só concede `EXECUTE` a `service_role`. A Edge Function valida primeiro o JWT do visitante, extrai o respectivo identificador de `userClaims` e usa `ctx.supabaseAdmin` apenas para efectuar o incremento atómico. A pesquisa documental permanece no cliente autenticado, sob RLS.
 
 ## Provedor de inteligência artificial
 
