@@ -68,6 +68,7 @@ Deno.serve(async (request: Request) => {
     return json({ error: "O pedido não contém JSON válido." }, 400);
   }
 
+
   const query = cleanQuestion(body?.query);
   if (!query) return json({ error: "Escreva a sua pergunta jurídica." }, 400);
 
@@ -77,6 +78,7 @@ Deno.serve(async (request: Request) => {
     "Content-Type": "application/json"
   };
 
+  let anthropicInvoked = false;
   try {
     const quotaResponse = await fetch(
       supabaseUrl + "/rest/v1/rpc/consume_legal_query_quota",
@@ -109,7 +111,8 @@ Deno.serve(async (request: Request) => {
         answer: "Ainda não localizei artigos ou disposições documentais validadas que permitam responder com segurança. Isto não significa que a norma não exista: significa apenas que ainda não foi localizada no corpus público validado do decreto.ao. Não vou inventar diplomas, números ou artigos. Tente indicar o tema, o tipo de acto ou uma expressão usada no diploma.",
         sources: [],
         sourceCount: 0,
-        aiConfigured: Boolean(Deno.env.get("ANTHROPIC_API_KEY"))
+        aiConfigured: Boolean(Deno.env.get("ANTHROPIC_API_KEY")),
+        aiInvoked: false
       });
     }
 
@@ -120,7 +123,8 @@ Deno.serve(async (request: Request) => {
         answer: "A pesquisa documental encontrou disposições validadas. A síntese por inteligência artificial ainda não está configurada; abaixo ficam os artigos e as fontes oficiais localizados, sem interpretação automática.",
         sources: references,
         sourceCount: references.length,
-        aiConfigured: false
+        aiConfigured: false,
+        aiInvoked: false
       });
     }
 
@@ -139,6 +143,7 @@ Deno.serve(async (request: Request) => {
       "Termina com uma secção curta 'Fontes consultadas', usando apenas as referências fornecidas."
     ].join(" ");
 
+    anthropicInvoked = true;
     const aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
@@ -148,8 +153,8 @@ Deno.serve(async (request: Request) => {
       },
       body: JSON.stringify({
         model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6",
-        max_tokens: 1600,
-        temperature: 0.1,
+        max_tokens: 4096,
+        output_config: { effort: "medium" },
         system,
         messages: [
           ...history,
@@ -169,7 +174,9 @@ Deno.serve(async (request: Request) => {
           ? "A autenticação da Anthropic falhou. Verifique o segredo ANTHROPIC_API_KEY."
           : "A pesquisa documental foi concluída, mas a síntese automática está temporariamente indisponível.",
         sources: references,
-        sourceCount: references.length
+        sourceCount: references.length,
+        aiConfigured: true,
+        aiInvoked: true
       }, 502);
     }
 
@@ -190,10 +197,11 @@ Deno.serve(async (request: Request) => {
       sources: references,
       sourceCount: references.length,
       aiConfigured: true,
+      aiInvoked: true,
       model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6"
     });
   } catch (error) {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
-    return json({ error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente." }, 500);
+    return json({ error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.", aiConfigured: Boolean(Deno.env.get("ANTHROPIC_API_KEY")), aiInvoked: anthropicInvoked }, 500);
   }
 });
