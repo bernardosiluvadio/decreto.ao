@@ -137,7 +137,7 @@ Deno.serve(async (request: Request) => {
 
     if (!sources.length) {
       relatedQuery = normalizeLegalSearchQuery(query);
-      if (relatedQuery && relatedQuery !== query.toLocaleLowerCase("pt-PT")) {
+      if (relatedQuery) {
         const { data: relatedRows, error: relatedError } = await context.supabase.rpc(
           "search_legal_mentions",
           { p_query: relatedQuery, p_limit: 5 }
