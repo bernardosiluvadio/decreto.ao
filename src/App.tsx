@@ -1010,8 +1010,8 @@ function App() {
               <ul className="space-y-2">
                 <li><a href="#faq" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>FAQ</a></li>
                 <li><span className="text-sm" style={{ color: COLORS.creamText }}>Centro de ajuda — em preparação</span></li>
-                <li><span className="text-sm" style={{ color: COLORS.creamText }}>Termos de utilização — em preparação</span></li>
-                <li><span className="text-sm" style={{ color: COLORS.creamText }}>Política de privacidade — em preparação</span></li>
+                <li><a href="/termos.html" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Termos de utilização</a></li>
+                <li><a href="/privacidade.html" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Política de privacidade</a></li>
               </ul>
             </div>
 
