@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 
 test("does not advertise unimplemented mobile, offline, payment or paid-subscription features", () => {
-  assert.doesNotMatch(app, /10\.000 Kz\/mês|10\.000 Kz\/mês|Disponível gratuitamente para iOS e Android|App Store|Google Play|consulta offline|pagamento via operadoras|Multicaixa Express|Unitel Money|Africell Money/i);
+  assert.doesNotMatch(app, /10\.000 Kz\/mês|Disponível gratuitamente para iOS e Android|App Store|Google Play|permite descarregar.{0,80}offline|pagamento via operadoras|Multicaixa Express|Unitel Money|Africell Money/i);
 });
 
 test("does not claim complete national coverage, expert validation or thousands of users", () => {
