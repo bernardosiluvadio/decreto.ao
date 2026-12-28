@@ -33,20 +33,21 @@ A III Série da Imprensa Nacional está excluída de descoberta, descarga, armaz
 
 ## Documentos já incorporados
 
-Os seguintes números representam os documentos e unidades normativas efectivamente existentes no corpus em 28 de Dezembro de 2026, não a totalidade da legislação pública de Angola.
+Os seguintes números representam os documentos e unidades normativas efectivamente existentes no corpus em 28 de Dezembro de 2026, não a totalidade da legislação pública de Angola. Foram preservados os documentos originais, os números de edição e a proveniência institucional.
 
 | Origem | Documento | Registos |
 |---|---|---:|
 | Diário da República, I Série n.º 244, 24-12-2026 | Decreto Presidencial n.º 237/26; Decretos Executivos n.º 482/26 e 483/26 | 1 fonte, 3 diplomas, 3 versões, 64 unidades |
 | MAPTSS — cópia pública da I Série n.º 245, 27-12-2023 | Lei n.º 12/23 — Lei Geral do Trabalho | 1 fonte, 1 diploma, 1 versão, 322 artigos |
 | ARSEG — cópia pública da I Série n.º 157, 19-08-2026 | Lei n.º 8/26, que altera a Lei n.º 5/20 | 1 fonte, 1 diploma, 1 versão, 5 artigos |
+| CMC — cópia pública do DR I Série n.º 124, 31-08-2015 | Lei n.º 22/15 — Código dos Valores Mobiliários | 1 fonte, 1 diploma, 1 versão, 476 artigos/disposições |
 
-**Total registado:** 3 fontes documentais, 5 diplomas, 5 versões e 391 unidades pesquisáveis.
+**Total registado:** 4 fontes documentais, 6 diplomas, 6 versões e 867 unidades pesquisáveis.
 
 ## Pesquisa e validação
 
 A pesquisa textual em português está activa. Os estados de validação da fonte e da versão original não substituem a confirmação da vigência jurídica do diploma. Os diplomas importados mantêm o estado jurídico como não confirmado enquanto não forem cruzados com alterações, rectificações, revogações e consolidações posteriores.
 
-Os embeddings continuam a zero. A pesquisa semântica só será activada após se escolher e executar um modelo que produza exactamente 1536 dimensões, sem reduzir ou inventar dimensões.
+Os embeddings continuam a zero. A pesquisa semântica só será activada após se escolher e executar um modelo que produza exactamente 1536 dimensões, sem reduzir ou inventar dimensões. A pesquisa textual já foi testada para biocombustíveis (10 resultados), horário de trabalho/férias (3), branqueamento de capitais (2) e valores mobiliários (10).
 
 O corpus deve continuar a crescer por lotes de documentos oficiais, com metadados, preservação do texto original, segmentação por artigos, referência da fonte e revisão do estado jurídico.
