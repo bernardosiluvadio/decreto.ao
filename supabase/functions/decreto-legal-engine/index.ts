@@ -5,6 +5,7 @@ import {
   validateCitationReferences,
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
+import { normalizeLegalSearchQuery } from "../_shared/legal-query.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
@@ -130,14 +131,44 @@ Deno.serve(async (request: Request) => {
       return json(request, { error: "O motor documental não conseguiu concluir a pesquisa." }, 502);
     }
 
-    const sources = Array.isArray(rows) ? rows : [];
+    let sources = Array.isArray(rows) ? rows : [];
+    let searchMode = "strict";
+    let relatedQuery = "";
+
     if (!sources.length) {
+      relatedQuery = normalizeLegalSearchQuery(query);
+      if (relatedQuery) {
+        const { data: relatedRows, error: relatedError } = await context.supabase.rpc(
+          "search_legal_mentions",
+          { p_query: relatedQuery, p_limit: 5 }
+        );
+        if (relatedError) {
+          console.error("[decreto-legal-engine] related legal search failed:", relatedError.message);
+        } else {
+          const relatedSources = Array.isArray(relatedRows) ? relatedRows : [];
+          if (relatedSources.length) {
+            const references = sourceContext(relatedSources);
+            return json(request, {
+              answer: "A pesquisa jurídica estrita não encontrou uma disposição que regule directamente o tema. A pesquisa complementar localizou apenas menções textuais relacionadas nos diplomas abaixo. Estas menções não devem ser interpretadas como identificação do regime jurídico aplicável. O corpus público validado do decreto.ao ainda não contém material suficiente para confirmar o diploma regulador. É necessária a validação e incorporação das fontes oficiais pertinentes.",
+              sources: references,
+              sourceCount: references.length,
+              aiConfigured: Boolean(Deno.env.get("ANTHROPIC_API_KEY")),
+              aiInvoked: false,
+              searchMode: "related_mentions",
+              searchQuery: relatedQuery
+            });
+          }
+        }
+      }
+
       return json(request, {
         answer: "Ainda não localizei artigos ou disposições documentais validadas que permitam responder com segurança. Isto não significa que a norma não exista: significa apenas que ainda não foi localizada no corpus público validado do decreto.ao. Não vou inventar diplomas, números ou artigos. Tente indicar o tema, o tipo de acto ou uma expressão usada no diploma.",
         sources: [],
         sourceCount: 0,
         aiConfigured: Boolean(Deno.env.get("ANTHROPIC_API_KEY")),
-        aiInvoked: false
+        aiInvoked: false,
+        searchMode: "no_match",
+        searchQuery: query
       });
     }
 
