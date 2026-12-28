@@ -4,13 +4,13 @@ import { readFileSync } from "node:fs";
 
 const migrationDir = new URL("../supabase/migrations/", import.meta.url);
 const files = {
-  lei5: "20261228153001_ingest_lei_5_20.sql",
-  lei11: "20261228153002_ingest_lei_11_24.sql",
-  lei8: "20261228153003_ingest_lei_8_22.sql",
-  lei10: "20261228153004_ingest_lei_10_21_and_republication_10_18.sql",
-  lei14First: "20261228153005_stage_lei_14_21_articles_001_222.sql",
-  lei14Second: "20261228153006_complete_lei_14_21_articles_223_444.sql",
-  lei5Search: "20261228153007_index_lei_5_20_identifiers.sql",
+  lei5: "20261228134452_ingest_lei_5_20.sql",
+  lei11: "20261228134455_ingest_lei_11_24.sql",
+  lei8: "20261228134457_ingest_lei_8_22.sql",
+  lei10: "20261228134500_ingest_lei_10_21_and_republication_10_18.sql",
+  lei14First: "20261228134503_stage_lei_14_21_articles_001_222.sql",
+  lei14Second: "20261228134507_complete_lei_14_21_articles_223_444.sql",
+  lei5Search: "20261228134509_index_lei_5_20_identifiers.sql",
 };
 
 function migration(name) {
