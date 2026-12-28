@@ -56,9 +56,12 @@ Activar Anonymous Sign-Ins em Supabase Authentication para que a aplicação pos
 
 ## Estado e limites actuais
 
-- Esquema de base de dados aplicado num projecto novo e vazio.
+- Esquema de base de dados aplicado no projecto dedicado decreto.ao; a ingestão é feita por lotes com referência à fonte e sem publicar documentos não validados.
 - Função Edge publicada com verificação JWT activa.
 - Interface ligada à nova função.
-- O corpus começa vazio. Não foi feita qualquer ingestão de diplomas. Os resultados só aparecem depois de fontes oficiais serem introduzidas e validadas.
+- O catálogo de fontes públicas está documentado em `docs/CATALOGO-FONTES-JURIDICAS.md`. Em 28-12-2026, existem 14 entradas, com a III Série da Imprensa Nacional expressamente excluída.
+- O corpus contém 3 fontes documentais, 5 diplomas, 5 versões originais e 391 artigos/disposições extraídos de documentos públicos.
+- A pesquisa textual em português foi testada com resultados. Os estados jurídicos dos diplomas importados continuam por confirmar até à verificação de alterações e revogações.
+- Os embeddings permanecem a zero; a pesquisa semântica exige um modelo real que produza exactamente 1536 dimensões.
 - Não foi alterado o projecto Supabase `justiça`.
 - A futura pesquisa semântica exige um modelo de embeddings que produza exactamente 1536 dimensões e um processo de ingestão/revisão separado.
