@@ -24,6 +24,7 @@ export type LegalAnswer = {
   answer: string;
   sources: LegalSource[];
   aiConfigured: boolean;
+  aiInvoked?: boolean;
   sourceCount: number;
 };
 

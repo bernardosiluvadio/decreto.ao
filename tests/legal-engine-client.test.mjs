@@ -57,3 +57,18 @@ test("surfaces a safe message returned by the Edge Function", async () => {
 test("rejects missing Supabase configuration", async () => {
   await assert.rejects(() => askLegalQuestion({ client: null, query: "Consultar lei" }), /não está configurado/i);
 });
+
+test("distinguishes an available AI key from an AI call that was not needed", async () => {
+  const client = fakeClient({
+    invokeData: {
+      answer: "Ainda não há documentos validados.",
+      sources: [],
+      sourceCount: 0,
+      aiConfigured: true,
+      aiInvoked: false
+    }
+  });
+  const result = await askLegalQuestion({ client, query: "Consultar uma norma" });
+  assert.equal(result.aiConfigured, true);
+  assert.equal(result.aiInvoked, false);
+});
