@@ -10,6 +10,10 @@ const expansion = readFileSync(
   new URL("../supabase/migrations/20261228014742_expand_public_legal_source_registry.sql", import.meta.url),
   "utf8"
 );
+const discovery = readFileSync(
+  new URL("../supabase/migrations/20261228015800_add_public_official_source_discovery.sql", import.meta.url),
+  "utf8"
+);
 
 test("registers official and institutional public Angolan legal sources", () => {
   for (const slug of [
@@ -28,7 +32,7 @@ test("registers official and institutional public Angolan legal sources", () => 
     "sic-legislacao",
     "minjusdh-legislacao"
   ]) {
-    assert.ok(migration.includes(slug) || expansion.includes(slug), `Missing source registry entry: ${slug}`);
+    assert.ok(migration.includes(slug) || expansion.includes(slug) || discovery.includes(slug), `Missing source registry entry: ${slug}`);
   }
 });
 
@@ -58,7 +62,7 @@ test("enforces official source access and blocks public reads outside approved r
 });
 
 test("keeps SIC and Ministry of Justice portals in discovery-only mode until documents and rights are verified", () => {
-  assert.match(expansion, /'sic-legislacao'[\\s\\S]*?'access_to_verify',[\\s\\S]*?true,true,true,false,false/);
-  assert.match(expansion, /'minjusdh-legislacao'[\\s\\S]*?'access_to_verify',[\\s\\S]*?true,true,true,false,false/);
-  assert.match(expansion, /linked_pdf_has_lexlink_notice/);
+  assert.match(discovery, /'sic-legislacao'[\\s\\S]*?'access_to_verify',[\\s\\S]*?true,true,true,false,false/);
+  assert.match(discovery, /'minjusdh-legislacao'[\\s\\S]*?'access_to_verify',[\\s\\S]*?true,true,true,false,false/);
+  assert.match(discovery, /linked_pdf_has_lexlink_notice/);
 });
