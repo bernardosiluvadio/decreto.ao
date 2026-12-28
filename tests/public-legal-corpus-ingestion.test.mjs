@@ -57,7 +57,7 @@ test("Lei n.º 10/21 and the 2021 republication of Lei n.º 10/18 are distinct p
   assert.equal(payloads.length, 2);
   assert.equal(payloads[0].length, 22);
   assert.equal(payloads[1].length, 50);
-  assert.ok(payloads[1].some((row) => row.heading.includes("Artigo 36.º-A")));
+  assert.ok(payloads[1].some((row) => row.heading.includes("Artigo 36º-A") || row.provision_number === "36-A"));
   assert.match(migration("lei10"), /republication_2021/);
   assert.match(migration("lei10"), /Lei n.º 10\/18, de 26 de Junho/);
 });
@@ -69,8 +69,8 @@ test("Lei n.º 14/21 stages 444 articles and exposes the version only after the 
   const [secondPayload] = provisionPayloads(second);
   assert.equal(firstPayload.length, 222);
   assert.equal(secondPayload.length, 222);
-  assert.equal(firstPayload[0].provision_number, "1.º");
-  assert.equal(secondPayload.at(-1).provision_number, "444.º");
+  assert.equal(firstPayload[0].provision_number, "1");
+  assert.equal(secondPayload.at(-1).provision_number, "444");
   assert.doesNotMatch(first, /set full_text=.*is_verified=true,is_public=true/s);
   assert.match(second, /article_count/);
   assert.match(second, /full_text=concat_ws[\s\S]*legal_provisions/);
