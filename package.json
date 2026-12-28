@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm test && vite build",
+    "build": "npm test && npm run typecheck && vite build",
     "typecheck": "tsc --noEmit",
     "test": "node --test"
   },
