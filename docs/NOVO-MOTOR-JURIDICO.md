@@ -12,7 +12,7 @@
 
 A interface React/Vite usa uma chave Supabase publishable e cria uma sessão anónima Supabase Auth no primeiro pedido. A função Edge exige JWT válido (`verify_jwt=true`), aplica quota por utilizador autenticado e pesquisa o corpus através das funções SQL próprias.
 
-A função chama Groq apenas para sintetizar os excertos recuperados. A resposta inclui referências à fonte documental e às disposições retornadas pelo corpus.
+A função chama Anthropic Claude apenas para sintetizar os excertos recuperados. A resposta inclui referências à fonte documental e às disposições retornadas pelo corpus.
 
 ## Modelo de dados
 
@@ -30,6 +30,10 @@ Só são pesquisáveis documentos com `is_public=true`, `validation_status='vali
 - `match_legal_provisions(vector(1536), integer)`: pesquisa semântica, preparada para embeddings de 1536 dimensões.
 - `consume_legal_query_quota(integer)`: limita consultas a 20 por hora por utilizador anónimo/autenticado.
 
+## Provedor de inteligência artificial
+
+A síntese jurídica utiliza a Anthropic Claude Messages API (`POST https://api.anthropic.com/v1/messages`) com cabeçalho `x-api-key` e `anthropic-version: 2026-10-21`. O modelo predefinido é `claude-sonnet-5-6`; pode ser alterado por configuração sem alterar o código.
+
 ## Variáveis e segredos
 
 Vercel:
@@ -37,10 +41,12 @@ Vercel:
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
 Supabase Edge Function Secrets:
-- `GROQ_API_KEY` (obrigatória para síntese IA)
-- `GROQ_MODEL` (opcional; por omissão `openai/gpt-oss-120b`)
+- `ANTHROPIC_API_KEY` (obrigatória para síntese IA)
+- `ANTHROPIC_MODEL` (opcional; por omissão `claude-sonnet-5-6`)
 
-Nunca colocar a chave secret do Supabase, a chave Groq ou credenciais de base de dados no frontend ou no Git.
+Criar uma chave em https://platform.claude.com/keys/api-keys e guardá-la em Supabase > Edge Functions > Secrets. A chave nunca deve ser colocada no Vercel `VITE_*`, no frontend, em prompts ou no Git.
+
+Nunca colocar a chave secret do Supabase, a chave Anthropic Claude ou credenciais de base de dados no frontend ou no Git.
 
 ## Configuração de autenticação
 
