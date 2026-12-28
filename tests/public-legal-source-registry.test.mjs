@@ -62,7 +62,7 @@ test("enforces official source access and blocks public reads outside approved r
 });
 
 test("keeps SIC and Justice Ministry portals in discovery-only mode until documents and rights are verified", () => {
-  assert.match(discovery, /'sic-legislacao'[\\s\\S]*?'access_to_verify',[\\s\\S]*?true,true,true,false,false/);
-  assert.match(discovery, /'minjusdh-legislacao'[\\s\\S]*?'access_to_verify',[\\s\\S]*?true,true,true,false,false/);
+  assert.match(discovery, /'sic-legislacao'[\s\S]*?'access_to_verify',[\s\S]*?true,true,true,false,false/);
+  assert.match(discovery, /'minjusdh-legislacao'[\s\S]*?'access_to_verify',[\s\S]*?true,true,true,false,false/);
   assert.match(discovery, /linked_pdf_has_lexlink_notice/);
 });
