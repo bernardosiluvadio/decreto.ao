@@ -458,7 +458,7 @@ function App() {
     },
     {
       icon: <FileText className="w-7 h-7" />,
-      title: 'Diplomas Completos',
+      title: 'Diplomas disponíveis',
       description: 'O acervo está em expansão. Cada documento deve ter origem identificada e validação documental antes de ser apresentado como fonte de pesquisa.',
     },
     {
@@ -722,14 +722,14 @@ function App() {
                 <span className="text-sm font-medium" style={{ color: COLORS.goldDark }}>Biblioteca Jurídica</span>
               </div>
               <h2 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: COLORS.bordeaux }}>
-                Livros jurídicos caros,
-                <span className="block" style={{ background: `linear-gradient(135deg, ${COLORS.gold} 0%, ${COLORS.goldLight} 50%, ${COLORS.goldDark} 100%)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>acessíveis a todos</span>
+                Legislação organizada para consulta,
+                <span className="block" style={{ background: `linear-gradient(135deg, ${COLORS.gold} 0%, ${COLORS.goldLight} 50%, ${COLORS.goldDark} 100%)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>com fontes identificadas</span>
               </h2>
               <p className="text-lg mb-6 leading-relaxed" style={{ color: COLORS.brownLight }}>
                 Consulte uma selecção de diplomas já incorporados no corpus jurídico actualmente disponível. A cobertura é parcial e está em expansão; cada documento deve ser confirmado na sua fonte oficial.
               </p>
               <ul className="space-y-3 mb-8">
-                {['Códigos actualizados e comentados', 'Doutrina jurídica angolana', 'Jurisprudência dos tribunais superiores', 'Manuais de prática forense'].map((item, i) => (
+                {['Leis e decretos incorporados no corpus', 'Artigos e disposições pesquisáveis', 'Fontes institucionais identificadas', 'Referências documentais para consulta'].map((item, i) => (
                   <li key={i} className="flex items-center gap-3">
                     <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${COLORS.gold}15`, border: `1px solid ${COLORS.gold}30` }}>
                       <Check className="w-4 h-4" style={{ color: COLORS.goldDark }} />
@@ -739,7 +739,7 @@ function App() {
                 ))}
               </ul>
               <a href="#precos" className="inline-flex items-center gap-2 font-semibold transition-colors" style={{ color: COLORS.bordeaux }}>
-                Ver planos de subscrição
+                Consultar acervo disponível
                 <ArrowRight className="w-5 h-5" />
               </a>
             </div>
@@ -776,10 +776,10 @@ function App() {
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4" style={{ backgroundColor: `${COLORS.bordeaux}08`, border: `1px solid ${COLORS.bordeaux}15` }}>
               <Shield className="w-4 h-4" style={{ color: COLORS.bordeaux }} />
-              <span className="text-sm font-medium" style={{ color: COLORS.bordeaux }}>Preços</span>
+              <span className="text-sm font-medium" style={{ color: COLORS.bordeaux }}>Acesso</span>
             </div>
             <h2 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: COLORS.bordeaux }}>
-              Simples e Acessível
+              Acesso à plataforma
             </h2>
             <p className="text-lg" style={{ color: COLORS.brownLight }}>
               A plataforma está disponível para consulta e validação. Os planos comerciais serão anunciados quando a cobertura, os serviços e os pagamentos estiverem formalmente prontos.
@@ -800,7 +800,7 @@ function App() {
                 <div className="text-center mb-8">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium mb-4" style={{ backgroundColor: `${COLORS.gold}15`, color: COLORS.goldDark, border: `1px solid ${COLORS.gold}30` }}>
                     <Star className="w-4 h-4" />
-                    Plano Completo
+                    Acesso de avaliação
                   </div>
                   <div className="flex items-baseline justify-center gap-1">
                     <span className="text-3xl lg:text-4xl font-bold" style={{ color: COLORS.bordeaux }}>Acesso de avaliação</span>
@@ -992,9 +992,9 @@ function App() {
               <h4 className="font-semibold mb-4" style={{ color: COLORS.gold }}>Produto</h4>
               <ul className="space-y-2">
                 <li><a href="#funcionalidades" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Funcionalidades</a></li>
-                <li><a href="#precos" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Preços</a></li>
+                <li><a href="#precos" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Acesso</a></li>
                 <li><a href="#biblioteca" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Biblioteca</a></li>
-                <li><a href="#download" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Descarregar</a></li>
+                <li><a href="#download" className="text-sm transition-colors" style={{ color: COLORS.creamText }}>Aceder</a></li>
               </ul>
             </div>
 
