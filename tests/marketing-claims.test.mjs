@@ -14,6 +14,8 @@ test("does not claim complete national coverage, expert validation or thousands 
 
 test("does not publish placeholder contact details or dead footer links", () => {
   assert.doesNotMatch(app, /923 000 000|href="#"/);
+  assert.equal((app.match(/Luanda, Angola/g) || []).length, 1);
+  assert.doesNotMatch(app, />Preços</);
 });
 
 test("explains the current limited corpus and the need to verify legal status", () => {
