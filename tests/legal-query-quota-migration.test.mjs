@@ -13,9 +13,10 @@ test("removes direct table access for anonymous and authenticated users", () => 
   assert.match(migration, /drop policy if exists "Users can update own legal query quota"/i);
 });
 
-test("keeps quota mutation inside a narrowly scoped database function", () => {
-  assert.match(migration, /security definer/i);
+test("exposes the quota RPC only to service_role with SECURITY INVOKER", () => {
+  assert.match(migration, /security invoker/i);
   assert.match(migration, /set search_path = pg_catalog, public/i);
-  assert.match(migration, /revoke all on function public\.consume_legal_query_quota\(integer\) from public, anon, authenticated/i);
-  assert.match(migration, /grant execute on function public\.consume_legal_query_quota\(integer\) to authenticated/i);
+  assert.match(migration, /revoke all on function public\.consume_legal_query_quota\(uuid, integer\)\s+from public, anon, authenticated/i);
+  assert.match(migration, /grant execute on function public\.consume_legal_query_quota\(uuid, integer\)\s+to service_role/i);
+  assert.doesNotMatch(migration, /grant execute on function public\.consume_legal_query_quota\([^)]*\)\s+to authenticated/i);
 });
