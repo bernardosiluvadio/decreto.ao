@@ -60,8 +60,9 @@ Activar Anonymous Sign-Ins em Supabase Authentication para que a aplicação pos
 - Função Edge publicada com verificação JWT activa.
 - Interface ligada à nova função.
 - O catálogo de fontes públicas está documentado em `docs/CATALOGO-FONTES-JURIDICAS.md`. Em 28-12-2026, existem 14 entradas, com a III Série da Imprensa Nacional expressamente excluída.
-- O corpus contém 3 fontes documentais, 5 diplomas, 5 versões originais e 391 artigos/disposições extraídos de documentos públicos.
+- O corpus contém 4 fontes documentais, 6 diplomas, 6 versões originais e 867 artigos/disposições extraídos de documentos públicos.
+- O detalhe das fontes e dos documentos já importados consta em `docs/CATALOGO-FONTES-JURIDICAS.md`.
 - A pesquisa textual em português foi testada com resultados. Os estados jurídicos dos diplomas importados continuam por confirmar até à verificação de alterações e revogações.
-- Os embeddings permanecem a zero; a pesquisa semântica exige um modelo real que produza exactamente 1536 dimensões.
+- Os embeddings permanecem a zero; a pesquisa semântica exige um modelo real que produza exactamente 1536 dimensões. A pesquisa textual já foi testada nos temas biocombustíveis, laboral, branqueamento de capitais e valores mobiliários.
 - Não foi alterado o projecto Supabase `justiça`.
 - A futura pesquisa semântica exige um modelo de embeddings que produza exactamente 1536 dimensões e um processo de ingestão/revisão separado.
