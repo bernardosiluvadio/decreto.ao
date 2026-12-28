@@ -109,13 +109,13 @@ Deno.serve(async (request: Request) => {
         answer: "Ainda não localizei artigos ou disposições documentais validadas que permitam responder com segurança. Isto não significa que a norma não exista: significa apenas que ainda não foi localizada no corpus público validado do decreto.ao. Não vou inventar diplomas, números ou artigos. Tente indicar o tema, o tipo de acto ou uma expressão usada no diploma.",
         sources: [],
         sourceCount: 0,
-        aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY"))
+        aiConfigured: Boolean(Deno.env.get("ANTHROPIC_API_KEY"))
       });
     }
 
-    const groqKey = Deno.env.get("GROQ_API_KEY");
+    const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY");
     const references = sourceContext(sources);
-    if (!groqKey) {
+    if (!anthropicKey) {
       return json({
         answer: "A pesquisa documental encontrou disposições validadas. A síntese por inteligência artificial ainda não está configurada; abaixo ficam os artigos e as fontes oficiais localizados, sem interpretação automática.",
         sources: references,
@@ -139,19 +139,19 @@ Deno.serve(async (request: Request) => {
       "Termina com uma secção curta 'Fontes consultadas', usando apenas as referências fornecidas."
     ].join(" ");
 
-    const aiResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
-        "Authorization": "Bearer " + groqKey,
+        "x-api-key": anthropicKey,
+        "anthropic-version": "2026-10-21",
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
+        model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6",
+        max_tokens: 1600,
         temperature: 0.1,
-        max_tokens: 1400,
-        stream: false,
+        system,
         messages: [
-          { role: "system", content: system },
           ...history,
           {
             role: "user",
@@ -163,10 +163,10 @@ Deno.serve(async (request: Request) => {
 
     if (!aiResponse.ok) {
       const detail = await aiResponse.text();
-      console.error("[decreto-legal-engine] AI provider failed:", aiResponse.status, detail.slice(0, 500));
+      console.error("[decreto-legal-engine] Anthropic provider failed:", aiResponse.status, detail.slice(0, 500));
       return json({
         error: aiResponse.status === 401 || aiResponse.status === 403
-          ? "A autenticação do fornecedor de inteligência artificial falhou. Verifique o segredo GROQ_API_KEY."
+          ? "A autenticação da Anthropic falhou. Verifique o segredo ANTHROPIC_API_KEY."
           : "A pesquisa documental foi concluída, mas a síntese automática está temporariamente indisponível.",
         sources: references,
         sourceCount: references.length
@@ -174,7 +174,9 @@ Deno.serve(async (request: Request) => {
     }
 
     const aiData = await aiResponse.json();
-    const answer = aiData?.choices?.[0]?.message?.content;
+    const answer = Array.isArray(aiData?.content)
+      ? aiData.content.filter((block: any) => block?.type === "text").map((block: any) => block.text).join("\n").trim()
+      : "";
     if (typeof answer !== "string" || !answer.trim()) {
       return json({
         error: "O fornecedor de inteligência artificial devolveu uma resposta vazia.",
@@ -188,7 +190,7 @@ Deno.serve(async (request: Request) => {
       sources: references,
       sourceCount: references.length,
       aiConfigured: true,
-      model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b"
+      model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6"
     });
   } catch (error) {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
