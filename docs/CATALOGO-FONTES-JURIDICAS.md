@@ -33,21 +33,58 @@ A III Série da Imprensa Nacional está excluída de descoberta, descarga, armaz
 | Imprensa Nacional — II Série | Access to verify | Sem acesso automático a canais pagos. Cópias abertas em repositórios oficiais podem ser avaliadas separadamente. |
 | Imprensa Nacional — III Série | Excluded by owner | Bloqueada até contrato directo e autorização expressa. |
 
-## Documentos já incorporados
+## Documentos indexados e catálogo em expansão
 
-Os seguintes números representam os documentos e unidades normativas efectivamente existentes no corpus em 28 de Dezembro de 2026, não a totalidade da legislação pública de Angola. Foram preservados os documentos originais, os números de edição e a proveniência institucional.
+Os números abaixo distinguem documentos efectivamente indexados de diplomas apenas catalogados. A existência de um registo de fonte não significa que o texto já esteja completo, estruturado ou disponível na pesquisa.
 
-| Origem | Documento | Registos |
+### Corpus pesquisável em 28 de Dezembro de 2026
+
+| Origem | Documento | Conteúdo indexado |
 |---|---|---:|
-| Diário da República, I Série n.º 244, 24-12-2026 | Decreto Presidencial n.º 237/26; Decretos Executivos n.º 482/26 e 483/26 | 1 fonte, 3 diplomas, 3 versões, 64 unidades |
-| MAPTSS — cópia pública da I Série n.º 245, 27-12-2023 | Lei n.º 12/23 — Lei Geral do Trabalho | 1 fonte, 1 diploma, 1 versão, 322 artigos |
-| ARSEG — cópia pública da I Série n.º 157, 19-08-2026 | Lei n.º 8/26, que altera a Lei n.º 5/20 | 1 fonte, 1 diploma, 1 versão, 5 artigos |
-| CMC — cópia pública do DR I Série n.º 124, 31-08-2015 | Lei n.º 22/15 — Código dos Valores Mobiliários | 1 fonte, 1 diploma, 1 versão, 476 artigos/disposições |
-| CMC — cópia pública do DR I Série n.º 171, 08-09-2026 | Rectificação n.º 17/26 — corrige valores da tabela anexa ao Decreto Presidencial n.º 134/26 | 1 fonte, 1 acto, 1 versão, 1 disposição |
+| Diário da República, I Série n.º 244, 24-12-2026 | Decreto Presidencial n.º 237/26; Decretos Executivos n.º 482/26 e 483/26 | 3 diplomas, 3 versões, 64 unidades |
+| MAPTSS — cópia pública da I Série n.º 245, 27-12-2023 | Lei n.º 12/23 — Lei Geral do Trabalho | 1 diploma, 1 versão, 322 artigos |
+| ARSEG — cópia pública da I Série n.º 157, 19-08-2026 | Lei n.º 8/26, que altera a Lei n.º 5/20 | 1 diploma, 1 versão, 5 blocos de alteração |
+| CMC — cópia pública do DR I Série n.º 124, 31-08-2015 | Lei n.º 22/15 — Código dos Valores Mobiliários | 1 diploma, 1 versão, 476 artigos/disposições |
+| CMC — cópia pública do DR I Série n.º 171, 08-09-2026 | Rectificação n.º 17/26 — corrige valores da tabela anexa ao Decreto Presidencial n.º 134/26 | 1 acto, 1 versão, 1 disposição |
+| CMC — cópia pública do DR I Série n.º 50, 16-04-2020 | Lei n.º 9/20 — altera o n.º 1 do artigo 415.º do Código dos Valores Mobiliários | 1 diploma, 1 versão, 4 artigos |
 
-**Total registado:** 5 fontes documentais, 7 diplomas/actos, 7 versões e 868 unidades pesquisáveis.
+**Total efectivamente indexado:** 6 fontes documentais, 8 diplomas/actos, 8 versões verificadas quanto à transcrição e proveniência e 872 unidades pesquisáveis.
 
-O Decreto Presidencial n.º 134/26, de 6 de Agosto, é identificado pela rectificação, mas o seu texto integral ainda não foi incorporado. A rectificação não substitui o decreto que corrige.
+A validação da transcrição e da proveniência não equivale à confirmação de vigência jurídica. Os oito actos mantêm o estado jurídico `unverified`; não foi criada uma versão consolidada do Código dos Valores Mobiliários. A Lei n.º 9/20 foi registada como alteração autónoma à Lei n.º 22/15.
+
+### Fontes e diplomas catalogados, ainda fora da pesquisa
+
+| Diploma | Publicação identificada | Estado |
+|---|---|---|
+| Lei n.º 5/20 — prevenção e combate ao branqueamento de capitais, financiamento do terrorismo e proliferação de armas de destruição em massa | I Série n.º 10, 27-01-2020, pp. 921-951 | Fonte e acto catalogados; transcrição integral artigo a artigo pendente |
+| Lei n.º 11/24 — altera a Lei n.º 5/20 e adita artigos | I Série n.º 126, 04-07-2024, pp. 6412-6437 | Fonte e acto catalogados; transcrição estruturada integral pendente |
+| Lei n.º 8/22 — Código dos Benefícios Fiscais | I Série n.º 66, 14-04-2022 | Fonte e acto catalogados; código anexo ainda não estruturado |
+| Lei n.º 10/21 — altera e republica a Lei do Investimento Privado | I Série n.º 71, 22-04-2021 | Fonte e acto catalogados; republicação ainda não estruturada |
+| Lei n.º 14/21 — Regime Geral das Instituições Financeiras | I Série n.º 91, 19-05-2021 | Fonte e acto catalogados; texto integral ainda não estruturado |
+
+Estes cinco actos estão com `is_public=false` e não têm versão indexável, de modo a evitar que uma ficha bibliográfica ou um resumo seja apresentado como texto legal completo.
+
+### Cadeia de alterações da Lei n.º 5/20
+
+A Lei n.º 5/20 foi publicada na I Série n.º 10, de 27 de Janeiro de 2020. Foram identificadas duas alterações posteriores no corpus de fontes oficiais:
+
+- Lei n.º 11/24, de 4 de Julho de 2024: altera 18 artigos e adita 18 artigos.
+- Lei n.º 8/26, de 19 de Agosto de 2026: altera os artigos 3.º, 14.º, 60.º-A e 82.º.
+
+A Lei n.º 8/26 já está indexada como alteração autónoma, com as reticências que constam do próprio Diário da República preservadas na transcrição. A Lei n.º 5/20 e a Lei n.º 11/24 continuam fora da pesquisa até ser concluída a transcrição integral e estruturada. **Não existe ainda uma versão consolidada da Lei n.º 5/20.**
+
+O Decreto Presidencial n.º 134/26 é identificado pela Rectificação n.º 17/26, mas o texto integral do decreto ainda não foi incorporado. A rectificação não substitui o diploma que corrige.
+
+### Contagens técnicas
+
+- Registos de fontes na tabela `legal_sources`: 11.
+- Diplomas/actos em `legal_acts`: 13, dos quais 8 pesquisáveis e 5 catalogados fora da pesquisa.
+- Versões em `legal_versions`: 8.
+- Artigos/disposições em `legal_provisions`: 872.
+- Embeddings: 0.
+- Documentos da III Série da Imprensa Nacional: 0.
+
+A II Série continua sem ingestão automática. A III Série mantém-se excluída até contrato directo e autorização expressa.
 
 ## Pesquisa e validação
 
