@@ -1,0 +1,4 @@
+project_id = "weagqvtlkilujvrbnkbd"
+
+[functions.decreto-legal-engine]
+verify_jwt = true
