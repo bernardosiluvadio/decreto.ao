@@ -1,3 +1,5 @@
+import { createSupabaseContext } from "npm:@supabase/server@1";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -24,11 +26,6 @@ function cleanHistory(value: unknown) {
   });
 }
 
-function getPublishableKey() {
-  const keyMap = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
-  return keyMap.default ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-}
-
 function sourceContext(sources: any[]) {
   return sources.map((source, index) => ({
     reference: "[" + (index + 1) + "]",
@@ -50,15 +47,15 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
-  const authorization = request.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) {
-    return json({ error: "Sessão de consulta inválida. Inicie uma nova sessão." }, 401);
+  // Validate the caller's JWT and create user-scoped and admin-scoped clients.
+  const { data: context, error: contextError } = await createSupabaseContext(request, { auth: "user" });
+  if (contextError || !context) {
+    return json({ error: "Sessão de consulta inválida. Inicie uma nova sessão." }, contextError?.status ?? 401);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const publishableKey = getPublishableKey();
-  if (!supabaseUrl || !publishableKey) {
-    return json({ error: "A ligação à base documental ainda não está configurada." }, 503);
+  const userId = context.userClaims?.id;
+  if (typeof userId !== "string" || !userId) {
+    return json({ error: "Não foi possível identificar a sessão de consulta." }, 401);
   }
 
   let body: any;
@@ -71,39 +68,32 @@ Deno.serve(async (request: Request) => {
   const query = cleanQuestion(body?.query);
   if (!query) return json({ error: "Escreva a sua pergunta jurídica." }, 400);
 
-  const headers = {
-    "apikey": publishableKey,
-    "Authorization": authorization,
-    "Content-Type": "application/json"
-  };
-
   let anthropicInvoked = false;
   try {
-    const quotaResponse = await fetch(
-      supabaseUrl + "/rest/v1/rpc/consume_legal_query_quota",
-      { method: "POST", headers, body: JSON.stringify({ p_limit: 20 }) }
+    // This privileged RPC can only be called with ctx.supabaseAdmin (service_role).
+    // The user ID comes from the JWT validated above, never from the request body.
+    const { data: allowed, error: quotaError } = await context.supabaseAdmin.rpc(
+      "consume_legal_query_quota",
+      { p_user_id: userId, p_limit: 20 }
     );
-    if (!quotaResponse.ok) {
-      const detail = await quotaResponse.text();
-      console.error("[decreto-legal-engine] quota check failed:", quotaResponse.status, detail.slice(0, 500));
+    if (quotaError) {
+      console.error("[decreto-legal-engine] quota check failed:", quotaError.message);
       return json({ error: "Não foi possível validar o limite de consultas. Volte a iniciar sessão." }, 503);
     }
-    const allowed = await quotaResponse.json();
     if (allowed !== true) {
       return json({ error: "Atingiu o limite de 20 consultas por hora. Tente novamente mais tarde." }, 429);
     }
 
-    const searchResponse = await fetch(
-      supabaseUrl + "/rest/v1/rpc/search_legal_provisions",
-      { method: "POST", headers, body: JSON.stringify({ p_query: query, p_limit: 10 }) }
+    // Search runs with the user's JWT so public-content RLS policies remain active.
+    const { data: rows, error: searchError } = await context.supabase.rpc(
+      "search_legal_provisions",
+      { p_query: query, p_limit: 10 }
     );
-    if (!searchResponse.ok) {
-      const detail = await searchResponse.text();
-      console.error("[decreto-legal-engine] legal search failed:", searchResponse.status, detail.slice(0, 500));
+    if (searchError) {
+      console.error("[decreto-legal-engine] legal search failed:", searchError.message);
       return json({ error: "O motor documental não conseguiu concluir a pesquisa." }, 502);
     }
 
-    const rows = await searchResponse.json();
     const sources = Array.isArray(rows) ? rows : [];
     if (!sources.length) {
       return json({
@@ -187,7 +177,9 @@ Deno.serve(async (request: Request) => {
       return json({
         error: "O fornecedor de inteligência artificial devolveu uma resposta vazia.",
         sources: references,
-        sourceCount: references.length
+        sourceCount: references.length,
+        aiConfigured: true,
+        aiInvoked: true
       }, 502);
     }
 
@@ -201,6 +193,10 @@ Deno.serve(async (request: Request) => {
     });
   } catch (error) {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
-    return json({ error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.", aiConfigured: Boolean(Deno.env.get("ANTHROPIC_API_KEY")), aiInvoked: anthropicInvoked }, 500);
+    return json({
+      error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
+      aiConfigured: Boolean(Deno.env.get("ANTHROPIC_API_KEY")),
+      aiInvoked: anthropicInvoked
+    }, 500);
   }
 });
