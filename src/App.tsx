@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { getPageFromHash, getPageFromPath, PAGE_PATHS, PAGE_TITLES, type PageKey } from './navigation.js'
+import { askLegalQuestion, type LegalSource } from './lib/legal-engine-client.js'
+import { supabase } from './lib/supabase'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Scale,
@@ -59,6 +61,8 @@ const COLORS = {
 
 
 
+type WorkspaceMessage = { role: 'user' | 'assistant'; content: string; sources?: LegalSource[] }
+
 type HomeWorkspaceProps = {
   onNavigate: (page: PageKey) => void
 }
@@ -66,7 +70,9 @@ type HomeWorkspaceProps = {
 function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [notice, setNotice] = useState('')
+  const [messages, setMessages] = useState<WorkspaceMessage[]>([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
   const queryRef = useRef<HTMLTextAreaElement>(null)
 
   const topicPrompts = [
@@ -86,7 +92,8 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
 
   const startNewConsultation = () => {
     setQuery('')
-    setNotice('')
+    setMessages([])
+    setErrorMessage('')
     setSidebarOpen(false)
     queryRef.current?.focus()
   }
@@ -96,11 +103,29 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
     onNavigate(page)
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!query.trim()) return
+    const question = query.trim()
+    if (!question || isSubmitting) return
 
-    setNotice('A interface de consulta está preparada. A ligação deste campo ao motor de pesquisa jurídica será feita na integração seguinte.')
+    const history = messages.map(({ role, content }) => ({ role, content })).slice(-8)
+    setMessages((current) => [...current, { role: 'user', content: question }])
+    setQuery('')
+    setErrorMessage('')
+    setIsSubmitting(true)
+
+    try {
+      const result = await askLegalQuestion({ client: supabase, query: question, history })
+      setMessages((current) => [
+        ...current,
+        { role: 'assistant', content: result.answer, sources: result.sources }
+      ])
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Não foi possível efectuar a consulta.')
+    } finally {
+      setIsSubmitting(false)
+      queryRef.current?.focus()
+    }
   }
 
   return (
@@ -177,7 +202,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
                   type="button"
                   onClick={() => {
                     setQuery(topic.prompt)
-                    setNotice('')
+                    setErrorMessage('')
                     setSidebarOpen(false)
                     queryRef.current?.focus()
                   }}
@@ -233,19 +258,67 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
         </header>
 
         <section className="flex flex-1 flex-col items-center justify-center px-4 pb-12 pt-10 sm:px-8">
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#eadfca] bg-white shadow-[0_8px_30px_rgba(74,16,15,0.07)]">
-            <Scale className="h-7 w-7 text-[#8b2922]" />
-          </div>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#eee5d6] bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#917744]">
-            Plataforma jurídica de Angola
-          </div>
-          <h1 className="max-w-2xl text-center text-3xl font-semibold tracking-tight text-[#35241f] sm:text-4xl lg:text-[42px]">
-            Como posso ajudar na sua pesquisa jurídica?
-          </h1>
-          <p className="mt-4 max-w-xl text-center text-[14px] leading-7 text-[#91867b] sm:text-[15px]">
-            Pesquise diplomas, artigos e matérias do ordenamento jurídico angolano num único lugar.
-          </p>
 
+          {messages.length === 0 ? (
+            <>
+                      <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#eadfca] bg-white shadow-[0_8px_30px_rgba(74,16,15,0.07)]">
+                        <Scale className="h-7 w-7 text-[#8b2922]" />
+                      </div>
+                      <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#eee5d6] bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#917744]">
+                        Plataforma jurídica de Angola
+                      </div>
+                      <h1 className="max-w-2xl text-center text-3xl font-semibold tracking-tight text-[#35241f] sm:text-4xl lg:text-[42px]">
+                        Como posso ajudar na sua pesquisa jurídica?
+                      </h1>
+                      <p className="mt-4 max-w-xl text-center text-[14px] leading-7 text-[#91867b] sm:text-[15px]">
+                        Pesquise diplomas, artigos e matérias do ordenamento jurídico angolano num único lugar.
+                      </p>
+            
+            
+            </>
+          ) : (
+            <div className="mb-8 w-full max-w-[820px] space-y-6">
+              {messages.map((message, index) => (
+                <div key={index} className={message.role === 'user' ? 'ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-[#f0eae1] px-5 py-4 text-[14px] leading-7 text-[#49362e]' : 'mr-auto w-full max-w-full rounded-2xl border border-[#eee9e2] bg-white px-5 py-5 shadow-[0_4px_18px_rgba(40,18,15,0.035)]'}>
+                  {message.role === 'assistant' && (
+                    <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold text-[#7b241f]">
+                      <Scale className="h-4 w-4 text-[#b69a50]" />
+                      decreto.ao
+                    </div>
+                  )}
+                  <div className="whitespace-pre-wrap text-[13px] leading-7 text-[#49362e]">{message.content}</div>
+                  {message.sources && message.sources.length > 0 && (
+                    <div className="mt-5 space-y-2 border-t border-[#f1ede8] pt-4">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#9b7b3f]">Fontes documentais validadas</p>
+                      {message.sources.map((source, sourceIndex) => (
+                        <details key={sourceIndex} className="group rounded-xl border border-[#eee9e2] bg-[#fffdfa] px-3.5 py-3">
+                          <summary className="flex cursor-pointer list-none items-start justify-between gap-3 text-left">
+                            <span className="min-w-0">
+                              <span className="block text-[11px] font-semibold text-[#4A100F]">{source.reference} · {source.diploma}</span>
+                              <span className="mt-1 block text-[11px] leading-5 text-[#65574d]">{source.title}</span>
+                              <span className="mt-1 block text-[10px] text-[#a09588]">{source.provision}{source.heading ? ' — ' + source.heading : ''} · Estado: {source.legal_status}</span>
+                            </span>
+                            <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-[#a09588] transition group-open:rotate-180" />
+                          </summary>
+                          <p className="mt-3 whitespace-pre-wrap border-t border-[#f1ede8] pt-3 text-[11px] leading-6 text-[#65574d]">{source.text}</p>
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#9b9085]">
+                            <span>{source.official_source}</span>
+                            <a href={source.url} target="_blank" rel="noreferrer" className="font-semibold text-[#8a4d2c] underline underline-offset-2">Abrir fonte documental</a>
+                          </div>
+                        </details>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {isSubmitting && (
+                <div className="flex items-center gap-3 px-2 py-3 text-[12px] text-[#8e8175]" role="status" aria-live="polite">
+                  <Clock className="h-4 w-4 animate-spin text-[#9b7b3f]" />
+                  A pesquisar o corpus jurídico e a preparar a resposta…
+                </div>
+              )}
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="mt-9 w-full max-w-[760px] rounded-2xl border border-[#e8e2d9] bg-white p-3 shadow-[0_10px_38px_rgba(40,18,15,0.07)] transition focus-within:border-[#c8b27f] focus-within:shadow-[0_12px_42px_rgba(74,16,15,0.10)]">
             <textarea
               ref={queryRef}
@@ -253,7 +326,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value)
-                setNotice('')
+                setErrorMessage('')
               }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey) {
@@ -270,45 +343,51 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
                 <Search className="h-3.5 w-3.5" />
                 Pesquisa de legislação angolana
               </span>
-              <button type="submit" disabled={!query.trim()} aria-label="Enviar consulta" className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4A100F] text-white shadow-sm transition hover:bg-[#5a1916] disabled:cursor-not-allowed disabled:bg-[#d9d3cc]">
-                <ArrowUp className="h-4 w-4" />
+              <button type="submit" disabled={!query.trim() || isSubmitting} aria-label="Enviar consulta" className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4A100F] text-white shadow-sm transition hover:bg-[#5a1916] disabled:cursor-not-allowed disabled:bg-[#d9d3cc]">
+                {isSubmitting ? <Clock className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
               </button>
             </div>
           </form>
 
-          {notice && (
-            <p role="status" className="mt-4 max-w-[760px] rounded-lg border border-[#eadfca] bg-[#fbf8f2] px-4 py-3 text-center text-[12px] leading-5 text-[#79664b]">
-              {notice}
+          {errorMessage && (
+            <p role="alert" className="mt-4 w-full max-w-[760px] rounded-lg border border-[#ead3cf] bg-[#fff8f7] px-4 py-3 text-[12px] leading-5 text-[#8b2922]">
+              {errorMessage}
             </p>
           )}
 
-          <div className="mt-8 w-full max-w-[760px]">
-            <div className="mb-3 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#a69b8f]">
-              <Sparkles className="h-3.5 w-3.5 text-[#b69a50]" />
-              Comece por aqui
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {suggestedQuestions.map((question) => (
-                <button
-                  key={question}
-                  type="button"
-                  onClick={() => {
-                    setQuery(question)
-                    setNotice('')
-                    queryRef.current?.focus()
-                  }}
-                  className="group flex min-h-[48px] items-center justify-between gap-3 rounded-xl border border-[#eee9e2] bg-white px-4 py-3 text-left text-[12px] leading-5 text-[#766a60] transition hover:border-[#d7c5a0] hover:bg-[#fffdfa] hover:text-[#4A100F]"
-                >
-                  <span>{question}</span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[#b6aa9d] transition group-hover:translate-x-0.5 group-hover:text-[#9b7b3f]" />
-                </button>
-              ))}
-            </div>
-          </div>
+          {messages.length === 0 && (
+                      <div className="mt-8 w-full max-w-[760px]">
+                        <div className="mb-3 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#a69b8f]">
+                          <Sparkles className="h-3.5 w-3.5 text-[#b69a50]" />
+                          Comece por aqui
+                        </div>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {suggestedQuestions.map((question) => (
+                            <button
+                              key={question}
+                              type="button"
+                              onClick={() => {
+                                setQuery(question)
+                                setErrorMessage('')
+                                queryRef.current?.focus()
+                              }}
+                              className="group flex min-h-[48px] items-center justify-between gap-3 rounded-xl border border-[#eee9e2] bg-white px-4 py-3 text-left text-[12px] leading-5 text-[#766a60] transition hover:border-[#d7c5a0] hover:bg-[#fffdfa] hover:text-[#4A100F]"
+                            >
+                              <span>{question}</span>
+                              <ChevronRight className="h-4 w-4 shrink-0 text-[#b6aa9d] transition group-hover:translate-x-0.5 group-hover:text-[#9b7b3f]" />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+          )}
 
+
+
+          {messages.length === 0 && (
           <p className="mt-9 max-w-xl text-center text-[10px] leading-5 text-[#aaa095]">
             A informação jurídica deve ser confirmada nos diplomas e nas publicações oficiais aplicáveis.
           </p>
+          )}
         </section>
       </main>
     </div>
