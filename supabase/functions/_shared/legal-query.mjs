@@ -16,7 +16,7 @@ export function normalizeLegalSearchQuery(value) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-PT")
-    .replace(/\bn\s*(?:\.º|º|°)\b/gu, " ")
+    .replace(/\bn\s*(?:\.º|º|°)/gu, " ")
     .replace(/[^\p{L}\p{N}./-]+/gu, " ")
     .trim();
 
