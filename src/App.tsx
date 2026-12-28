@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { getPageFromHash, getPageFromPath, PAGE_PATHS, PAGE_TITLES, type PageKey } from './navigation.js'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -34,6 +34,10 @@ import {
   Facebook,
   Instagram,
   Linkedin,
+  Plus,
+  ArrowUp,
+  Sparkles,
+  ChevronRight,
 } from 'lucide-react'
 
 // Paleta de cores institucional
@@ -53,6 +57,263 @@ const COLORS = {
 }
 
 
+
+
+type HomeWorkspaceProps = {
+  onNavigate: (page: PageKey) => void
+}
+
+function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [notice, setNotice] = useState('')
+  const queryRef = useRef<HTMLTextAreaElement>(null)
+
+  const topicPrompts = [
+    { label: 'Direito Constitucional', prompt: 'Pesquisar legislação de Direito Constitucional em Angola' },
+    { label: 'Direito Penal', prompt: 'Pesquisar legislação de Direito Penal em Angola' },
+    { label: 'Direito Civil', prompt: 'Pesquisar legislação de Direito Civil em Angola' },
+    { label: 'Direito Administrativo', prompt: 'Pesquisar legislação de Direito Administrativo em Angola' },
+    { label: 'Direito Laboral', prompt: 'Pesquisar legislação de Direito Laboral em Angola' },
+  ]
+
+  const suggestedQuestions = [
+    'Que normas regulam o registo criminal?',
+    'Quais são os requisitos para o registo de nascimento?',
+    'O que estabelece a Constituição da República de Angola?',
+    'Que lei regula as relações jurídico-laborais?',
+  ]
+
+  const startNewConsultation = () => {
+    setQuery('')
+    setNotice('')
+    setSidebarOpen(false)
+    queryRef.current?.focus()
+  }
+
+  const goTo = (page: PageKey) => {
+    setSidebarOpen(false)
+    onNavigate(page)
+  }
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!query.trim()) return
+
+    setNotice('A interface de consulta está preparada. A ligação deste campo ao motor de pesquisa jurídica será feita na integração seguinte.')
+  }
+
+  return (
+    <div className="flex min-h-[100svh] bg-[#fbfaf8] text-[#28120F]">
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Fechar menu"
+          className="fixed inset-0 z-30 bg-black/25 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <aside className={sidebarOpen
+        ? "fixed inset-y-0 left-0 z-40 flex w-[284px] translate-x-0 flex-col border-r border-[#eee9e2] bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen"
+        : "fixed inset-y-0 left-0 z-40 flex w-[284px] -translate-x-full flex-col border-r border-[#eee9e2] bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
+      }>
+        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-[#f1ede8] px-5">
+          <button type="button" onClick={startNewConsultation} className="flex items-center gap-3 text-left">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4A100F] shadow-sm">
+              <Scale className="h-5 w-5 text-[#d4b970]" />
+            </span>
+            <span>
+              <span className="block text-[17px] font-bold tracking-tight text-[#4A100F]">decreto.ao</span>
+              <span className="mt-[-2px] block text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8b7966]">Direito de Angola</span>
+            </span>
+          </button>
+          <button type="button" aria-label="Fechar menu" className="rounded-lg p-2 text-[#897e72] hover:bg-[#f7f4f0] lg:hidden" onClick={() => setSidebarOpen(false)}>
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-3 py-4">
+          <button
+            type="button"
+            onClick={startNewConsultation}
+            className="flex w-full items-center gap-3 rounded-xl border border-[#eee9e2] bg-[#f7f5f2] px-3.5 py-3 text-left text-[13px] font-semibold text-[#3c2b25] transition hover:border-[#d9c7a3] hover:bg-[#f3eee6]"
+          >
+            <Plus className="h-[17px] w-[17px] text-[#7a241f]" />
+            Nova consulta
+            <span className="ml-auto text-[10px] font-medium text-[#a3998e]">Nova</span>
+          </button>
+
+          <div className="mt-5 space-y-1">
+            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#a79c90]">Explorar</p>
+            <button type="button" onClick={() => goTo('biblioteca')} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] text-[#65574d] transition hover:bg-[#f7f5f2] hover:text-[#4A100F]">
+              <BookOpen className="h-[17px] w-[17px] text-[#9b7b3f]" />
+              Biblioteca jurídica
+              <ChevronRight className="ml-auto h-4 w-4 text-[#c5bdb3]" />
+            </button>
+            <button type="button" onClick={() => goTo('funcionalidades')} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] text-[#65574d] transition hover:bg-[#f7f5f2] hover:text-[#4A100F]">
+              <Sparkles className="h-[17px] w-[17px] text-[#9b7b3f]" />
+              Funcionalidades
+              <ChevronRight className="ml-auto h-4 w-4 text-[#c5bdb3]" />
+            </button>
+            <button type="button" onClick={() => goTo('publico')} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] text-[#65574d] transition hover:bg-[#f7f5f2] hover:text-[#4A100F]">
+              <Users className="h-[17px] w-[17px] text-[#9b7b3f]" />
+              Para quem
+              <ChevronRight className="ml-auto h-4 w-4 text-[#c5bdb3]" />
+            </button>
+            <button type="button" onClick={() => goTo('precos')} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13px] text-[#65574d] transition hover:bg-[#f7f5f2] hover:text-[#4A100F]">
+              <FileText className="h-[17px] w-[17px] text-[#9b7b3f]" />
+              Planos e acesso
+              <ChevronRight className="ml-auto h-4 w-4 text-[#c5bdb3]" />
+            </button>
+          </div>
+
+          <div className="mt-7">
+            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#a79c90]">Áreas do Direito</p>
+            <div className="space-y-0.5">
+              {topicPrompts.map((topic) => (
+                <button
+                  key={topic.label}
+                  type="button"
+                  onClick={() => {
+                    setQuery(topic.prompt)
+                    setNotice('')
+                    setSidebarOpen(false)
+                    queryRef.current?.focus()
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[12px] text-[#766a60] transition hover:bg-[#f7f5f2] hover:text-[#4A100F]"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#b69a50]" />
+                  {topic.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-7 rounded-xl border border-[#eee7dc] bg-[#fbf8f2] p-3.5">
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-[#5a3428]">
+              <Shield className="h-4 w-4 text-[#9b7b3f]" />
+              Fontes jurídicas
+            </div>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[#897d70]">
+              Consulte diplomas e confirme sempre a versão publicada nas fontes oficiais.
+            </p>
+          </div>
+        </div>
+
+        <div className="shrink-0 border-t border-[#f1ede8] p-4">
+          <button type="button" onClick={() => goTo('faq')} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-[#f7f5f2]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4A100F] text-[11px] font-bold text-[#e1c987]">D</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12px] font-semibold text-[#504239]">decreto.ao</span>
+              <span className="block text-[10px] text-[#a1988e]">Suporte jurídico digital</span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-[#b8aea3]" />
+          </button>
+        </div>
+      </aside>
+
+      <main className="flex min-h-[100svh] min-w-0 flex-1 flex-col">
+        <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-[#f1ede8] bg-white/80 px-4 backdrop-blur sm:px-7 lg:px-9">
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Abrir menu" className="rounded-lg p-2 text-[#695d53] transition hover:bg-[#f5f2ed] lg:hidden" onClick={() => setSidebarOpen(true)}>
+              <Menu className="h-5 w-5" />
+            </button>
+            <div>
+              <p className="text-[13px] font-semibold text-[#4A100F]">Pesquisa jurídica</p>
+              <p className="hidden text-[10px] text-[#a3998e] sm:block">Legislação e conhecimento jurídico de Angola</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden rounded-full border border-[#ebe5dc] bg-white px-3 py-1.5 text-[10px] font-medium text-[#887d72] sm:inline-flex">Português · Angola</span>
+            <button type="button" onClick={() => goTo('faq')} className="rounded-lg px-3 py-2 text-[12px] font-medium text-[#6d5d51] transition hover:bg-[#f5f2ed]">
+              Ajuda
+            </button>
+          </div>
+        </header>
+
+        <section className="flex flex-1 flex-col items-center justify-center px-4 pb-12 pt-10 sm:px-8">
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#eadfca] bg-white shadow-[0_8px_30px_rgba(74,16,15,0.07)]">
+            <Scale className="h-7 w-7 text-[#8b2922]" />
+          </div>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#eee5d6] bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#917744]">
+            Plataforma jurídica de Angola
+          </div>
+          <h1 className="max-w-2xl text-center text-3xl font-semibold tracking-tight text-[#35241f] sm:text-4xl lg:text-[42px]">
+            Como posso ajudar na sua pesquisa jurídica?
+          </h1>
+          <p className="mt-4 max-w-xl text-center text-[14px] leading-7 text-[#91867b] sm:text-[15px]">
+            Pesquise diplomas, artigos e matérias do ordenamento jurídico angolano num único lugar.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-9 w-full max-w-[760px] rounded-2xl border border-[#e8e2d9] bg-white p-3 shadow-[0_10px_38px_rgba(40,18,15,0.07)] transition focus-within:border-[#c8b27f] focus-within:shadow-[0_12px_42px_rgba(74,16,15,0.10)]">
+            <textarea
+              ref={queryRef}
+              rows={2}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setNotice('')
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault()
+                  event.currentTarget.form?.requestSubmit()
+                }
+              }}
+              placeholder="Pergunte sobre uma lei, um diploma ou um artigo..."
+              aria-label="Escreva a sua consulta jurídica"
+              className="min-h-[70px] w-full resize-none border-0 bg-transparent px-2 py-2 text-[14px] leading-6 text-[#49362e] outline-none placeholder:text-[#b1a79d] focus:ring-0"
+            />
+            <div className="flex items-center justify-between border-t border-[#f1ede8] px-1 pt-3">
+              <span className="flex items-center gap-2 text-[10px] text-[#9b9085]">
+                <Search className="h-3.5 w-3.5" />
+                Pesquisa de legislação angolana
+              </span>
+              <button type="submit" disabled={!query.trim()} aria-label="Enviar consulta" className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4A100F] text-white shadow-sm transition hover:bg-[#5a1916] disabled:cursor-not-allowed disabled:bg-[#d9d3cc]">
+                <ArrowUp className="h-4 w-4" />
+              </button>
+            </div>
+          </form>
+
+          {notice && (
+            <p role="status" className="mt-4 max-w-[760px] rounded-lg border border-[#eadfca] bg-[#fbf8f2] px-4 py-3 text-center text-[12px] leading-5 text-[#79664b]">
+              {notice}
+            </p>
+          )}
+
+          <div className="mt-8 w-full max-w-[760px]">
+            <div className="mb-3 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#a69b8f]">
+              <Sparkles className="h-3.5 w-3.5 text-[#b69a50]" />
+              Comece por aqui
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {suggestedQuestions.map((question) => (
+                <button
+                  key={question}
+                  type="button"
+                  onClick={() => {
+                    setQuery(question)
+                    setNotice('')
+                    queryRef.current?.focus()
+                  }}
+                  className="group flex min-h-[48px] items-center justify-between gap-3 rounded-xl border border-[#eee9e2] bg-white px-4 py-3 text-left text-[12px] leading-5 text-[#766a60] transition hover:border-[#d7c5a0] hover:bg-[#fffdfa] hover:text-[#4A100F]"
+                >
+                  <span>{question}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#b6aa9d] transition group-hover:translate-x-0.5 group-hover:text-[#9b7b3f]" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <p className="mt-9 max-w-xl text-center text-[10px] leading-5 text-[#aaa095]">
+            A informação jurídica deve ser confirmada nos diplomas e nas publicações oficiais aplicáveis.
+          </p>
+        </section>
+      </main>
+    </div>
+  )
+}
 
 function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -218,7 +479,7 @@ function App() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: COLORS.cream }} onClick={handleAppClick}>
-      {/* Navbar */}
+      {activePage !== 'inicio' && (
       <nav className="fixed top-0 left-0 right-0 z-50 border-b" style={{ backgroundColor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(12px)', borderColor: `${COLORS.bordeaux}15` }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
@@ -278,186 +539,9 @@ function App() {
           )}
         </AnimatePresence>
       </nav>
-
-      {activePage === 'inicio' && (
-        <>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-20" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux} 0%, ${COLORS.brown} 50%, ${COLORS.bordeaux} 100%)` }}>
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-20 left-10 w-72 h-72 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: `${COLORS.gold}08` }}></div>
-          <div className="absolute bottom-20 right-10 w-96 h-96 rounded-full blur-3xl animate-pulse-slow" style={{ backgroundColor: `${COLORS.bordeaux}15` }}></div>
-          <div className="absolute top-0 left-0 right-0 h-1" style={{ background: `linear-gradient(90deg, transparent, ${COLORS.gold}60, transparent)` }}></div>
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6" style={{ backgroundColor: `${COLORS.gold}15`, border: `1px solid ${COLORS.gold}30` }}>
-                <Star className="w-4 h-4" style={{ color: COLORS.gold }} />
-                <span className="text-sm font-medium" style={{ color: COLORS.goldLight }}>Plataforma Jurídica Oficial</span>
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
-                Toda a Lei de Angola,
-                <span className="block" style={{ background: `linear-gradient(135deg, ${COLORS.gold} 0%, ${COLORS.goldLight} 50%, ${COLORS.goldDark} 100%)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>na Palma da Mão</span>
-              </h1>
-
-              <p className="text-lg mb-8 max-w-xl leading-relaxed" style={{ color: COLORS.creamDarker }}>
-                Pesquise diplomas, artigos de lei e aceda a livros jurídicos de referência. 
-                Ideal para juízes, procuradores, advogados e toda a administração pública. 
-                <strong className="text-white"> Sem livros pesados. Sem post-its.</strong>
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 mb-10">
-                <a href="#download" className="inline-flex items-center justify-center gap-2 px-8 py-4 font-bold rounded-lg transition-all transform hover:scale-105 shadow-lg" style={{ backgroundColor: COLORS.gold, color: COLORS.brown, boxShadow: `0 10px 25px ${COLORS.gold}30` }}>
-                  <Download className="w-5 h-5" />
-                  Descarregar Grátis
-                </a>
-                <a href="#funcionalidades" className="inline-flex items-center justify-center gap-2 px-8 py-4 font-semibold rounded-lg transition-all" style={{ border: `1px solid ${COLORS.gold}40`, color: COLORS.goldLight }}>
-                  Saber Mais
-                  <ArrowRight className="w-5 h-5" />
-                </a>
-              </div>
-
-              <div className="flex items-center gap-6">
-                <div className="flex -space-x-3">
-                  {[1,2,3,4].map((i) => (
-                    <div key={i} className="w-10 h-10 rounded-full border-2 flex items-center justify-center text-xs font-bold" style={{ background: `linear-gradient(135deg, ${COLORS.bordeaux}, ${COLORS.brown})`, borderColor: COLORS.bordeauxDark, color: COLORS.goldLight }}>
-                      {['J', 'P', 'A', 'M'][i-1]}
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <div className="flex items-center gap-1 mb-0.5">
-                    {[1,2,3,4,5].map((i) => (
-                      <Star key={i} className="w-4 h-4 fill-current" style={{ color: COLORS.gold }} />
-                    ))}
-                  </div>
-                  <p className="text-sm" style={{ color: COLORS.creamText }}>Usado por profissionais em todo Angola</p>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="relative hidden lg:block"
-            >
-              <div className="relative">
-                {/* Phone Mockup */}
-                <div className="relative mx-auto w-72 h-[580px] rounded-[3rem] border-4 shadow-2xl overflow-hidden" style={{ backgroundColor: COLORS.brown, borderColor: COLORS.brownLight, boxShadow: '0 25px 50px rgba(0,0,0,0.5)' }}>
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 rounded-b-2xl z-10" style={{ backgroundColor: COLORS.brown }}></div>
-                  <div className="h-full p-6 pt-10" style={{ background: `linear-gradient(to bottom, ${COLORS.bordeaux}, ${COLORS.brown})` }}>
-                    <div className="flex items-center gap-2 mb-6">
-                      <Scale className="w-6 h-6" style={{ color: COLORS.gold }} />
-                      <span className="text-white font-bold text-lg">Decreto</span>
-                    </div>
-                    <div className="rounded-xl p-3 mb-4 border" style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: `${COLORS.gold}15` }}>
-                      <div className="flex items-center gap-2" style={{ color: 'rgba(255,255,255,0.6)' }}>
-                        <Search className="w-4 h-4" />
-                        <span className="text-sm">Pesquisar diplomas...</span>
-                      </div>
-                    </div>
-                    <div className="space-y-3">
-                      {['Constituição da República', 'Código Penal', 'Código Civil', 'Lei do Trabalho'].map((item, i) => (
-                        <div key={i} className="rounded-lg p-3 border" style={{ backgroundColor: 'rgba(255,255,255,0.1)', borderColor: `${COLORS.gold}15` }}>
-                          <p className="text-white text-sm font-medium">{item}</p>
-                          <p className="text-xs mt-1" style={{ color: `${COLORS.gold}80` }}>Actualizado 2024</p>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mt-4 rounded-lg p-3 border" style={{ backgroundColor: `${COLORS.gold}15`, borderColor: `${COLORS.gold}30` }}>
-                      <p className="text-xs font-medium" style={{ color: COLORS.goldLight }}>📚 200+ livros disponíveis</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Floating elements */}
-                <div className="absolute -top-4 -right-4 glass-card rounded-xl p-3 animate-float">
-                  <div className="flex items-center gap-2">
-                    <Check className="w-5 h-5 text-green-400" />
-                    <span className="text-white text-sm font-medium">Lei encontrada!</span>
-                  </div>
-                </div>
-
-                <div className="absolute -bottom-4 -left-4 glass-card rounded-xl p-3 animate-float-delay">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-5 h-5" style={{ color: COLORS.gold }} />
-                    <span className="text-white text-sm font-medium">2 segundos</span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Stats Bar */}
-        <div className="relative" style={{ borderTop: `1px solid ${COLORS.gold}30` }}>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {stats.map((stat, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.5 + i * 0.1 }}
-                  className="text-center"
-                >
-                  <div className="text-2xl lg:text-3xl font-bold" style={{ color: COLORS.gold }}>{stat.value}</div>
-                  <div className="text-sm mt-1" style={{ color: COLORS.creamText }}>{stat.label}</div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Problem Section */}
-      <section className="py-20" style={{ backgroundColor: COLORS.cream }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold mb-4" style={{ color: COLORS.bordeaux }}>
-              Chega de carregar livros pesados
-            </h2>
-            <p className="text-lg" style={{ color: COLORS.brownLight }}>
-              Profissionais do direito em Angola perdem tempo e energia a transportar volumes de legislação. 
-              O Decreto resolve este problema de uma vez por todas.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center p-8 rounded-xl shadow-sm" style={{ backgroundColor: COLORS.white, border: `1px solid ${COLORS.bordeaux}15` }}>
-              <div className="w-16 h-16 mx-auto mb-4 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${COLORS.bordeaux}10` }}>
-                <X className="w-8 h-8" style={{ color: COLORS.bordeaux }} />
-              </div>
-              <h3 className="text-xl font-bold mb-2" style={{ color: COLORS.bordeaux }}>Antes</h3>
-              <p style={{ color: COLORS.brownLight }}>Livros pesados com post-its, pesquisa lenta, risco de esquecer documentos em audiências.</p>
-            </div>
-            <div className="text-center p-8 rounded-xl shadow-sm" style={{ backgroundColor: COLORS.white, border: `1px solid ${COLORS.bordeaux}15` }}>
-              <div className="w-16 h-16 mx-auto mb-4 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${COLORS.gold}15` }}>
-                <ArrowRight className="w-8 h-8" style={{ color: COLORS.gold }} />
-              </div>
-              <h3 className="text-xl font-bold mb-2" style={{ color: COLORS.bordeaux }}>Transição</h3>
-              <p style={{ color: COLORS.brownLight }}>Descarregue o Decreto, crie a sua conta e comece a explorar toda a legislação angolana.</p>
-            </div>
-            <div className="text-center p-8 rounded-xl shadow-sm" style={{ backgroundColor: COLORS.white, border: `1px solid ${COLORS.bordeaux}15` }}>
-              <div className="w-16 h-16 mx-auto mb-4 rounded-xl flex items-center justify-center" style={{ backgroundColor: '#f0fdf4' }}>
-                <Check className="w-8 h-8 text-green-700" />
-              </div>
-              <h3 className="text-xl font-bold mb-2" style={{ color: COLORS.bordeaux }}>Depois</h3>
-              <p style={{ color: COLORS.brownLight }}>Pesquisa instantânea, acesso offline, todos os diplomas e livros num só lugar.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-        </>
       )}
+
+      {activePage === 'inicio' && <HomeWorkspace onNavigate={navigateToPage} />}
 
       {activePage === 'funcionalidades' && (
       <section id="funcionalidades" className="py-20 lg:py-28" style={{ backgroundColor: COLORS.white }}>
