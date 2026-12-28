@@ -33,74 +33,69 @@ A III Série da Imprensa Nacional está excluída de descoberta, descarga, armaz
 | Imprensa Nacional — II Série | Access to verify | Sem acesso automático a canais pagos. Cópias abertas em repositórios oficiais podem ser avaliadas separadamente. |
 | Imprensa Nacional — III Série | Excluded by owner | Bloqueada até contrato directo e autorização expressa. |
 
-## Documentos indexados e catálogo em expansão
+## Corpus documental indexado
 
-Os números abaixo distinguem documentos efectivamente indexados de diplomas apenas catalogados. A existência de um registo de fonte não significa que o texto já esteja completo, estruturado ou disponível na pesquisa.
+Actualizado em 28 de Dezembro de 2026. A tabela abaixo descreve o conteúdo estruturado que está efectivamente disponível na pesquisa. Uma ficha bibliográfica ou uma fonte catalogada sem transcrição integral não deve ser apresentada como texto legal pesquisável.
 
-### Corpus pesquisável em 28 de Dezembro de 2026
-
-| Origem | Documento | Conteúdo indexado |
+| Origem | Diploma / versão | Unidades pesquisáveis |
 |---|---|---:|
-| Diário da República, I Série n.º 244, 24-12-2026 | Decreto Presidencial n.º 237/26; Decretos Executivos n.º 482/26 e 483/26 | 3 diplomas, 3 versões, 64 unidades |
-| MAPTSS — cópia pública da I Série n.º 245, 27-12-2023 | Lei n.º 12/23 — Lei Geral do Trabalho | 1 diploma, 1 versão, 322 artigos |
-| ARSEG — cópia pública da I Série n.º 157, 19-08-2026 | Lei n.º 8/26, que altera a Lei n.º 5/20 | 1 diploma, 1 versão, 5 blocos de alteração |
-| CMC — cópia pública do DR I Série n.º 124, 31-08-2015 | Lei n.º 22/15 — Código dos Valores Mobiliários | 1 diploma, 1 versão, 476 artigos/disposições |
-| CMC — cópia pública do DR I Série n.º 171, 08-09-2026 | Rectificação n.º 17/26 — corrige valores da tabela anexa ao Decreto Presidencial n.º 134/26 | 1 acto, 1 versão, 1 disposição |
-| CMC — cópia pública do DR I Série n.º 50, 16-04-2020 | Lei n.º 9/20 — altera o n.º 1 do artigo 415.º do Código dos Valores Mobiliários | 1 diploma, 1 versão, 4 artigos |
+| Diário da República, I Série n.º 244, 24-12-2026 | Decreto Presidencial n.º 237/26; Decretos Executivos n.º 482/26 e 483/26 | 64 |
+| MAPTSS — cópia da I Série n.º 245, 27-12-2023 | Lei n.º 12/23 — Lei Geral do Trabalho | 322 |
+| ARSEG / Diário da República, I Série n.º 157, 19-08-2026 | Lei n.º 8/26 — alteração à Lei n.º 5/20 | 5 |
+| CMC / Diário da República, I Série n.º 124, 31-08-2015 | Lei n.º 22/15 — Código dos Valores Mobiliários | 476 |
+| CMC / Diário da República, I Série n.º 171, 08-09-2026 | Rectificação n.º 17/26 — corrige a tabela anexa ao Decreto Presidencial n.º 134/26 | 1 |
+| CMC / Diário da República, I Série n.º 50, 16-04-2020 | Lei n.º 9/20 — altera o n.º 1 do artigo 415.º da Lei n.º 22/15 | 4 |
+| ANPG / Diário da República, I Série n.º 10, 27-01-2020 | Lei n.º 5/20 — texto original, 92 artigos e Anexo I | 93 |
+| UIF / Diário da República, I Série n.º 126, 04-07-2024 | Lei n.º 11/24 — 6 artigos da lei modificativa, 18 segmentos alterados e 18 aditamentos | 42 |
+| INACOM / Diário da República, I Série n.º 66, 14-04-2022 | Lei n.º 8/22 — 9 artigos da lei aprovadora e 48 artigos do Código dos Benefícios Fiscais | 57 |
+| CMC / Diário da República, I Série n.º 71, 22-04-2021 | Lei n.º 10/21 — lei modificativa e de republicação da Lei n.º 10/18 | 22 |
+| CMC / Diário da República, I Série n.º 71, 22-04-2021 | Lei n.º 10/18 — republicação oficial de 2021, incluindo o artigo 36.º-A | 50 |
+| CMC / Diário da República, I Série n.º 91, 19-05-2021 | Lei n.º 14/21 — Regime Geral das Instituições Financeiras | 444 |
 
-**Total efectivamente indexado:** 6 fontes documentais, 8 diplomas/actos, 8 versões verificadas quanto à transcrição e proveniência e 872 unidades pesquisáveis.
+**Totais confirmados na base de dados:** 16 fontes institucionais no registo, 11 fontes documentais, 14 actos jurídicos, 14 versões e 1.580 artigos/disposições/unidades pesquisáveis. Os 14 actos têm versões públicas pesquisáveis.
 
-A validação da transcrição e da proveniência não equivale à confirmação de vigência jurídica. Os oito actos mantêm o estado jurídico `unverified`; não foi criada uma versão consolidada do Código dos Valores Mobiliários. A Lei n.º 9/20 foi registada como alteração autónoma à Lei n.º 22/15.
+### Cadeia de alterações e republicações
 
-### Fontes e diplomas catalogados, ainda fora da pesquisa
+**Lei n.º 5/20.** O texto original (I Série n.º 10, 27-01-2020) está indexado em versão autónoma, com 92 artigos e o Anexo I. A Lei n.º 11/24 (I Série n.º 126, 04-07-2024) está indexada como diploma modificativo próprio, com 18 artigos alterados e 18 artigos aditados. A Lei n.º 8/26 (I Série n.º 157, 19-08-2026) também permanece como diploma modificativo autónomo, incidindo sobre os artigos 3.º, 14.º, 60.º-A e 82.º da Lei n.º 5/20. **Não foi construída uma versão consolidada da Lei n.º 5/20**; para responder sobre um artigo, o motor deve considerar a lei original e as alterações aplicáveis, sem ocultar a origem temporal de cada redacção.
 
-| Diploma | Publicação identificada | Estado |
-|---|---|---|
-| Lei n.º 5/20 — prevenção e combate ao branqueamento de capitais, financiamento do terrorismo e proliferação de armas de destruição em massa | I Série n.º 10, 27-01-2020, pp. 921-951 | Fonte e acto catalogados; transcrição integral artigo a artigo pendente |
-| Lei n.º 11/24 — altera a Lei n.º 5/20 e adita artigos | I Série n.º 126, 04-07-2024, pp. 6412-6437 | Fonte e acto catalogados; transcrição estruturada integral pendente |
-| Lei n.º 8/22 — Código dos Benefícios Fiscais | I Série n.º 66, 14-04-2022 | Fonte e acto catalogados; código anexo ainda não estruturado |
-| Lei n.º 10/21 — altera e republica a Lei do Investimento Privado | I Série n.º 71, 22-04-2021 | Fonte e acto catalogados; republicação ainda não estruturada |
-| Lei n.º 14/21 — Regime Geral das Instituições Financeiras | I Série n.º 91, 19-05-2021 | Fonte e acto catalogados; texto integral ainda não estruturado |
+**Lei n.º 10/21 e Lei n.º 10/18.** A Lei n.º 10/21 está registada como instrumento modificativo. A republicação que consta do seu Anexo A foi guardada como uma versão separada do acto Lei n.º 10/18: 49 artigos numerados e o artigo 36.º-A, perfazendo 50 unidades. Esta é a republicação oficial de 2021 e não uma consolidação automática de alterações posteriores.
 
-Estes cinco actos estão com `is_public=false` e não têm versão indexável, de modo a evitar que uma ficha bibliográfica ou um resumo seja apresentado como texto legal completo.
+**Lei n.º 8/22.** A pesquisa separa os nove artigos da lei aprovadora do Código dos Benefícios Fiscais anexo, com os seus 48 artigos.
 
-### Cadeia de alterações da Lei n.º 5/20
+### Validação jurídica e limites
 
-A Lei n.º 5/20 foi publicada na I Série n.º 10, de 27 de Janeiro de 2020. Foram identificadas duas alterações posteriores no corpus de fontes oficiais:
-
-- Lei n.º 11/24, de 4 de Julho de 2024: altera 18 artigos e adita 18 artigos.
-- Lei n.º 8/26, de 19 de Agosto de 2026: altera os artigos 3.º, 14.º, 60.º-A e 82.º.
-
-A Lei n.º 8/26 já está indexada como alteração autónoma, com as reticências que constam do próprio Diário da República preservadas na transcrição. A Lei n.º 5/20 e a Lei n.º 11/24 continuam fora da pesquisa até ser concluída a transcrição integral e estruturada. **Não existe ainda uma versão consolidada da Lei n.º 5/20.**
+A validação da origem e da transcrição não equivale à confirmação da vigência jurídica actual. Os actos mantêm o estado jurídico `unverified` até ser feita a reconciliação completa com alterações, rectificações, revogações, normas transitórias e decisões relevantes. Na tabela `legal_versions`, `is_verified=true` indica que o texto e a proveniência foram conferidos; não significa que o diploma esteja necessariamente em vigor.
 
 O Decreto Presidencial n.º 134/26 é identificado pela Rectificação n.º 17/26, mas o texto integral do decreto ainda não foi incorporado. A rectificação não substitui o diploma que corrige.
 
 ### Contagens técnicas
 
-- Registos de fontes na tabela `legal_sources`: 11.
-- Diplomas/actos em `legal_acts`: 13, dos quais 8 pesquisáveis e 5 catalogados fora da pesquisa.
-- Versões em `legal_versions`: 8.
-- Artigos/disposições em `legal_provisions`: 872.
+- `legal_source_registry`: 16 fontes institucionais.
+- `legal_sources`: 11 fontes documentais.
+- `legal_acts`: 14 actos jurídicos.
+- `legal_versions`: 14 versões textuais.
+- `legal_provisions`: 1.580 unidades pesquisáveis.
 - Embeddings: 0.
 - Documentos da III Série da Imprensa Nacional: 0.
 
-A II Série continua sem ingestão automática. A III Série mantém-se excluída até contrato directo e autorização expressa.
+A II Série continua sem ingestão automática. A III Série permanece excluída até contrato directo e autorização expressa. A pesquisa semântica vetorial ainda não está activa; nenhuma dimensão de embedding foi reduzida ou simulada.
 
 ## Pesquisa e validação
 
-A pesquisa textual em português está activa. Os estados de validação da fonte e da versão original não substituem a confirmação da vigência jurídica do diploma. Os diplomas importados mantêm o estado jurídico como não confirmado enquanto não forem cruzados com alterações, rectificações, revogações e consolidações posteriores.
+A pesquisa textual em português foi testada com os diplomas recentemente carregados:
 
-Foi acrescentado um filtro de cobertura contextual para reduzir resultados incidentais: uma simples ocorrência da expressão «registo criminal» num diploma de outro sector já não é apresentada como norma que regula esse assunto. No teste actual, «registo criminal» devolveu zero resultados pertinentes no corpus existente; isto significa que falta importar legislação directamente aplicável, não que não exista legislação sobre a matéria.
+- «Lei 5/20 branqueamento de capitais»: devolve a Lei n.º 5/20 e as alterações posteriores relevantes.
+- «Lei 11/24 activos virtuais»: devolve disposições da Lei n.º 11/24.
+- «benefícios fiscais cooperativas»: devolve o artigo 46.º do Código dos Benefícios Fiscais.
+- «Lei 10/21 investimento privado» e «Lei 10/18 investimento privado»: devolvem o diploma modificativo e a versão republicada de 2021.
+- «Lei 14/21 instituições financeiras» e «Lei 14/21 artigo 444»: devolvem artigos específicos, incluindo o artigo 444.º — Entrada em vigor.
+- «registo criminal»: continua a devolver zero resultados directamente pertinentes no corpus actual; isto indica que falta ingerir e validar a legislação específica, não que inexista legislação sobre o assunto.
 
-Testes de pesquisa realizados:
-- «Estratégia dos Biocombustíveis»: 10 resultados.
-- «Fundo de Investigação e Desenvolvimento da AREA»: 5 resultados.
-- «Lei Geral do Trabalho»: 6 resultados.
-- «Código dos Valores Mobiliários»: 10 resultados.
-- «Rectificação»: 4 resultados.
-- «registo criminal»: 0 resultados pertinentes.
+A pesquisa usa texto completo e classificação contextual. Os embeddings continuam a zero; a pesquisa semântica só será activada quando estiver disponível um modelo e um processo de geração que produzam exactamente 1536 dimensões.
 
-Os embeddings continuam a zero. A pesquisa semântica só será activada após se escolher e executar um modelo que produza exactamente 1536 dimensões, sem reduzir ou inventar dimensões.
+### Publicação
+
+As migrações da expansão estão versionadas no GitHub e a base Supabase dedicada foi actualizada. A publicação Vercel continua pendente: a última verificação devolveu o bloqueio `build-rate-limit`, e a produção não tem ainda um deployment correspondente ao commit desta expansão. Não se deve considerar a interface pública actualizada até existir um deployment de produção READY com o commit correcto.
 
 ## Próxima expansão
 
