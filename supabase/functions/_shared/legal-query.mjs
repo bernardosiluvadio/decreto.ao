@@ -7,7 +7,7 @@ const PORTUGUESE_QUERY_NOISE = new Set([
   "diploma","diplomas","regime","regras","regra","regula","regulam",
   "regulamenta","regulamentam","rege","regem","estabelece","estabelecem",
   "prevê","preve","preveem","existe","existem","actualmente","atualmente",
-  "vigente","vigentes"
+  "vigente","vigentes","n"
 ]);
 
 export function normalizeLegalSearchQuery(value) {
