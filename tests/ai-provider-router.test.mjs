@@ -6,15 +6,14 @@ import {
   extractOpenAiCompatibleResponse
 } from "../supabase/functions/_shared/ai-provider-router.mjs";
 
-test("selects only configured providers in the requested order", () => {
+test("selects configured providers in deterministic priority order", () => {
   const providers = getConfiguredAiProviders({
-    AI_PROVIDER_ORDER: "gemini,groq,cloudflare,openrouter",
     GEMINI_API_KEY: "configured",
     GROQ_API_KEY: "configured",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "configured"
   });
-  assert.deepEqual(providers, ["gemini", "groq", "cloudflare"]);
+  assert.deepEqual(providers, ["groq", "gemini", "cloudflare"]);
 });
 
 test("uses the safe default provider order and excludes unconfigured providers", () => {
