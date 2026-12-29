@@ -1,25 +1,51 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildLegalSearchQueries } from "./legal-query.mjs";
+import { buildLegalSearchQueries, normalizeLegalSearchQuery } from "./legal-query.mjs";
 
 test("expands criminal-record questions into equivalent legal terms", () => {
   assert.deepEqual(buildLegalSearchQueries("Que normas regulam o registo criminal?"), [
     "registo criminal",
     "certificado registo criminal",
     "identificacao criminal",
-    "cadastro criminal"
+    "antecedentes criminais",
+    "cancelamento registo criminal"
   ]);
 });
 
 test("expands labour-law questions without losing the original terms", () => {
-  assert.deepEqual(buildLegalSearchQueries("relações laborais em Angola"), [
-    "relacoes laborais",
+  assert.deepEqual(buildLegalSearchQueries("Quais os direitos dos trabalhadores?"), [
+    "direitos trabalhadores",
     "contrato trabalho",
     "direito trabalho",
-    "direito laboral"
+    "direito laboral",
+    "despedimento trabalhador"
   ]);
 });
 
-test("returns no variants for an empty query", () => {
+test("expands fiscal questions into tax-law vocabulary", () => {
+  assert.deepEqual(buildLegalSearchQueries("Quais as regras sobre IVA e impostos?"), [
+    "iva impostos",
+    "codigo geral tributario",
+    "imposto valor acrescentado",
+    "imposto rendimento",
+    "beneficios fiscais"
+  ]);
+});
+
+test("expands civil-registration questions", () => {
+  assert.deepEqual(buildLegalSearchQueries("Como funciona o registo de nascimento?"), [
+    "registo nascimento",
+    "assento nascimento",
+    "registo civil",
+    "registo casamento"
+  ]);
+});
+
+test("preserves act identifiers and removes Portuguese diacritics", () => {
+  assert.equal(normalizeLegalSearchQuery("Lei n.º 12/23 — Relações Laborais"), "12/23 relacoes laborais");
+});
+
+test("returns no variants for empty and non-string queries", () => {
   assert.deepEqual(buildLegalSearchQueries("   "), []);
+  assert.deepEqual(buildLegalSearchQueries(null), []);
 });
