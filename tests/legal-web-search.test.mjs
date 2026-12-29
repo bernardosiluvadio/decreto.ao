@@ -83,7 +83,7 @@ test("external sources satisfy the workspace source-card contract", () => {
       cited_text: "Excerto documental localizado.",
     }] },
   ]);
-  for (const field of ["reference", "diploma", "title", "legal_status", "provision", "heading", "text", "official_source", "url"]) {
+  for (const field of ["reference", "diploma", "title", "legal_status", "publication_date", "effective_from", "effective_until", "provision", "heading", "text", "official_source", "url"]) {
     assert.ok(Object.hasOwn(source, field), `missing workspace source field: ${field}`);
   }
   assert.equal(source.legal_status, "por confirmar");
