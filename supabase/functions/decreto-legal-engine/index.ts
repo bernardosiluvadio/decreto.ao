@@ -254,7 +254,7 @@ Deno.serve(async (request: Request) => {
             const webData = await webResponse.json();
             const webSources = extractOfficialLegalWebSources(webData?.content);
             const webAnswer = extractLegalWebAnswer(webData?.content);
-            if (webSources.length && webAnswer) {
+            if (webAnswer) {
               const mergedSources = [...localReferences, ...webSources].map((source, index) => ({
                 ...source,
                 reference: "[" + (index + 1) + "]"
@@ -267,7 +267,9 @@ Deno.serve(async (request: Request) => {
                 sourceCount: mergedSources.length,
                 aiConfigured: true,
                 aiInvoked: true,
-                searchMode: "official_web_discovery",
+                searchMode: "live_web_research",
+                researchStatus: webSources.length ? "sources_found" : "answer_without_extractable_citations",
+                partialResults: webSources.length === 0,
                 sourceValidation: "not_validated",
                 legalStatusConfirmed: false,
                 webSearchEnabled: true
@@ -298,7 +300,7 @@ Deno.serve(async (request: Request) => {
       }
 
       if (!sources.length) return json(request, {
-        answer: "Não consegui localizar fontes institucionais suficientes para responder com segurança a esta pergunta nesta consulta. Isto não significa que a norma não exista. Não vou inventar diplomas, números ou artigos. Tente reformular a pergunta ou indicar o sector jurídico.",
+        answer: "A pesquisa Web não devolveu, nesta tentativa, fontes que permitam confirmar uma resposta jurídica. Isto não significa que a norma não exista. A consulta não foi concluída com evidência suficiente; tente novamente mais tarde. Não é necessário reformular uma pergunta que já esteja clara.",
         sources: [],
         sourceCount: 0,
         aiConfigured: Boolean(anthropicKey),
