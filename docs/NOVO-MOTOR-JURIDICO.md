@@ -34,21 +34,35 @@ A tabela `legal_query_usage` não concede permissões directas de leitura ou esc
 
 ## Provedor de inteligência artificial
 
-A síntese jurídica utiliza a Anthropic Claude Messages API (`POST https://api.anthropic.com/v1/messages`) com cabeçalho `x-api-key` e `anthropic-version: 2026-10-21`. O modelo predefinido é `claude-sonnet-5-6`; pode ser alterado por configuração sem alterar o código. Para esta família de modelos, o pedido não envia `temperature`, `top_p` ou `top_k`; usa `output_config.effort`. A API foi testada com uma chamada real e devolveu uma resposta de texto. A resposta do motor distingue `aiConfigured` (segredo configurado) de `aiInvoked` (chamada efectuada nesta consulta).
+A síntese e a pesquisa jurídica usam um gateway multi-fornecedor na Edge Function `decreto-legal-engine`, sem alterar o Supabase, as tabelas, o RPC de quota, a autenticação JWT ou as políticas RLS.
+
+Ordem de fallback:
+1. **Groq** — fornecedor principal já integrado; utiliza pesquisa Web `browser_search` quando o segredo está configurado.
+2. **Google Gemini** — segundo motor de pesquisa Web, através da Interactions API e da ferramenta `google_search`; as citações URL são convertidas em referências externas não validadas.
+3. **Cloudflare Workers AI** — fallback de síntese exclusivamente a partir de disposições internas validadas; não executa pesquisa jurídica Web nesta integração.
+4. **OpenRouter** — último fallback de síntese exclusivamente a partir de disposições internas validadas; o modelo predefinido é `openrouter/free`.
+
+A pesquisa Web é executada por Groq e Gemini. Cloudflare e OpenRouter nunca são apresentados como motores de pesquisa Web: só podem sintetizar quando existem excertos do corpus interno. Se não houver fontes e os motores de pesquisa falharem, o sistema informa que não conseguiu concluir a pesquisa em vez de inventar uma resposta jurídica.
+
+Cada resposta expõe o fornecedor utilizado (`aiProvider`), o modelo, o modo de pesquisa, o número de fontes internas/externas e o estado de validação. Fontes externas permanecem `not_validated`; a descoberta Web não confirma a vigência do diploma. A III Série da Imprensa Nacional continua excluída de ingestão e pode surgir apenas como referência Web não validada.
+
+A quota continua limitada a 20 consultas por utilizador/hora e é consumida uma única vez por pedido, antes de tentar os fornecedores. A disponibilidade gratuita depende dos limites de cada fornecedor; não existe garantia de utilização ilimitada nem de SLA. Não são enviados segredos para o frontend.
 
 ## Variáveis e segredos
 
-Vercel:
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
+Guardar exclusivamente em Supabase > Edge Functions > Secrets:
 
-Supabase Edge Function Secrets:
-- `ANTHROPIC_API_KEY` (obrigatória para síntese IA)
-- `ANTHROPIC_MODEL` (opcional; por omissão `claude-sonnet-5-6`)
+- `GROQ_API_KEY` — principal motor de pesquisa Web já utilizado.
+- `GROQ_MODEL` — opcional; por omissão `openai/gpt-oss-120b`.
+- `GEMINI_API_KEY` — segundo motor de pesquisa Web.
+- `GEMINI_MODEL` — opcional; por omissão `gemini-3.8-flash`.
+- `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN` — necessários em conjunto para síntese a partir do corpus interno.
+- `CLOUDFLARE_MODEL` — opcional; por omissão `@cf/meta/llama-3.3-70b-instruct-fp8-fast`.
+- `OPENROUTER_API_KEY` — fallback de síntese a partir do corpus interno.
+- `OPENROUTER_MODEL` — opcional; por omissão `openrouter/free`.
+- `CORS_ALLOWED_ORIGINS` — opcional, mantém-se a configuração já existente.
 
-Criar uma chave em https://platform.claude.com/keys/api-keys e guardá-la em Supabase > Edge Functions > Secrets. A chave nunca deve ser colocada no Vercel `VITE_*`, no frontend, em prompts ou no Git.
-
-Nunca colocar a chave secret do Supabase, a chave Anthropic Claude ou credenciais de base de dados no frontend ou no Git.
+Não é necessário adicionar variáveis `VITE_*` para os fornecedores de IA. Não colocar chaves no Vercel frontend, no Git, no browser ou em prompts.
 
 ## Configuração de autenticação
 
