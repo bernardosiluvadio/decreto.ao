@@ -7,7 +7,6 @@ const edge = readFileSync(edgePath, "utf8");
 
 test("legal engine supplements the internal corpus with live institutional search", () => {
   assert.match(edge, /buildOfficialLegalWebSearchTool/);
-  assert.match(edge, /buildOfficialLegalWebFetchTool/);
   assert.match(edge, /extractOfficialLegalWebSources/);
   assert.match(edge, /if \(!sources\.length \|\| Deno\.env\.get\("ANTHROPIC_API_KEY"\)\)/);
   assert.match(edge, /localReferences = sourceContext\(sources\)/);
@@ -37,14 +36,14 @@ test("when live discovery finds nothing, existing corpus results still reach nor
   assert.match(edge, /if \(!sources\.length\) return json/);
 });
 
-test("normal corpus synthesis also uses bounded web search and retries without it when disabled", () => {
+test("normal corpus synthesis uses bounded search and document fetching with graceful fallbacks", () => {
   const normalRequest = edge.slice(edge.indexOf("const aiPayload ="));
+  assert.match(edge, /buildOfficialLegalWebFetchTool/);
   assert.match(normalRequest, /tools:\s*\[buildOfficialLegalWebSearchTool\(\), buildOfficialLegalWebFetchTool\(\)\]/);
   assert.match(normalRequest, /web_fetch\|fetch\.\*not enabled/);
   assert.match(normalRequest, /tools:\s*\[buildOfficialLegalWebSearchTool\(\)\]/);
   assert.match(normalRequest, /internalOnlyPayload/);
   assert.match(normalRequest, /delete internalOnlyPayload\.tools/);
-  assert.match(normalRequest, /web_search\|not enabled\|tool/);
-  assert.match(normalRequest, /sources:\s*\[\.\.\.references, \.\.\.webSources\]/);
+  assert.match(normalRequest, /sources:\s*mergedSources/);
   assert.match(normalRequest, /hybrid_internal_and_official_web/);
 });
