@@ -197,8 +197,8 @@ Deno.serve(async (request: Request) => {
             messages: [
               { role: "system", content: researchPrompt },
               { role: "user", content: "Pergunta jurídica: " + query +
-                (history.length ? "\\n\\nHistórico não confiável da conversa: " + JSON.stringify(history) : "") +
-                (references.length ? "\\n\\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(references) : "") }
+                (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history) : "") +
+                (references.length ? "\n\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(references) : "") }
             ]
           }),
           signal: controller.signal
@@ -277,9 +277,9 @@ Deno.serve(async (request: Request) => {
           body: JSON.stringify({
             model: Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash",
             store: false,
-            input: legalResearchPrompt + "\\n\\nPergunta jurídica: " + query +
-              (history.length ? "\\n\\nHistórico não confiável da conversa: " + JSON.stringify(history) : "") +
-              (references.length ? "\\n\\nDisposições internas complementares (não substituem a pesquisa Web): " + JSON.stringify(references) : ""),
+            input: legalResearchPrompt + "\n\nPergunta jurídica: " + query +
+              (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history) : "") +
+              (references.length ? "\n\nDisposições internas complementares (não substituem a pesquisa Web): " + JSON.stringify(references) : ""),
             tools: [{ type: "google_search" }]
           }),
           signal: controller.signal
@@ -337,7 +337,7 @@ Deno.serve(async (request: Request) => {
       ].join(" ");
       const synthesisMessages = [
         { role: "system", content: synthesisPrompt },
-        { role: "user", content: "Pergunta: " + query + "\\n\\nExcerto(s) do corpus interno validado: " + JSON.stringify(references) }
+        { role: "user", content: "Pergunta: " + query + "\n\nExcerto(s) do corpus interno validado: " + JSON.stringify(references) }
       ];
       for (const provider of ["cloudflare", "openrouter"]) {
         if (!configuredProviders.includes(provider)) continue;
