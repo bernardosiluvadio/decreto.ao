@@ -20,8 +20,8 @@ test("external discovery never treats web results as verified legal corpus recor
   assert.match(edge, /legalStatusConfirmed:\s*false/);
 });
 
-test("the normal synthesis request can combine corpus retrieval with bounded official web discovery", () => {
+test("official web search is used only as a fallback when the internal corpus has no direct match", () => {
+  assert.match(edge, /if \(!sources\.length\)/);
   assert.match(edge, /tools:\s*\[buildOfficialLegalWebSearchTool\(\)\]/);
-  assert.match(edge, /hybrid_internal_and_official_web/);
-  assert.match(edge, /externalSourceCount:\s*webSources\.length/);
+  assert.match(edge, /searchMode:\s*"official_web_discovery"/);
 });
