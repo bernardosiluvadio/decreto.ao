@@ -228,7 +228,28 @@ Deno.serve(async (request: Request) => {
             });
           }
         }
-    } catch (error) {
+      } catch (error) {
+        console.error("[decreto-legal-engine] Groq unavailable:", error instanceof Error ? error.message : "unknown");
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    if (!sources.length) return json(request, {
+      answer: groqKey
+        ? "A pesquisa Web através do Groq não foi concluída nesta tentativa. Verifique os limites da conta Groq."
+        : "Configure o segredo GROQ_API_KEY nos segredos da Edge Function para activar a pesquisa Web.",
+      sources: [], sourceCount: 0, aiConfigured: Boolean(groqKey),
+      aiInvoked: Boolean(groqKey), searchMode: "provider_unavailable",
+      searchQuery: query, webSearchEnabled: Boolean(groqKey)
+    });
+
+    return json(request, {
+      answer: "A pesquisa documental encontrou disposições no corpus interno. A síntese automática não está configurada; consulte as referências documentais abaixo.",
+      sources: references, sourceCount: references.length,
+      aiConfigured: false, aiInvoked: false, searchMode: "internal_corpus_only"
+    });
+  } catch (error) {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
     return json(request, {
       error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
