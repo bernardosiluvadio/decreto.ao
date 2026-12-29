@@ -25,7 +25,6 @@ export function buildOfficialLegalWebSearchTool() {
     type: "web_search_20250305",
     name: "web_search",
     max_uses: 5,
-    allowed_domains: [...OFFICIAL_LEGAL_SEARCH_DOMAINS],
   };
 }
 
@@ -34,7 +33,7 @@ function isAllowedLegalUrl(value) {
     const url = new URL(value);
     if (url.protocol !== "https:") return false;
     const hostname = url.hostname.toLowerCase();
-    return !/iii[-_/ ]?serie|terceira[-_/ ]?serie/i.test(url.pathname + url.search);
+    return true;
   } catch {
     return false;
   }
@@ -50,7 +49,8 @@ export function extractOfficialLegalWebSources(content) {
     const title = typeof candidate.title === "string" ? candidate.title.slice(0, 300) : "Documento jurídico localizado";
     const excerpt = typeof candidate.cited_text === "string" ? candidate.cited_text.slice(0, 1200) : "";
     const hostname = new URL(url).hostname;
-    const sourceAuthority = url.includes("diariodarepublica.gov.ao")
+    const isThirdSeries = /iii[-_/ ]?serie|terceira[-_/ ]?serie/i.test(url.pathname + url.search) || /iii.?s[eé]rie|terceira s[eé]rie/i.test(title);
+    const sourceAuthority = isThirdSeries ? "Imprensa Nacional — III Série (referência Web, não ingerida)" : url.includes("diariodarepublica.gov.ao")
       ? "Diário da República Online"
       : url.includes("parlamento.ao")
         ? "Assembleia Nacional / Biblioteca Digital"
@@ -80,6 +80,7 @@ export function extractOfficialLegalWebSources(content) {
               ? "judicial_institutional_copy"
               : "official_institutional_domain",
       validationStatus: "not_validated",
+      ingestionStatus: isThirdSeries ? "excluded_from_ingestion" : "web_reference_only",
     });
   }
 
