@@ -287,35 +287,65 @@ Deno.serve(async (request: Request) => {
       "Se os documentos não responderem completamente, indica o que está confirmado e o que permanece por confirmar.",
       "Não concluas que uma norma não existe por ausência de resultados. Neste pedido existem resultados documentais, mas podem ser incompletos.",
       "Termina com uma secção curta 'Fontes consultadas', usando apenas as referências fornecidas.",
+      "Quando as disposições internas não forem suficientes, usa a ferramenta de pesquisa Web para localizar legislação adicional em domínios institucionais angolanos autorizados.",
+      "Usa marcadores [n] apenas para as disposições internas numeradas. Para descobertas externas, apresenta ligações Markdown directas pelo título e identifica-as como referências por validar.",
+      "Nunca declares a vigência de uma descoberta externa sem confirmação documental oficial actualizada."
     ].join(" ");
 
     anthropicInvoked = true;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), ANTHROPIC_TIMEOUT_MS);
+    const aiPayload = {
+      model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6",
+      max_tokens: 4096,
+      output_config: { effort: "medium" },
+      tools: [buildOfficialLegalWebSearchTool()],
+      system,
+      messages: [
+        ...history,
+        {
+          role: "user",
+          content: "PERGUNTA:\\n" + query + "\\n\\nDISPOSIÇÕES E FONTES DOCUMENTAIS VALIDADAS:\\n" + JSON.stringify(references)
+        }
+      ]
+    };
     let aiResponse: Response;
     try {
+      const headers = {
+        "x-api-key": anthropicKey,
+        "anthropic-version": "2026-10-21",
+        "Content-Type": "application/json"
+      };
       aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
-        headers: {
-          "x-api-key": anthropicKey,
-          "anthropic-version": "2026-10-21",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6",
-          max_tokens: 4096,
-          output_config: { effort: "medium" },
-          system,
-          messages: [
-            ...history,
-            {
-              role: "user",
-              content: "PERGUNTA:\n" + query + "\n\nDISPOSIÇÕES E FONTES DOCUMENTAIS VALIDADAS:\n" + JSON.stringify(references)
-            }
-          ]
-        }),
+        headers,
+        body: JSON.stringify(aiPayload),
         signal: controller.signal
       });
+
+      // Web search may be disabled by the Anthropic organization administrator.
+      // Retry without the optional tool so internal legal search still works.
+      if (!aiResponse.ok && aiResponse.status === 400) {
+        const detail = await aiResponse.text();
+        if (/web_search|not enabled|tool/i.test(detail)) {
+          const { tools: _tools, ...internalOnlyPayload } = aiPayload;
+          aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers,
+            body: JSON.stringify(internalOnlyPayload),
+            signal: controller.signal
+          });
+        } else {
+          console.error("[decreto-legal-engine] Anthropic request rejected:", detail.slice(0, 500));
+          return json(request, {
+            error: "A síntese automática está temporariamente indisponível.",
+            sources: references,
+            sourceCount: references.length,
+            aiConfigured: true,
+            aiInvoked: true
+          }, 502);
+        }
+      }
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") {
         return json(request, {
@@ -346,6 +376,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const aiData = await aiResponse.json();
+    const webSources = extractOfficialLegalWebSources(aiData?.content);
     const answer = Array.isArray(aiData?.content)
       ? aiData.content.filter((block: any) => block?.type === "text").map((block: any) => block.text).join("\n").trim()
       : "";
@@ -372,13 +403,20 @@ Deno.serve(async (request: Request) => {
       }, 502);
     }
 
+    const externalSourceList = webSources.length
+      ? "\\n\\nFontes externas localizadas (documentação e vigência ainda por validar):\\n" +
+        webSources.map((source: any) => "- [" + source.title + "](" + source.url + ")").join("\\n")
+      : "";
     return json(request, {
-      answer: answer.trim(),
-      sources: references,
-      sourceCount: references.length,
+      answer: answer.trim() + externalSourceList,
+      sources: [...references, ...webSources],
+      sourceCount: references.length + webSources.length,
+      internalSourceCount: references.length,
+      externalSourceCount: webSources.length,
       aiConfigured: true,
       aiInvoked: true,
       citationValidation: true,
+      searchMode: webSources.length ? "hybrid_internal_and_official_web" : "internal_corpus",
       model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6"
     });
   } catch (error) {
