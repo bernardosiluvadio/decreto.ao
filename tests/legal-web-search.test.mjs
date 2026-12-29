@@ -48,7 +48,7 @@ test("extracts official-domain citations and marks them as not legally validated
 
   assert.equal(sources.length, 2);
   assert.equal(sources[0].validationStatus, "not_validated");
-  assert.equal(sources[1].sourceAuthority, "official_domain_unverified_document");
+  assert.equal(sources[1].sourceAuthority, "parliamentary_repository");
   assert.ok(sources.every((source) => source.url.startsWith("https://")));
 });
 
