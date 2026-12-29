@@ -29,9 +29,22 @@ test("external discovery never treats web results as verified legal corpus recor
 });
 
 test("when live discovery finds nothing, existing corpus results still reach normal synthesis", () => {
-  const discovery = edge.indexOf("const webResponse = await fetch");
+  const discovery = edge.indexOf("let webResponse = await fetch");
   const normalSynthesis = edge.indexOf("let aiResponse: Response");
   assert.ok(discovery >= 0 && normalSynthesis > discovery);
   assert.match(edge, /if \(!sources\.length && relatedReferences\.length\)/);
   assert.match(edge, /if \(!sources\.length\) return json/);
+});
+
+test("normal corpus synthesis uses bounded search and document fetching with graceful fallbacks", () => {
+  const normalRequest = edge.slice(edge.indexOf("const aiPayload ="));
+  assert.match(edge, /buildOfficialLegalWebFetchTool/);
+  assert.match(normalRequest, /tools:\s*\[buildOfficialLegalWebSearchTool\(\), buildOfficialLegalWebFetchTool\(\)\]/);
+  assert.match(normalRequest, /web_fetch\|fetch\.\*not enabled/);
+  assert.match(normalRequest, /tools:\s*\[buildOfficialLegalWebSearchTool\(\)\]/);
+  assert.match(normalRequest, /internalOnlyPayload/);
+  assert.match(normalRequest, /delete internalOnlyPayload\.tools/);
+  assert.match(normalRequest, /const searchDetail = await aiResponse\.text\(\)/);
+  assert.match(normalRequest, /sources:\s*mergedSources/);
+  assert.match(normalRequest, /hybrid_internal_and_official_web/);
 });

@@ -10,6 +10,17 @@ export const OFFICIAL_LEGAL_SEARCH_DOMAINS = [
   "maptss.gov.ao",
 ];
 
+export function buildOfficialLegalWebFetchTool() {
+  return {
+    type: "web_fetch_20250910",
+    name: "web_fetch",
+    max_uses: 2,
+    allowed_domains: [...OFFICIAL_LEGAL_SEARCH_DOMAINS],
+    citations: { enabled: true },
+    max_content_tokens: 30000,
+  };
+}
+
 export function buildOfficialLegalWebSearchTool() {
   return {
     type: "web_search_20250305",
