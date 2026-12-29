@@ -310,7 +310,7 @@ Deno.serve(async (request: Request) => {
         ...history,
         {
           role: "user",
-          content: "PERGUNTA:\\n" + query + "\\n\\nDISPOSIÇÕES E FONTES DOCUMENTAIS VALIDADAS:\\n" + JSON.stringify(references)
+          content: "PERGUNTA:\n" + query + "\n\nDISPOSIÇÕES E FONTES DOCUMENTAIS VALIDADAS:\n" + JSON.stringify(references)
         }
       ]
     };
@@ -417,8 +417,8 @@ Deno.serve(async (request: Request) => {
     }));
     const externalSources = mergedSources.slice(references.length);
     const externalSourceList = externalSources.length
-      ? "\\n\\nFontes externas localizadas (documentação e vigência ainda por validar):\\n" +
-        externalSources.map((source: any) => "- [" + source.title + "](" + source.url + ")").join("\\n")
+      ? "\n\nFontes externas localizadas (documentação e vigência ainda por validar):\n" +
+        externalSources.map((source: any) => "- [" + source.title + "](" + source.url + ")").join("\n")
       : "";
     return json(request, {
       answer: answer.trim() + externalSourceList,
