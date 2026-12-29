@@ -5,7 +5,7 @@ import {
   validateCitationReferences,
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
-import { normalizeLegalSearchQuery } from "../_shared/legal-query.mjs";
+import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
 import {
   buildOfficialLegalWebSearchTool,
   buildOfficialLegalWebFetchTool,
@@ -128,16 +128,34 @@ Deno.serve(async (request: Request) => {
     }
 
     // Search runs with the user's JWT so public-content RLS policies remain active.
-    const { data: rows, error: searchError } = await context.supabase.rpc(
-      "search_legal_provisions",
-      { p_query: query, p_limit: 10 }
-    );
+    const searchQueries = buildLegalSearchQueries(query);
+    const collectedRows: any[] = [];
+    let searchError: any = null;
+    for (const searchQuery of searchQueries) {
+      const { data: rows, error } = await context.supabase.rpc(
+        "search_legal_provisions",
+        { p_query: searchQuery, p_limit: 10 }
+      );
+      if (error) {
+        searchError = error;
+        console.error("[decreto-legal-engine] legal search failed:", error.message);
+        break;
+      }
+      if (Array.isArray(rows)) {
+        for (const row of rows) {
+          const key = row?.id ?? [row?.version_id, row?.provision_number, row?.heading].join("|");
+          if (!collectedRows.some((existing) => (existing?.id ?? [existing?.version_id, existing?.provision_number, existing?.heading].join("|")) === key)) {
+            collectedRows.push(row);
+          }
+        }
+      }
+      if (collectedRows.length >= 10) break;
+    }
     if (searchError) {
-      console.error("[decreto-legal-engine] legal search failed:", searchError.message);
       return json(request, { error: "O motor documental não conseguiu concluir a pesquisa." }, 502);
     }
 
-    let sources = Array.isArray(rows) ? rows : [];
+    let sources = collectedRows.slice(0, 10);
     let searchMode = "strict";
     let relatedQuery = "";
 
