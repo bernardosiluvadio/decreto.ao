@@ -286,7 +286,7 @@ Deno.serve(async (request: Request) => {
 
       if (!sources.length && relatedReferences.length) {
         return json(request, {
-          answer: "A pesquisa jurídica estrita não encontrou uma disposição que regule directamente o tema. A pesquisa complementar localizou apenas menções textuais relacionadas. Estas menções não devem ser interpretadas como identificação do regime jurídico aplicável. A pesquisa externa em fontes institucionais não conseguiu confirmar um documento suficiente. É necessária a validação e incorporação das fontes oficiais pertinentes.",
+          answer: "A pesquisa não encontrou, nesta consulta, uma disposição que regule directamente o tema. Foram localizadas apenas menções relacionadas, que não bastam para identificar com segurança o regime aplicável. Pode reformular a pergunta ou indicar o diploma/sector que pretende analisar.",
           sources: relatedReferences,
           sourceCount: relatedReferences.length,
           aiConfigured: Boolean(anthropicKey),
@@ -298,7 +298,7 @@ Deno.serve(async (request: Request) => {
       }
 
       if (!sources.length) return json(request, {
-        answer: "Ainda não localizei artigos ou disposições documentais validadas nem consegui confirmar uma fonte institucional suficiente. Isto não significa que a norma não exista. Não vou inventar diplomas, números ou artigos. Tente reformular a pergunta ou indicar o sector jurídico.",
+        answer: "Não consegui localizar fontes institucionais suficientes para responder com segurança a esta pergunta nesta consulta. Isto não significa que a norma não exista. Não vou inventar diplomas, números ou artigos. Tente reformular a pergunta ou indicar o sector jurídico.",
         sources: [],
         sourceCount: 0,
         aiConfigured: Boolean(anthropicKey),
