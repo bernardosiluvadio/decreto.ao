@@ -49,6 +49,9 @@ test("extracts official-domain citations and marks them as not legally validated
   assert.equal(sources.length, 2);
   assert.equal(sources[0].validationStatus, "not_validated");
   assert.equal(sources[1].sourceAuthority, "parliamentary_repository");
+  const oaa = extractOfficialLegalWebSources([{ type: "text", citations: [{ url: "https://oaa.ao/legislacao", title: "Base de Dados da Legislação Angolana" }] }]);
+  assert.equal(oaa[0].sourceAuthority, "professional_secondary_index");
+  assert.equal(oaa[0].validationStatus, "not_validated");
   assert.ok(sources.every((source) => source.url.startsWith("https://")));
 });
 
