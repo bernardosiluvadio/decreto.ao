@@ -29,7 +29,7 @@ export function normalizeLegalSearchQuery(value) {
 
 const LEGAL_QUERY_EXPANSIONS = [
   { match: ["registo criminal", "certificado registo criminal"], queries: ["certificado registo criminal", "identificacao criminal", "cadastro criminal"] },
-  { match: ["relacoes laborais", "legislacao laboral"], queries: ["contrato trabalho", "direito trabalho", "legislacao laboral"] },
+  { match: ["relacoes laborais", "legislacao laboral"], queries: ["contrato trabalho", "direito trabalho", "direito laboral"] },
   { match: ["registo nascimento", "assento nascimento"], queries: ["registo nascimento", "assento nascimento"] },
   { match: ["acidente trabalho", "doenca profissional"], queries: ["acidente trabalho", "doenca profissional", "seguranca higiene trabalho"] }
 ];
