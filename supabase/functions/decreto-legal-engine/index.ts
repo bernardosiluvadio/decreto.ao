@@ -236,7 +236,7 @@ Deno.serve(async (request: Request) => {
             return json(request, {
               answer, sources: mergedSources, sourceCount: mergedSources.length,
               internalSourceCount: references.length, externalSourceCount: webSources.length,
-              aiConfigured: true, aiInvoked: true, searchMode: "groq_live_web_research",
+              aiConfigured: true, aiInvoked: true, aiProvider: "groq", searchMode: "groq_live_web_research",
               researchStatus: webSources.length ? "sources_found" : "answer_without_extractable_citations",
               partialResults: webSources.length === 0, sourceValidation: "not_validated",
               legalStatusConfirmed: false, webSearchEnabled: true,
