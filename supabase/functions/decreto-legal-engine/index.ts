@@ -393,9 +393,11 @@ Deno.serve(async (request: Request) => {
     }
 
     if (!sources.length) return json(request, {
-      answer: configuredProviders.length
+      answer: configuredProviders.some((provider) => provider === "groq" || provider === "gemini")
         ? "Os fornecedores de pesquisa jurídica configurados não concluíram a consulta nesta tentativa. Verifique os limites e a disponibilidade dos fornecedores."
-        : "Configure pelo menos um fornecedor de IA nos segredos da Edge Function para activar a pesquisa jurídica.",
+        : configuredProviders.length
+          ? "Não foram encontradas disposições internas validadas para esta pergunta. Os fornecedores de síntese configurados não podem responder sem fontes jurídicas."
+          : "Configure pelo menos um fornecedor de IA nos segredos da Edge Function para activar a pesquisa jurídica.",
       sources: [], sourceCount: 0, aiConfigured: configuredProviders.length > 0,
       aiInvoked: groqInvoked, searchMode: "provider_unavailable",
       searchQuery: query, webSearchEnabled: false
