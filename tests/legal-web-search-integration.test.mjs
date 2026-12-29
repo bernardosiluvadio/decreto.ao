@@ -29,7 +29,7 @@ test("external discovery never treats web results as verified legal corpus recor
 });
 
 test("when live discovery finds nothing, existing corpus results still reach normal synthesis", () => {
-  const discovery = edge.indexOf("const webResponse = await fetch");
+  const discovery = edge.indexOf("let webResponse = await fetch");
   const normalSynthesis = edge.indexOf("let aiResponse: Response");
   assert.ok(discovery >= 0 && normalSynthesis > discovery);
   assert.match(edge, /if \(!sources\.length && relatedReferences\.length\)/);
