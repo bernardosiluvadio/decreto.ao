@@ -25,3 +25,12 @@ test("official web search is used only as a fallback when the internal corpus ha
   assert.match(edge, /tools:\s*\[buildOfficialLegalWebSearchTool\(\)\]/);
   assert.match(edge, /searchMode:\s*"official_web_discovery"/);
 });
+
+test("web search is attached to the no-match fallback, not the normal corpus synthesis request", () => {
+  const fallbackStart = edge.indexOf("const webResponse = await fetch");
+  const fallbackTool = edge.indexOf("tools: [buildOfficialLegalWebSearchTool()]");
+  const normalSynthesis = edge.indexOf("let aiResponse: Response");
+  assert.ok(fallbackStart >= 0 && fallbackTool > fallbackStart);
+  assert.ok(normalSynthesis > fallbackTool);
+  assert.doesNotMatch(edge.slice(normalSynthesis), /tools:\\s*\\[buildOfficialLegalWebSearchTool\\(\\)\\]/);
+});
