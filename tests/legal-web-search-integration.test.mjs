@@ -44,6 +44,7 @@ test("normal corpus synthesis uses bounded search and document fetching with gra
   assert.match(normalRequest, /tools:\s*\[buildOfficialLegalWebSearchTool\(\)\]/);
   assert.match(normalRequest, /internalOnlyPayload/);
   assert.match(normalRequest, /delete internalOnlyPayload\.tools/);
+  assert.match(normalRequest, /const searchDetail = await aiResponse\.text\(\)/);
   assert.match(normalRequest, /sources:\s*mergedSources/);
   assert.match(normalRequest, /hybrid_internal_and_official_web/);
 });
