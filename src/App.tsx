@@ -67,6 +67,27 @@ type HomeWorkspaceProps = {
   onNavigate: (page: PageKey) => void
 }
 
+function renderLegalAnswer(markdown: string) {
+  const renderInline = (value: string) => value.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**")
+      ? <strong key={index} className="font-semibold text-[#35241f]">{part.slice(2, -2)}</strong>
+      : part
+  );
+  return <div className="space-y-3 text-[14px] leading-7 text-[#49362e]">
+    {markdown.split(/\n+/).map((rawLine, index) => {
+      const line = rawLine.trim();
+      if (!line) return null;
+      if (/^#{1,3}\s/.test(line)) {
+        const heading = line.replace(/^#{1,3}\s+/, "");
+        return <h3 key={index} className="pt-2 text-[16px] font-semibold tracking-tight text-[#4A100F]">{renderInline(heading)}</h3>;
+      }
+      if (/^[-*]\s/.test(line)) return <div key={index} className="flex gap-2 pl-1"><span className="text-[#B69A50]">•</span><p className="min-w-0 flex-1">{renderInline(line.replace(/^[-*]\s+/, ""))}</p></div>;
+      if (/^\d+[.)]\s/.test(line)) return <p key={index} className="pl-1">{renderInline(line)}</p>;
+      return <p key={index}>{renderInline(line)}</p>;
+    })}
+  </div>;
+}
+
 function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -282,7 +303,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
                       decreto.ao
                     </div>
                   )}
-                  <div className="whitespace-pre-wrap text-[13px] leading-7 text-[#49362e]">{message.content}</div>
+                  <div className="text-[14px] leading-7 text-[#49362e]">{renderLegalAnswer(message.content)}</div>
                   {message.sources && message.sources.length > 0 && (
                     <div className="mt-5 space-y-2 border-t border-[#f1ede8] pt-4">
                       <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#9b7b3f]">Fontes documentais recuperadas</p>
