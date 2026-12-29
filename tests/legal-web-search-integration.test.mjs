@@ -10,7 +10,9 @@ test("legal engine supplements the internal corpus with broad live web research"
   assert.match(edge, /extractOfficialLegalWebSources/);
   assert.match(edge, /if \(!sources\.length \|\| Deno\.env\.get\("ANTHROPIC_API_KEY"\)\)/);
   assert.match(edge, /localReferences = sourceContext\(sources\)/);
-  assert.match(edge, /searchMode:\s*"live_web_research"/);\n  assert.match(edge, /if \\(webAnswer\\)/);\n  assert.match(edge, /partialResults:\\s*webSources\\.length === 0/);
+  assert.match(edge, /searchMode:\s*"live_web_research"/);
+  assert.match(edge, /if \\(webAnswer\\)/);
+  assert.match(edge, /partialResults:\\s*webSources\\.length === 0/);
 });
 
 test("web discovery receives internal corpus matches and returns both result sets", () => {
