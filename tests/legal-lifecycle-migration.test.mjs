@@ -45,6 +45,8 @@ test("the lifecycle timeline RPC only returns validated public relations", () =>
   assert.match(sql, /security invoker/i);
   assert.match(sql, /grant execute on function public\.get_legal_act_timeline\(uuid\) to anon, authenticated/i);
   assert.match(sql, /order by.*effective_on.*desc/is);
+  assert.match(sql, /order by 10 desc nulls last, 7 desc, 6/i);
+  assert.doesNotMatch(sql, /order by[^;]*related_act_year/i);
 });
 
 test("migration does not modify existing legal statuses or ingest legal documents", () => {
