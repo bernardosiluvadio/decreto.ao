@@ -194,7 +194,7 @@ Deno.serve(async (request: Request) => {
                 role: "user",
                 content: "Pesquisa legislação angolana para esta questão: " + query +
                   (relatedReferences.length
-                    ? "\\n\\nMenções relacionadas encontradas no corpus interno (não são prova suficiente do regime aplicável): " + JSON.stringify(relatedReferences)
+                    ? "\n\nMenções relacionadas encontradas no corpus interno (não são prova suficiente do regime aplicável): " + JSON.stringify(relatedReferences)
                     : "")
               }]
             }),
@@ -374,7 +374,7 @@ Deno.serve(async (request: Request) => {
       aiInvoked: true,
       citationValidation: true,
       model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6"
-    });;
+    });
   } catch (error) {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
     return json(request, {
