@@ -74,3 +74,19 @@ test("extracts only assistant text blocks from the web-search response", () => {
   ]);
   assert.equal(answer, "Primeira parte.\nSegunda parte.");
 });
+
+test("external sources satisfy the workspace source-card contract", () => {
+  const [source] = extractOfficialLegalWebSources([
+    { type: "text", citations: [{
+      url: "https://diariodarepublica.gov.ao/dr/i-serie/2026/245/download",
+      title: "Decreto Presidencial n.º 10/26",
+      cited_text: "Excerto documental localizado.",
+    }] },
+  ]);
+  for (const field of ["reference", "diploma", "title", "legal_status", "publication_date", "effective_from", "effective_until", "provision", "heading", "text", "official_source", "url"]) {
+    assert.ok(Object.hasOwn(source, field), `missing workspace source field: ${field}`);
+  }
+  assert.equal(source.legal_status, "por confirmar");
+  assert.equal(source.validationStatus, "not_validated");
+  assert.equal(source.text, "Excerto documental localizado.");
+});
