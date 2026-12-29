@@ -1,0 +1,76 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  OFFICIAL_LEGAL_SEARCH_DOMAINS,
+  buildOfficialLegalWebSearchTool,
+  extractOfficialLegalWebSources,
+  extractLegalWebAnswer,
+} from "../supabase/functions/_shared/legal-web-search.mjs";
+
+test("official web search is restricted to approved Angolan legal and institutional domains", () => {
+  const tool = buildOfficialLegalWebSearchTool();
+  assert.equal(tool.type, "web_search_20250305");
+  assert.equal(tool.max_uses, 3);
+  assert.deepEqual(tool.allowed_domains, OFFICIAL_LEGAL_SEARCH_DOMAINS);
+  assert.ok(tool.allowed_domains.includes("diariodarepublica.gov.ao"));
+  assert.ok(tool.allowed_domains.includes("parlamento.ao"));
+});
+
+test("extracts official-domain citations and marks them as not legally validated", () => {
+  const sources = extractOfficialLegalWebSources([
+    {
+      type: "text",
+      text: "A lei foi localizada.",
+      citations: [
+        {
+          url: "https://diariodarepublica.gov.ao/dr/i-serie/2026/245/download",
+          title: "Diário da República",
+          cited_text: "Publicação oficial do diploma.",
+        },
+        {
+          url: "https://example.com/lei.pdf",
+          title: "Fonte não autorizada",
+          cited_text: "Não deve entrar no resultado.",
+        },
+      ],
+    },
+    {
+      type: "web_search_tool_result",
+      content: [
+        {
+          url: "https://bi-digital.parlamento.ao/handle/123456789/15",
+          title: "Colecção de leis",
+          cited_text: "Diplomas aprovados pela Assembleia Nacional.",
+        },
+      ],
+    },
+  ]);
+
+  assert.equal(sources.length, 2);
+  assert.equal(sources[0].validationStatus, "not_validated");
+  assert.equal(sources[1].sourceAuthority, "parliamentary_repository");
+  assert.ok(sources.every((source) => source.url.startsWith("https://")));
+});
+
+test("deduplicates sources and ignores malformed or non-HTTPS URLs", () => {
+  const sources = extractOfficialLegalWebSources([
+    { type: "text", citations: [
+      { url: "https://gov.ao/documento", title: "Fonte A" },
+      { url: "https://gov.ao/documento", title: "Fonte A duplicada" },
+      { url: "http://gov.ao/inseguro", title: "HTTP" },
+      { url: "not-a-url", title: "Inválido" },
+    ] },
+  ]);
+  assert.equal(sources.length, 1);
+  assert.equal(sources[0].title, "Fonte A");
+});
+
+test("extracts only assistant text blocks from the web-search response", () => {
+  const answer = extractLegalWebAnswer([
+    { type: "server_tool_use", name: "web_search" },
+    { type: "text", text: "Primeira parte." },
+    { type: "web_search_tool_result", content: [] },
+    { type: "text", text: "Segunda parte." },
+  ]);
+  assert.equal(answer, "Primeira parte.\nSegunda parte.");
+});
