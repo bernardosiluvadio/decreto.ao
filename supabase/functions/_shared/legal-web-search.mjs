@@ -15,7 +15,6 @@ export function buildOfficialLegalWebFetchTool() {
     type: "web_fetch_20250910",
     name: "web_fetch",
     max_uses: 2,
-    allowed_domains: [...OFFICIAL_LEGAL_SEARCH_DOMAINS],
     citations: { enabled: true },
     max_content_tokens: 30000,
   };
