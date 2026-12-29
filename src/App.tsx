@@ -366,7 +366,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
             </div>
           </form>
           <p className="mt-2 w-full max-w-[760px] px-2 text-[10px] leading-5 text-[#9b9085]">
-            Aviso de dados: a consulta é processada pelo motor documental. Quando há resultados e a síntese por IA está activa, a pergunta, o histórico recente e os excertos recuperados são enviados à Anthropic. Não inclua dados pessoais nem informação confidencial.
+            Aviso de dados: a consulta é processada pelo motor documental e pode utilizar fornecedores externos de IA configurados no serviço, como Groq, Google Gemini, Cloudflare ou OpenRouter. Conforme o fornecedor e o percurso da consulta, podem ser enviados a pergunta, o histórico recente e os excertos documentais recuperados. Não inclua dados pessoais nem informação confidencial.
           </p>
 
           {errorMessage && (
