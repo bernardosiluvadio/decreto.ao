@@ -28,3 +28,8 @@ test("limits Cloudflare and OpenRouter to validated internal corpus synthesis", 
   assert.match(source, /internal_corpus_synthesis/);
   assert.match(source, /Não uses conhecimento externo para preencher lacunas/);
 });
+
+test("does not accept a live research answer without legal source evidence", () => {
+  assert.match(source, /if \(answer && \(webSources\.length \|\| references\.length\)\)/);
+  assert.match(source, /if \(extracted\.answer && \(extracted\.citations\.length \|\| references\.length\)\)/);
+});
