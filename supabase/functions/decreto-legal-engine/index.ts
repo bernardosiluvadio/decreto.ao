@@ -280,7 +280,9 @@ Deno.serve(async (request: Request) => {
       "Quando transcreveres um artigo, usa apenas o texto incluído no contexto e conserva o sentido original. Podes resumir, mas identifica claramente que é uma síntese.",
       "Se os documentos não responderem completamente, indica o que está confirmado e o que permanece por confirmar.",
       "Não concluas que uma norma não existe por ausência de resultados. Neste pedido existem resultados documentais, mas podem ser incompletos.",
-      "Termina com uma secção curta 'Fontes consultadas', usando apenas as referências fornecidas."
+      "Termina com uma secção curta 'Fontes consultadas', usando apenas as referências fornecidas.",
+      "Se as disposições internas forem insuficientes ou a pergunta for ampla, usa a ferramenta de pesquisa Web para descobrir outros diplomas em domínios institucionais angolanos autorizados.",
+      "Não confundas resultados externos com documentos já validados no corpus. Identifica expressamente as descobertas externas como referências por validar e nunca declares a vigência apenas com base num resultado de pesquisa."
     ].join(" ");
 
     anthropicInvoked = true;
@@ -299,6 +301,7 @@ Deno.serve(async (request: Request) => {
           model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6",
           max_tokens: 4096,
           output_config: { effort: "medium" },
+          tools: [buildOfficialLegalWebSearchTool()],
           system,
           messages: [
             ...history,
@@ -340,9 +343,8 @@ Deno.serve(async (request: Request) => {
     }
 
     const aiData = await aiResponse.json();
-    const answer = Array.isArray(aiData?.content)
-      ? aiData.content.filter((block: any) => block?.type === "text").map((block: any) => block.text).join("\n").trim()
-      : "";
+    const webSources = extractOfficialLegalWebSources(aiData?.content);
+    const answer = extractLegalWebAnswer(aiData?.content);
     if (typeof answer !== "string" || !answer.trim()) {
       return json(request, {
         error: "O fornecedor de inteligência artificial devolveu uma resposta vazia.",
@@ -366,13 +368,20 @@ Deno.serve(async (request: Request) => {
       }, 502);
     }
 
+    const externalSourceList = webSources.length
+      ? "\n\nFontes externas localizadas (documentação e vigência ainda por validar):\n" +
+        webSources.map((source: any) => "- [" + source.title + "](" + source.url + ")").join("\n")
+      : "";
     return json(request, {
-      answer: answer.trim(),
-      sources: references,
-      sourceCount: references.length,
+      answer: answer.trim() + externalSourceList,
+      sources: [...references, ...webSources],
+      sourceCount: references.length + webSources.length,
+      internalSourceCount: references.length,
+      externalSourceCount: webSources.length,
       aiConfigured: true,
       aiInvoked: true,
       citationValidation: true,
+      searchMode: webSources.length ? "hybrid_internal_and_official_web" : "internal_corpus",
       model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6"
     });
   } catch (error) {
