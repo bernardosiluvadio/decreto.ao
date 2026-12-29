@@ -39,10 +39,25 @@ export function extractOfficialLegalWebSources(content) {
     if (!candidate || typeof candidate.url !== "string" || !isAllowedLegalUrl(candidate.url)) return;
     const url = candidate.url;
     if (found.has(url)) return;
+    const title = typeof candidate.title === "string" ? candidate.title.slice(0, 300) : "Documento jurídico localizado";
+    const excerpt = typeof candidate.cited_text === "string" ? candidate.cited_text.slice(0, 1200) : "";
+    const hostname = new URL(url).hostname;
+    const sourceAuthority = url.includes("diariodarepublica.gov.ao")
+      ? "Diário da República Online"
+      : url.includes("parlamento.ao")
+        ? "Assembleia Nacional / Biblioteca Digital"
+        : hostname;
     found.set(url, {
-      title: typeof candidate.title === "string" ? candidate.title.slice(0, 300) : "Documento jurídico localizado",
+      reference: "[" + (found.size + 1) + "]",
+      diploma: title,
+      title,
+      legal_status: "por confirmar",
+      provision: "Referência externa — por validar",
+      heading: "",
+      text: excerpt || "A referência foi localizada numa fonte institucional autorizada, mas o texto integral ainda não foi validado no corpus jurídico.",
+      official_source: sourceAuthority,
       url,
-      excerpt: typeof candidate.cited_text === "string" ? candidate.cited_text.slice(0, 1200) : "",
+      excerpt,
       pageAge: typeof candidate.page_age === "string" ? candidate.page_age : null,
       sourceAuthority: url.includes("diariodarepublica.gov.ao") ? "official_gazette_domain" : url.includes("parlamento.ao") ? "parliamentary_repository" : "official_institutional_domain",
       validationStatus: "not_validated",
