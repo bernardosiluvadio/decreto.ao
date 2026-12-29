@@ -310,6 +310,7 @@ Deno.serve(async (request: Request) => {
       "Não concluas que uma norma não existe por ausência de resultados. Neste pedido existem resultados documentais, mas podem ser incompletos.",
       "Termina com uma secção curta 'Fontes consultadas', usando apenas as referências fornecidas.",
       "Quando as disposições internas não forem suficientes, usa a ferramenta de pesquisa Web para localizar legislação adicional em domínios institucionais angolanos autorizados.",
+      "Quando encontrares um diploma, usa a ferramenta de leitura para abrir a página institucional ou o PDF e confirmar o texto antes de transcrever artigos."
       "Usa marcadores [n] apenas para as disposições internas numeradas. Para descobertas externas, apresenta ligações Markdown directas pelo título e identifica-as como referências por validar.",
       "Nunca declares a vigência de uma descoberta externa sem confirmação documental oficial actualizada."
     ].join(" ");
@@ -321,7 +322,7 @@ Deno.serve(async (request: Request) => {
       model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6",
       max_tokens: 4096,
       output_config: { effort: "medium" },
-      tools: [buildOfficialLegalWebSearchTool()],
+      tools: [buildOfficialLegalWebSearchTool(), buildOfficialLegalWebFetchTool()],
       system,
       messages: [
         ...history,
@@ -346,7 +347,14 @@ Deno.serve(async (request: Request) => {
       });
       if (!aiResponse.ok && aiResponse.status === 400) {
         const detail = await aiResponse.text();
-        if (/web_search|not enabled|tool/i.test(detail)) {
+        if (/web_fetch|fetch.*not enabled/i.test(detail)) {
+          aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ ...aiPayload, tools: [buildOfficialLegalWebSearchTool()] }),
+            signal: controller.signal
+          });
+        } else if (/web_search|not enabled|tool/i.test(detail)) {
           const internalOnlyPayload: Record<string, unknown> = { ...aiPayload };
           delete internalOnlyPayload.tools;
           aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
