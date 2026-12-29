@@ -196,6 +196,7 @@ Deno.serve(async (request: Request) => {
             messages: [
               { role: "system", content: researchPrompt },
               { role: "user", content: "Pergunta jurídica: " + query +
+                (history.length ? "\\n\\nHistórico não confiável da conversa: " + JSON.stringify(cleanHistory(body?.history)) : "") +
                 (references.length ? "\\n\\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(references) : "") }
             ]
           }),
@@ -275,6 +276,7 @@ Deno.serve(async (request: Request) => {
           body: JSON.stringify({
             model: Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash",
             input: legalResearchPrompt + "\\n\\nPergunta jurídica: " + query +
+              (history.length ? "\\n\\nHistórico não confiável da conversa: " + JSON.stringify(cleanHistory(body?.history)) : "") +
               (references.length ? "\\n\\nDisposições internas complementares (não substituem a pesquisa Web): " + JSON.stringify(references) : ""),
             tools: [{ type: "google_search" }]
           }),
@@ -391,12 +393,12 @@ Deno.serve(async (request: Request) => {
     }
 
     if (!sources.length) return json(request, {
-      answer: groqKey
-        ? "A pesquisa Web através do Groq não foi concluída nesta tentativa. Verifique os limites da conta Groq."
-        : "Configure o segredo GROQ_API_KEY nos segredos da Edge Function para activar a pesquisa Web.",
-      sources: [], sourceCount: 0, aiConfigured: Boolean(groqKey),
-      aiInvoked: Boolean(groqKey), searchMode: "provider_unavailable",
-      searchQuery: query, webSearchEnabled: Boolean(groqKey)
+      answer: configuredProviders.length
+        ? "Os fornecedores de pesquisa jurídica configurados não concluíram a consulta nesta tentativa. Verifique os limites e a disponibilidade dos fornecedores."
+        : "Configure pelo menos um fornecedor de IA nos segredos da Edge Function para activar a pesquisa jurídica.",
+      sources: [], sourceCount: 0, aiConfigured: configuredProviders.length > 0,
+      aiInvoked: groqInvoked, searchMode: "provider_unavailable",
+      searchQuery: query, webSearchEnabled: false
     });
 
     return json(request, {
@@ -408,7 +410,7 @@ Deno.serve(async (request: Request) => {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
     return json(request, {
       error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
-      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY")),
+      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("GEMINI_API_KEY") || Deno.env.get("OPENROUTER_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
       aiInvoked: groqInvoked
     }, 500);
   }
