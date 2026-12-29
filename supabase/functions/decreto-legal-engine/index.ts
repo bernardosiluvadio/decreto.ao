@@ -283,6 +283,7 @@ Deno.serve(async (request: Request) => {
       "Termina com uma secção curta 'Fontes consultadas', usando apenas as referências fornecidas.",
       "Se as disposições internas forem insuficientes ou a pergunta for ampla, usa a ferramenta de pesquisa Web para descobrir outros diplomas em domínios institucionais angolanos autorizados.",
       "Não confundas resultados externos com documentos já validados no corpus. Identifica expressamente as descobertas externas como referências por validar e nunca declares a vigência apenas com base num resultado de pesquisa."
+      "Usa marcadores [1], [2] apenas para as disposições internas fornecidas no contexto. Para resultados externos, apresenta ligações Markdown directas pelo título e não uses marcadores numéricos que possam ser confundidos com as referências internas."
     ].join(" ");
 
     anthropicInvoked = true;
