@@ -39,7 +39,7 @@ export function buildLegalSearchQueries(value) {
   if (!base) return [];
   const normalizedInput = value
     .normalize("NFD")
-    .replace(/[\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-PT")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
