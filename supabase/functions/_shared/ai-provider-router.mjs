@@ -2,9 +2,7 @@ const DEFAULT_PROVIDER_ORDER = ["groq", "gemini", "cloudflare", "openrouter"];
 const ALLOWED_PROVIDERS = new Set(DEFAULT_PROVIDER_ORDER);
 
 export function getConfiguredAiProviders(env = {}) {
-  const requested = typeof env.AI_PROVIDER_ORDER === "string"
-    ? env.AI_PROVIDER_ORDER.split(",").map((item) => item.trim().toLowerCase()).filter(Boolean)
-    : DEFAULT_PROVIDER_ORDER;
+  const requested = DEFAULT_PROVIDER_ORDER;
   const configured = {
     groq: Boolean(env.GROQ_API_KEY),
     gemini: Boolean(env.GEMINI_API_KEY),
