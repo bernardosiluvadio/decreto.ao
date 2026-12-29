@@ -211,12 +211,16 @@ Deno.serve(async (request: Request) => {
             const webSources = extractOfficialLegalWebSources(webData?.content);
             const webAnswer = extractLegalWebAnswer(webData?.content);
             if (webSources.length && webAnswer) {
+              const mergedSources = [...localReferences, ...webSources].map((source, index) => ({
+                ...source,
+                reference: "[" + (index + 1) + "]"
+              }));
               return json(request, {
                 answer: webAnswer,
-                sources: [...localReferences, ...webSources],
+                sources: mergedSources,
                 relatedMentions: relatedReferences,
                 localCorpusSources: localReferences,
-                sourceCount: localReferences.length + webSources.length,
+                sourceCount: mergedSources.length,
                 aiConfigured: true,
                 aiInvoked: true,
                 searchMode: "official_web_discovery",
