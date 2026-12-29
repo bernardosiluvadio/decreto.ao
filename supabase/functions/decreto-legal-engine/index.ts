@@ -231,7 +231,7 @@ Deno.serve(async (request: Request) => {
               ingestionStatus: isThirdSeries ? "excluded_from_ingestion" : "web_reference_only"
             });
           }
-          if (answer) {
+          if (answer && (webSources.length || references.length)) {
             const mergedSources = [...references, ...webSources].map((source, index) => ({ ...source, reference: "[" + (index + 1) + "]" }));
             return json(request, {
               answer, sources: mergedSources, sourceCount: mergedSources.length,
@@ -285,7 +285,7 @@ Deno.serve(async (request: Request) => {
         if (response.ok) {
           const payload = await response.json();
           const extracted = extractGeminiInteraction(payload);
-          if (extracted.answer) {
+          if (extracted.answer && (extracted.citations.length || references.length)) {
             const webSources = extracted.citations.map((citation, index) => {
               const isThirdSeries = /iii.?s[eé]rie|terceira s[eé]rie/i.test(citation.title + " " + citation.url);
               return {
