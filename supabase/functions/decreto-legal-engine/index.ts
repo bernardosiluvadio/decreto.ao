@@ -276,8 +276,9 @@ Deno.serve(async (request: Request) => {
           headers: { "x-goog-api-key": geminiKey, "Content-Type": "application/json" },
           body: JSON.stringify({
             model: Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash",
+            store: false,
             input: legalResearchPrompt + "\\n\\nPergunta jurídica: " + query +
-              (history.length ? "\\n\\nHistórico não confiável da conversa: " + JSON.stringify(cleanHistory(body?.history)) : "") +
+              (history.length ? "\\n\\nHistórico não confiável da conversa: " + JSON.stringify(history) : "") +
               (references.length ? "\\n\\nDisposições internas complementares (não substituem a pesquisa Web): " + JSON.stringify(references) : ""),
             tools: [{ type: "google_search" }]
           }),
