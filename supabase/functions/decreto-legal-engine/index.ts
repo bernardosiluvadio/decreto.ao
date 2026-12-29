@@ -145,7 +145,7 @@ Deno.serve(async (request: Request) => {
       const localReferences = sourceContext(sources);
       relatedQuery = normalizeLegalSearchQuery(query);
       let relatedReferences: any[] = [];
-      if (relatedQuery) {
+      if (!sources.length && relatedQuery) {
         const { data: relatedRows, error: relatedError } = await context.supabase.rpc(
           "search_legal_mentions",
           { p_query: relatedQuery, p_limit: 5 }
@@ -184,6 +184,7 @@ Deno.serve(async (request: Request) => {
                 "Não inventes diplomas, números, artigos, datas, títulos, excertos, alterações, revogações ou vigência.",
                 "Não trates uma página institucional, índice, notícia ou resultado de pesquisa como prova de publicação oficial do diploma.",
                 "Distingue publicação oficial, cópia institucional, índice secundário e página informativa. Se não conseguires confirmar a publicação no Diário da República, declara expressamente que a referência carece de confirmação.",
+                "A Base de Dados da Ordem dos Advogados é um índice profissional secundário: usa-a para descobrir referências, mas confirma o diploma na publicação oficial ou numa cópia institucional autorizada.",
                 "Não afirmes que um diploma está em vigor sem prova documental actualizada. Usa a expressão 'vigência por confirmar' quando necessário.",
                 "Só transcreve artigos quando o texto integral ou um excerto literal estiver visível na fonte consultada. Nunca reconstruas o texto de um artigo a partir de um resumo.",
                 "Se encontrares documentos relevantes, apresenta o tipo e número do diploma, ano, título, artigo (apenas se confirmado), motivo da relevância e ligação directa à fonte.",
@@ -210,12 +211,16 @@ Deno.serve(async (request: Request) => {
             const webSources = extractOfficialLegalWebSources(webData?.content);
             const webAnswer = extractLegalWebAnswer(webData?.content);
             if (webSources.length && webAnswer) {
+              const mergedSources = [...localReferences, ...webSources].map((source, index) => ({
+                ...source,
+                reference: "[" + (index + 1) + "]"
+              }));
               return json(request, {
                 answer: webAnswer,
-                sources: [...localReferences, ...webSources],
+                sources: mergedSources,
                 relatedMentions: relatedReferences,
                 localCorpusSources: localReferences,
-                sourceCount: localReferences.length + webSources.length,
+                sourceCount: mergedSources.length,
                 aiConfigured: true,
                 aiInvoked: true,
                 searchMode: "official_web_discovery",
@@ -322,9 +327,6 @@ Deno.serve(async (request: Request) => {
         body: JSON.stringify(aiPayload),
         signal: controller.signal
       });
-
-      // Web search may be disabled by the Anthropic organization administrator.
-      // Retry without the optional tool so internal legal search still works.
       if (!aiResponse.ok && aiResponse.status === 400) {
         const detail = await aiResponse.text();
         if (/web_search|not enabled|tool/i.test(detail)) {
@@ -404,20 +406,30 @@ Deno.serve(async (request: Request) => {
       }, 502);
     }
 
-    const externalSourceList = webSources.length
+    const mergedSourceMap = new Map<string, any>();
+    for (const source of [...references, ...webSources]) {
+      const key = source.url || [source.diploma, source.title, source.provision].join("|");
+      if (!mergedSourceMap.has(key)) mergedSourceMap.set(key, source);
+    }
+    const mergedSources = [...mergedSourceMap.values()].map((source, index) => ({
+      ...source,
+      reference: "[" + (index + 1) + "]"
+    }));
+    const externalSources = mergedSources.slice(references.length);
+    const externalSourceList = externalSources.length
       ? "\\n\\nFontes externas localizadas (documentação e vigência ainda por validar):\\n" +
-        webSources.map((source: any) => "- [" + source.title + "](" + source.url + ")").join("\\n")
+        externalSources.map((source: any) => "- [" + source.title + "](" + source.url + ")").join("\\n")
       : "";
     return json(request, {
       answer: answer.trim() + externalSourceList,
-      sources: [...references, ...webSources],
-      sourceCount: references.length + webSources.length,
+      sources: mergedSources,
+      sourceCount: mergedSources.length,
       internalSourceCount: references.length,
-      externalSourceCount: webSources.length,
+      externalSourceCount: externalSources.length,
       aiConfigured: true,
       aiInvoked: true,
       citationValidation: true,
-      searchMode: webSources.length ? "hybrid_internal_and_official_web" : "internal_corpus",
+      searchMode: externalSources.length ? "hybrid_internal_and_official_web" : "internal_corpus",
       model: Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-6"
     });
   } catch (error) {
