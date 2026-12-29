@@ -354,6 +354,19 @@ Deno.serve(async (request: Request) => {
             body: JSON.stringify({ ...aiPayload, tools: [buildOfficialLegalWebSearchTool()] }),
             signal: controller.signal
           });
+          if (!aiResponse.ok && aiResponse.status === 400) {
+            const searchDetail = await aiResponse.text();
+            if (/web_search|not enabled|tool/i.test(searchDetail)) {
+              const internalOnlyPayload: Record<string, unknown> = { ...aiPayload };
+              delete internalOnlyPayload.tools;
+              aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
+                method: "POST",
+                headers,
+                body: JSON.stringify(internalOnlyPayload),
+                signal: controller.signal
+              });
+            }
+          }
         } else if (/web_search|not enabled|tool/i.test(detail)) {
           const internalOnlyPayload: Record<string, unknown> = { ...aiPayload };
           delete internalOnlyPayload.tools;
