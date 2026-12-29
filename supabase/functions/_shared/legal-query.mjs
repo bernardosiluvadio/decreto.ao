@@ -7,7 +7,7 @@ const PORTUGUESE_QUERY_NOISE = new Set([
   "diploma","diplomas","regime","regras","regra","regula","regulam",
   "regulamenta","regulamentam","rege","regem","estabelece","estabelecem",
   "preve","preveem","existe","existem","actualmente","atualmente",
-  "vigente","vigentes","n"
+  "vigente","vigentes","funciona","funcionar","funcionamento","aplica","aplicam","aplicavel","n"
 ]);
 
 function foldPortuguese(value) {
@@ -56,7 +56,7 @@ export function buildLegalSearchQueries(value) {
   if (typeof value !== "string") return [];
   const base = normalizeLegalSearchQuery(value);
   if (!base) return [];
-  const normalizedInput = foldPortuguese(value);
+  const normalizedInput = base;
   const variants = [base];
   for (const expansion of LEGAL_QUERY_EXPANSIONS) {
     if (expansion.match.some((phrase) => normalizedInput.includes(phrase))) {
