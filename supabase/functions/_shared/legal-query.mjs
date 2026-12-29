@@ -26,3 +26,28 @@ export function normalizeLegalSearchQuery(value) {
 
   return terms.join(" ").slice(0, 180);
 }
+
+const LEGAL_QUERY_EXPANSIONS = [
+  { match: ["registo criminal", "certificado registo criminal"], queries: ["certificado registo criminal", "identificacao criminal", "cadastro criminal"] },
+  { match: ["relacoes laborais", "legislacao laboral"], queries: ["contrato trabalho", "direito trabalho", "legislacao laboral"] },
+  { match: ["registo nascimento", "assento nascimento"], queries: ["registo nascimento", "assento nascimento"] },
+  { match: ["acidente trabalho", "doenca profissional"], queries: ["acidente trabalho", "doenca profissional", "seguranca higiene trabalho"] }
+];
+
+export function buildLegalSearchQueries(value) {
+  const base = normalizeLegalSearchQuery(value);
+  if (!base) return [];
+  const normalizedInput = value
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLocaleLowerCase("pt-PT")
+    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .trim();
+  const variants = [base];
+  for (const expansion of LEGAL_QUERY_EXPANSIONS) {
+    if (expansion.match.some((phrase) => normalizedInput.includes(phrase))) {
+      variants.push(...expansion.queries);
+    }
+  }
+  return [...new Set(variants.map(normalizeLegalSearchQuery).filter(Boolean))].slice(0, 5);
+}
