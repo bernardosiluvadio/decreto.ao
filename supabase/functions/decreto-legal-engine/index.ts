@@ -145,7 +145,7 @@ Deno.serve(async (request: Request) => {
       const localReferences = sourceContext(sources);
       relatedQuery = normalizeLegalSearchQuery(query);
       let relatedReferences: any[] = [];
-      if (relatedQuery) {
+      if (!sources.length && relatedQuery) {
         const { data: relatedRows, error: relatedError } = await context.supabase.rpc(
           "search_legal_mentions",
           { p_query: relatedQuery, p_limit: 5 }
@@ -184,6 +184,7 @@ Deno.serve(async (request: Request) => {
                 "Não inventes diplomas, números, artigos, datas, títulos, excertos, alterações, revogações ou vigência.",
                 "Não trates uma página institucional, índice, notícia ou resultado de pesquisa como prova de publicação oficial do diploma.",
                 "Distingue publicação oficial, cópia institucional, índice secundário e página informativa. Se não conseguires confirmar a publicação no Diário da República, declara expressamente que a referência carece de confirmação.",
+                "A Base de Dados da Ordem dos Advogados é um índice profissional secundário: usa-a para descobrir referências, mas confirma o diploma na publicação oficial ou numa cópia institucional autorizada.",
                 "Não afirmes que um diploma está em vigor sem prova documental actualizada. Usa a expressão 'vigência por confirmar' quando necessário.",
                 "Só transcreve artigos quando o texto integral ou um excerto literal estiver visível na fonte consultada. Nunca reconstruas o texto de um artigo a partir de um resumo.",
                 "Se encontrares documentos relevantes, apresenta o tipo e número do diploma, ano, título, artigo (apenas se confirmado), motivo da relevância e ligação directa à fonte.",
