@@ -9,7 +9,21 @@ import { getConfiguredAiProviders, extractGeminiInteraction, extractOpenAiCompat
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
-const AI_TIMEOUT_MS = 60_000;
+const AI_TIMEOUT_MS = 18_000;
+const MAX_RESEARCH_CONTEXT_SOURCES = 5;
+const MAX_RESEARCH_SOURCE_CHARS = 1_200;
+
+function compactResearchReferences(references: any[]) {
+  return references.slice(0, MAX_RESEARCH_CONTEXT_SOURCES).map((source, index) => ({
+    reference: `[${index + 1}]`,
+    diploma: source.diploma,
+    title: source.title,
+    provision: source.provision,
+    heading: source.heading,
+    text: String(source.text || "").slice(0, MAX_RESEARCH_SOURCE_CHARS),
+    url: source.url
+  }));
+}
 
 function getAllowedOrigins() {
   const configured = (Deno.env.get("CORS_ALLOWED_ORIGINS") || "")
@@ -104,7 +118,7 @@ Deno.serve(async (request: Request) => {
 
   const query = cleanQuestion(body?.query);
   if (!query) return json(request, { error: "Escreva a sua pergunta jurídica." }, 400);
-  const history = cleanHistory(body?.history);
+  const history = cleanHistory(body?.history).slice(-4).map((item) => ({ ...item, content: item.content.slice(0, 700) }));
 
   let groqInvoked = false;
   try {
@@ -165,6 +179,7 @@ Deno.serve(async (request: Request) => {
       ZAI_API_KEY: Deno.env.get("ZAI_API_KEY")
     });
     const references = sourceContext(sources);
+    const researchReferences = compactResearchReferences(references);
     if (configuredProviders.includes("groq")) {
       groqInvoked = true;
       const controller = new AbortController();
@@ -191,7 +206,7 @@ Deno.serve(async (request: Request) => {
           body: JSON.stringify({
             model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
             temperature: 0.2,
-            max_completion_tokens: 8192,
+            max_completion_tokens: 4096,
             reasoning_effort: "low",
             tool_choice: "required",
             tools: [{ type: "browser_search" }],
@@ -199,7 +214,7 @@ Deno.serve(async (request: Request) => {
               { role: "system", content: researchPrompt },
               { role: "user", content: "Pergunta jurídica: " + query +
                 (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history) : "") +
-                (references.length ? "\n\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(references) : "") }
+                (references.length ? "\n\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(researchReferences) : "") }
             ]
           }),
           signal: controller.signal
@@ -280,7 +295,7 @@ Deno.serve(async (request: Request) => {
             store: false,
             input: legalResearchPrompt + "\n\nPergunta jurídica: " + query +
               (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history) : "") +
-              (references.length ? "\n\nDisposições internas complementares (não substituem a pesquisa Web): " + JSON.stringify(references) : ""),
+              (references.length ? "\n\nDisposições internas complementares (não substituem a pesquisa Web): " + JSON.stringify(researchReferences) : ""),
             tools: [{ type: "google_search" }]
           }),
           signal: controller.signal
