@@ -328,7 +328,8 @@ Deno.serve(async (request: Request) => {
       if (!aiResponse.ok && aiResponse.status === 400) {
         const detail = await aiResponse.text();
         if (/web_search|not enabled|tool/i.test(detail)) {
-          const { tools: _tools, ...internalOnlyPayload } = aiPayload;
+          const internalOnlyPayload: Record<string, unknown> = { ...aiPayload };
+          delete internalOnlyPayload.tools;
           aiResponse = await fetch("https://api.anthropic.com/v1/messages", {
             method: "POST",
             headers,
