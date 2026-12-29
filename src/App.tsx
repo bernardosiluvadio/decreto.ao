@@ -145,9 +145,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
       }>
         <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-[#f1ede8] px-5">
           <button type="button" onClick={startNewConsultation} className="flex items-center gap-3 text-left">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4A100F] shadow-sm">
-              <Scale className="h-5 w-5 text-[#d4b970]" />
-            </span>
+            <img src="/decreto-logo.svg" alt="DECRETO — Direito Angolano" className="h-12 w-[82px] shrink-0 object-contain" />
             <span>
               <span className="block text-[17px] font-bold tracking-tight text-[#4A100F]">decreto.ao</span>
               <span className="mt-[-2px] block text-[9px] font-semibold uppercase tracking-[0.16em] text-[#8b7966]">Direito de Angola</span>
@@ -228,7 +226,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
 
         <div className="shrink-0 border-t border-[#f1ede8] p-4">
           <button type="button" onClick={() => goTo('faq')} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-[#f7f5f2]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4A100F] text-[11px] font-bold text-[#e1c987]">D</span>
+            <img src="/decreto-logo.svg" alt="DECRETO" className="h-9 w-[58px] shrink-0 object-contain" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[12px] font-semibold text-[#504239]">decreto.ao</span>
               <span className="block text-[10px] text-[#a1988e]">Suporte jurídico digital</span>
@@ -261,9 +259,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
 
           {messages.length === 0 ? (
             <>
-                      <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#eadfca] bg-white shadow-[0_8px_30px_rgba(74,16,15,0.07)]">
-                        <Scale className="h-7 w-7 text-[#8b2922]" />
-                      </div>
+                      <div className="mb-6 flex w-full max-w-[220px] items-center justify-center"><img src="/decreto-logo.svg" alt="DECRETO — Direito Angolano" className="h-auto w-full object-contain" /></div>
                       <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#eee5d6] bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#917744]">
                         Plataforma jurídica de Angola
                       </div>
@@ -979,9 +975,7 @@ function App() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: COLORS.bordeaux }}>
-                  <Scale className="w-5 h-5" style={{ color: COLORS.gold }} />
-                </div>
+                <img src="/decreto-logo.svg" alt="DECRETO — Direito Angolano" className="h-12 w-[82px] object-contain" />
                 <div>
                   <span className="text-xl font-bold">Decreto</span>
                   <span className="block text-[10px] font-medium -mt-0.5 tracking-wider uppercase" style={{ color: COLORS.gold }}>República de Angola</span>
