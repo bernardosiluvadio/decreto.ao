@@ -34,9 +34,7 @@ function isAllowedLegalUrl(value) {
     const url = new URL(value);
     if (url.protocol !== "https:") return false;
     const hostname = url.hostname.toLowerCase();
-    return OFFICIAL_LEGAL_SEARCH_DOMAINS.some(
-      (domain) => hostname === domain || hostname.endsWith("." + domain),
-    );
+    return !/iii[-_/ ]?serie|terceira[-_/ ]?serie/i.test(url.pathname + url.search);
   } catch {
     return false;
   }
