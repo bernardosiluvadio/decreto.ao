@@ -140,7 +140,9 @@ Deno.serve(async (request: Request) => {
     let searchMode = "strict";
     let relatedQuery = "";
 
-    if (!sources.length) {
+    if (!sources.length || Deno.env.get("ANTHROPIC_API_KEY")) {
+      // Always supplement the internal corpus with live institutional discovery when AI search is configured.
+      const localReferences = sourceContext(sources);
       relatedQuery = normalizeLegalSearchQuery(query);
       let relatedReferences: any[] = [];
       if (relatedQuery) {
@@ -156,8 +158,8 @@ Deno.serve(async (request: Request) => {
         }
       }
 
-      // The local corpus is incomplete. Search approved Angolan institutional
-      // domains before telling the user that no document was found.
+      // Search approved Angolan institutional domains on every eligible query,
+      // not only when the local corpus has no direct match.
       const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY");
       if (anthropicKey) {
         anthropicInvoked = true;
@@ -193,8 +195,11 @@ Deno.serve(async (request: Request) => {
                   messages: [{
                 role: "user",
                 content: "Pesquisa legislação angolana para esta questão: " + query +
+                  (localReferences.length
+                    ? "\n\nDisposições já encontradas no corpus interno validado: " + JSON.stringify(localReferences)
+                    : "") +
                   (relatedReferences.length
-                    ? "\n\nMenções relacionadas encontradas no corpus interno (não são prova suficiente do regime aplicável): " + JSON.stringify(relatedReferences)
+                    ? "\n\nMenções relacionadas (não são prova suficiente do regime aplicável): " + JSON.stringify(relatedReferences)
                     : "")
               }]
             }),
@@ -207,9 +212,10 @@ Deno.serve(async (request: Request) => {
             if (webSources.length && webAnswer) {
               return json(request, {
                 answer: webAnswer,
-                sources: webSources,
+                sources: [...localReferences, ...webSources],
                 relatedMentions: relatedReferences,
-                sourceCount: webSources.length,
+                localCorpusSources: localReferences,
+                sourceCount: localReferences.length + webSources.length,
                 aiConfigured: true,
                 aiInvoked: true,
                 searchMode: "official_web_discovery",
@@ -229,7 +235,7 @@ Deno.serve(async (request: Request) => {
         }
       }
 
-      if (relatedReferences.length) {
+      if (!sources.length && relatedReferences.length) {
         return json(request, {
           answer: "A pesquisa jurídica estrita não encontrou uma disposição que regule directamente o tema. A pesquisa complementar localizou apenas menções textuais relacionadas. Estas menções não devem ser interpretadas como identificação do regime jurídico aplicável. A pesquisa externa em fontes institucionais não conseguiu confirmar um documento suficiente. É necessária a validação e incorporação das fontes oficiais pertinentes.",
           sources: relatedReferences,
@@ -242,7 +248,7 @@ Deno.serve(async (request: Request) => {
         });
       }
 
-      return json(request, {
+      if (!sources.length) return json(request, {
         answer: "Ainda não localizei artigos ou disposições documentais validadas nem consegui confirmar uma fonte institucional suficiente. Isto não significa que a norma não exista. Não vou inventar diplomas, números ou artigos. Tente reformular a pergunta ou indicar o sector jurídico.",
         sources: [],
         sourceCount: 0,
