@@ -7,18 +7,24 @@ const source = readFileSync(
   "utf8"
 );
 
-test("uses the official Anthropic Messages API and configured Sonnet model", () => {
-  assert.match(source, /https:\/\/api\.anthropic\.com\/v1\/messages/);
-  assert.match(source, /anthropic-version": "2026-10-21"/);
-  assert.match(source, /ANTHROPIC_API_KEY/);
-  assert.match(source, /claude-sonnet-5-6/);
+test("supports multiple AI providers without requiring Anthropic", () => {
+  assert.match(source, /GROQ_API_KEY/);
+  assert.match(source, /GEMINI_API_KEY/);
+  assert.match(source, /CLOUDFLARE_ACCOUNT_ID/);
+  assert.match(source, /OPENROUTER_API_KEY/);
+  assert.match(source, /getConfiguredAiProviders/);
 });
 
-test("omits unsupported sampling parameters for Claude Sonnet 5.6", () => {
-  assert.doesNotMatch(source, /\b(?:temperature|top_p|top_k)\s*:/);
+test("uses native web research for Groq and Gemini", () => {
+  assert.match(source, /browser_search/);
+  assert.match(source, /v1beta\/interactions/);
+  assert.match(source, /google_search/);
+  assert.match(source, /gemini_live_web_research/);
 });
 
-test("does not ship a temporary provider diagnostic route", () => {
-  assert.doesNotMatch(source, /__decreto_anthropic_healthcheck__/);
-  assert.doesNotMatch(source, /TEMPORARY PROVIDER CHECK/);
+test("limits Cloudflare and OpenRouter to validated internal corpus synthesis", () => {
+  assert.match(source, /synthesis-only fallbacks/);
+  assert.match(source, /if \(references\.length && configuredProviders\.some/);
+  assert.match(source, /internal_corpus_synthesis/);
+  assert.match(source, /Não uses conhecimento externo para preencher lacunas/);
 });
