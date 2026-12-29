@@ -149,13 +149,13 @@ Deno.serve(async (request: Request) => {
           }
         }
       }
-      if (collectedRows.length >= 10) break;
+      if (collectedRows.length >= 30) break;
     }
     if (searchError) {
       return json(request, { error: "O motor documental não conseguiu concluir a pesquisa." }, 502);
     }
 
-    let sources = collectedRows.slice(0, 10);
+    let sources = collectedRows.slice(0, 30);
     let searchMode = "strict";
     let relatedQuery = "";
 
@@ -192,7 +192,10 @@ Deno.serve(async (request: Request) => {
             system: [
               "És um investigador jurídico do decreto.ao, especializado no ordenamento jurídico da República de Angola.",
               "Pesquisa na Web apenas nos domínios institucionais autorizados pelas ferramentas. Dá prioridade ao Diário da República e à Assembleia Nacional.",
-              "Procura identificar diplomas pelo assunto, sinónimos, número, ano, título e artigos relevantes. Pesquisa também legislação histórica quando for pertinente.",
+              "Faz pesquisa múltipla e abrangente, não uma única pesquisa superficial. Divide a pergunta em várias pesquisas complementares: (1) expressão exacta e termos jurídicos; (2) sinónimos e conceitos relacionados; (3) diplomas-base, alterações e regulamentação; (4) artigos e procedimentos específicos; (5) fontes institucionais e jurisprudência quando pertinente.",
+              "Usa as várias utilizações disponíveis da ferramenta de pesquisa para cobrir ângulos diferentes. Não pares no primeiro resultado útil. Compara resultados, elimina duplicados e procura a fonte primária de cada diploma.",
+              "Recolhe até 20 referências relevantes, mas distingue claramente Diário da República, repositórios institucionais, jurisprudência e índices secundários. Não atribuas a todos o mesmo valor probatório.",
+              "Apresenta uma resposta completa: enquadramento, diplomas aplicáveis, artigos confirmados, requisitos ou passos, alterações relevantes, pontos ainda incertos e fontes directas. Se a pesquisa não for suficiente, explica exactamente o que falta.",
               "Quando localizares um diploma, usa a ferramenta de leitura para abrir a página ou PDF institucional e confirmar o texto antes de citar artigos.",
               "Não inventes diplomas, números, artigos, datas, títulos, excertos, alterações, revogações ou vigência.",
               "Não trates uma página institucional, índice, notícia ou resultado de pesquisa como prova de publicação oficial do diploma.",
@@ -331,7 +334,8 @@ Deno.serve(async (request: Request) => {
       "Se os documentos não responderem completamente, indica o que está confirmado e o que permanece por confirmar.",
       "Não concluas que uma norma não existe por ausência de resultados. Neste pedido existem resultados documentais, mas podem ser incompletos.",
       "Termina com uma secção curta 'Fontes consultadas', usando apenas as referências fornecidas.",
-      "Quando as disposições internas não forem suficientes, usa a ferramenta de pesquisa Web para localizar legislação adicional em domínios institucionais angolanos autorizados.",
+      "Quando as disposições internas não forem suficientes, faz pesquisa Web em múltiplas passagens, explorando diferentes formulações e fontes institucionais autorizadas. Não te limites a uma consulta ou a um único diploma.",
+      "Organiza a resposta por tópicos e cobre todas as dimensões relevantes da pergunta. Dá uma resposta útil e completa com o que foi encontrado, sem inventar o que não foi confirmado.",
       "Quando encontrares um diploma, usa a ferramenta de leitura para abrir a página institucional ou o PDF e confirmar o texto antes de transcrever artigos.",
       "Usa marcadores [n] apenas para as disposições internas numeradas. Para descobertas externas, apresenta ligações Markdown directas pelo título e identifica-as como referências por validar.",
       "Nunca declares a vigência de uma descoberta externa sem confirmação documental oficial actualizada."
