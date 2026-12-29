@@ -2,51 +2,34 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const edgePath = new URL("../supabase/functions/decreto-legal-engine/index.ts", import.meta.url);
-const edge = readFileSync(edgePath, "utf8");
+const edge = readFileSync(
+  new URL("../supabase/functions/decreto-legal-engine/index.ts", import.meta.url),
+  "utf8"
+);
 
-test("legal engine supplements the internal corpus with broad live web research", () => {
-  assert.match(edge, /buildOfficialLegalWebSearchTool/);
-  assert.match(edge, /extractOfficialLegalWebSources/);
-  assert.match(edge, /if \(!sources\.length \|\| Deno\.env\.get\("ANTHROPIC_API_KEY"\)\)/);
-  assert.match(edge, /localReferences = sourceContext\(sources\)/);
-  assert.match(edge, /searchMode:\s*"live_web_research"/);
-  assert.match(edge, /if \(webAnswer\)/);
-  assert.match(edge, /partialResults:\s*webSources\.length === 0/);
+test("supplements the internal corpus with Groq and Gemini live web research", () => {
+  assert.match(edge, /buildLegalSearchQueries/);
+  assert.match(edge, /groq_live_web_research/);
+  assert.match(edge, /gemini_live_web_research/);
+  assert.match(edge, /google_search/);
+  assert.match(edge, /browser_search/);
 });
 
-test("web discovery receives internal corpus matches and returns both result sets", () => {
-  assert.match(edge, /Disposições já encontradas no corpus interno validado/);
-  assert.match(edge, /sources:\s*mergedSources/);
-  assert.match(edge, /const mergedSources = \[\.\.\.localReferences, \.\.\.webSources\]\.map/);
-  assert.match(edge, /reference: "\[" \+ \(index \+ 1\) \+ "\]"/);
-  assert.match(edge, /sourceCount:\s*mergedSources\.length/);
+test("keeps external web references explicitly unvalidated", () => {
+  assert.match(edge, /validationStatus: "not_validated"/);
+  assert.match(edge, /legalStatusConfirmed: false/);
+  assert.match(edge, /sourceValidation: "not_validated"/);
+  assert.match(edge, /excluded_from_ingestion/);
 });
 
-test("external discovery never treats web results as verified legal corpus records", () => {
-  assert.match(edge, /Não afirmes que um diploma está em vigor sem prova documental actualizada/);
-  assert.match(edge, /Nunca reconstruas o texto de um artigo a partir de um resumo/);
-  assert.match(edge, /sourceValidation:\s*"not_validated"/);
-  assert.match(edge, /legalStatusConfirmed:\s*false/);
+test("does not let synthesis-only fallbacks invent or discover legal sources", () => {
+  assert.match(edge, /Cloudflare and OpenRouter are synthesis-only fallbacks/);
+  assert.match(edge, /internal_corpus_synthesis/);
+  assert.match(edge, /Responde exclusivamente com base nos excertos documentais fornecidos/);
+  assert.match(edge, /if \(references\.length && configuredProviders\.some/);
 });
 
-test("when live discovery finds nothing, existing corpus results still reach normal synthesis", () => {
-  const discovery = edge.indexOf("let webResponse = await fetch");
-  const normalSynthesis = edge.indexOf("let aiResponse: Response");
-  assert.ok(discovery >= 0 && normalSynthesis > discovery);
-  assert.match(edge, /if \(!sources\.length && relatedReferences\.length\)/);
-  assert.match(edge, /if \(!sources\.length\) return json/);
-});
-
-test("normal corpus synthesis uses bounded search and document fetching with graceful fallbacks", () => {
-  const normalRequest = edge.slice(edge.indexOf("const aiPayload ="));
-  assert.match(edge, /buildOfficialLegalWebFetchTool/);
-  assert.match(normalRequest, /tools:\s*\[buildOfficialLegalWebSearchTool\(\), buildOfficialLegalWebFetchTool\(\)\]/);
-  assert.match(normalRequest, /web_fetch\|fetch\.\*not enabled/);
-  assert.match(normalRequest, /tools:\s*\[buildOfficialLegalWebSearchTool\(\)\]/);
-  assert.match(normalRequest, /internalOnlyPayload/);
-  assert.match(normalRequest, /delete internalOnlyPayload\.tools/);
-  assert.match(normalRequest, /const searchDetail = await aiResponse\.text\(\)/);
-  assert.match(normalRequest, /sources:\s*mergedSources/);
-  assert.match(normalRequest, /hybrid_internal_and_official_web/);
+test("keeps internal corpus search under the authenticated user context", () => {
+  assert.match(edge, /context\.supabase\.rpc\(\s*"search_legal_provisions"/);
+  assert.match(edge, /context\.supabaseAdmin\.rpc\(\s*"consume_legal_query_quota"/);
 });
