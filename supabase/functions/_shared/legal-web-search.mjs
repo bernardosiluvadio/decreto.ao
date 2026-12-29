@@ -62,7 +62,15 @@ export function extractOfficialLegalWebSources(content) {
       url,
       excerpt,
       pageAge: typeof candidate.page_age === "string" ? candidate.page_age : null,
-      sourceAuthority: url.includes("diariodarepublica.gov.ao") ? "official_gazette_domain" : url.includes("parlamento.ao") ? "parliamentary_repository" : "official_institutional_domain",
+      sourceAuthority: url.includes("diariodarepublica.gov.ao")
+        ? "official_gazette_domain"
+        : url.includes("parlamento.ao")
+          ? "parliamentary_repository"
+          : url.includes("oaa.ao")
+            ? "professional_secondary_index"
+            : url.includes("tribunalsupremo.ao") || url.includes("tribunalconstitucional.ao")
+              ? "judicial_institutional_copy"
+              : "official_institutional_domain",
       validationStatus: "not_validated",
     });
   }
