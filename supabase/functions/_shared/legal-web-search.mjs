@@ -25,7 +25,7 @@ export function buildOfficialLegalWebSearchTool() {
   return {
     type: "web_search_20250305",
     name: "web_search",
-    max_uses: 3,
+    max_uses: 5,
     allowed_domains: [...OFFICIAL_LEGAL_SEARCH_DOMAINS],
   };
 }
@@ -96,7 +96,7 @@ export function extractOfficialLegalWebSources(content) {
     }
   }
 
-  return [...found.values()].slice(0, 10);
+  return [...found.values()].slice(0, 20);
 }
 
 export function extractLegalWebAnswer(content) {
