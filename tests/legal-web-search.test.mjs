@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   OFFICIAL_LEGAL_SEARCH_DOMAINS,
   buildOfficialLegalWebSearchTool,
+  buildOfficialLegalWebFetchTool,
   extractOfficialLegalWebSources,
   extractLegalWebAnswer,
 } from "../supabase/functions/_shared/legal-web-search.mjs";
@@ -14,6 +15,15 @@ test("official web search is restricted to approved Angolan legal and institutio
   assert.deepEqual(tool.allowed_domains, OFFICIAL_LEGAL_SEARCH_DOMAINS);
   assert.ok(tool.allowed_domains.includes("diariodarepublica.gov.ao"));
   assert.ok(tool.allowed_domains.includes("parlamento.ao"));
+});
+
+test("official document fetching is bounded and restricted to the same approved domains", () => {
+  const tool = buildOfficialLegalWebFetchTool();
+  assert.equal(tool.type, "web_fetch_20250910");
+  assert.equal(tool.max_uses, 2);
+  assert.deepEqual(tool.allowed_domains, OFFICIAL_LEGAL_SEARCH_DOMAINS);
+  assert.deepEqual(tool.citations, { enabled: true });
+  assert.equal(tool.max_content_tokens, 30000);
 });
 
 test("extracts official-domain citations and marks them as not legally validated", () => {
