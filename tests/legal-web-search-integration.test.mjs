@@ -5,12 +5,14 @@ import { readFileSync } from "node:fs";
 const edgePath = new URL("../supabase/functions/decreto-legal-engine/index.ts", import.meta.url);
 const edge = readFileSync(edgePath, "utf8");
 
-test("legal engine supplements the internal corpus with live institutional search", () => {
+test("legal engine supplements the internal corpus with broad live web research", () => {
   assert.match(edge, /buildOfficialLegalWebSearchTool/);
   assert.match(edge, /extractOfficialLegalWebSources/);
   assert.match(edge, /if \(!sources\.length \|\| Deno\.env\.get\("ANTHROPIC_API_KEY"\)\)/);
   assert.match(edge, /localReferences = sourceContext\(sources\)/);
-  assert.match(edge, /searchMode:\s*"official_web_discovery"/);
+  assert.match(edge, /searchMode:\s*"live_web_research"/);
+  assert.match(edge, /if \\(webAnswer\\)/);
+  assert.match(edge, /partialResults:\\s*webSources\\.length === 0/);
 });
 
 test("web discovery receives internal corpus matches and returns both result sets", () => {
