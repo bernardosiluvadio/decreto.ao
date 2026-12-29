@@ -11,7 +11,7 @@ import {
 test("official web search is restricted to approved Angolan legal and institutional domains", () => {
   const tool = buildOfficialLegalWebSearchTool();
   assert.equal(tool.type, "web_search_20250305");
-  assert.equal(tool.max_uses, 3);
+  assert.equal(tool.max_uses, 5);
   assert.deepEqual(tool.allowed_domains, OFFICIAL_LEGAL_SEARCH_DOMAINS);
   assert.ok(tool.allowed_domains.includes("diariodarepublica.gov.ao"));
   assert.ok(tool.allowed_domains.includes("parlamento.ao"));
