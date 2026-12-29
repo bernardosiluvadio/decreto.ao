@@ -211,7 +211,7 @@ as $$
   where rel.to_act_id = p_act_id
     and rel.is_public = true
     and rel.validation_status = 'validated'
-  order by effective_on desc nulls last, related_act_year desc, related_act_number;
+  order by 10 desc nulls last, 7 desc, 6;
 $$;
 
 revoke all on function public.get_legal_act_timeline(uuid) from public;
