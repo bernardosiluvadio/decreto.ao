@@ -12,7 +12,7 @@ const PORTUGUESE_QUERY_NOISE = new Set([
 
 function foldPortuguese(value) {
   return value.normalize("NFD")
-    .replace(/[\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-PT")
     .replace(/[^\p{L}\p{N}./-]+/gu, " ")
     .trim();
@@ -21,7 +21,7 @@ function foldPortuguese(value) {
 export function normalizeLegalSearchQuery(value) {
   if (typeof value !== "string") return "";
   const normalized = foldPortuguese(value)
-    .replace(/\bn\s*(?:\\.º|º|°)/gu, " ")
+    .replace(/\bn\s*(?:\.º|º|°)/gu, " ")
     .replace(/[^\p{L}\p{N}./-]+/gu, " ")
     .trim();
   return normalized.split(/\s+/)
