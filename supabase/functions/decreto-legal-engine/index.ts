@@ -2,11 +2,9 @@ import { createSupabaseContext } from "npm:@supabase/server@1";
 import {
   isAllowedOrigin,
   readBoundedBody,
-  validateCitationReferences,
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
 import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
-import { validateCitationReferences } from "../_shared/request-security.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
@@ -106,7 +104,7 @@ Deno.serve(async (request: Request) => {
   const query = cleanQuestion(body?.query);
   if (!query) return json(request, { error: "Escreva a sua pergunta jurídica." }, 400);
 
-  let anthropicInvoked = false;
+  let groqInvoked = false;
   try {
     // This privileged RPC can only be called with ctx.supabaseAdmin (service_role).
     // The user ID comes from the JWT validated above, never from the request body.
@@ -158,7 +156,7 @@ Deno.serve(async (request: Request) => {
     const groqKey = Deno.env.get("GROQ_API_KEY");
     const references = sourceContext(sources);
     if (groqKey) {
-      anthropicInvoked = true;
+      groqInvoked = true;
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
       try {
@@ -342,7 +340,7 @@ Deno.serve(async (request: Request) => {
     return json(request, {
       error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
       aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY")),
-      aiInvoked: anthropicInvoked
+      aiInvoked: groqInvoked
     }, 500);
   }
 });
