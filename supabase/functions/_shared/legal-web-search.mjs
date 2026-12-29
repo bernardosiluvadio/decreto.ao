@@ -44,7 +44,7 @@ export function extractOfficialLegalWebSources(content) {
       url,
       excerpt: typeof candidate.cited_text === "string" ? candidate.cited_text.slice(0, 1200) : "",
       pageAge: typeof candidate.page_age === "string" ? candidate.page_age : null,
-      sourceAuthority: "official_domain_unverified_document",
+      sourceAuthority: url.includes("diariodarepublica.gov.ao") ? "official_gazette_domain" : url.includes("parlamento.ao") ? "parliamentary_repository" : "official_institutional_domain",
       validationStatus: "not_validated",
     });
   }
