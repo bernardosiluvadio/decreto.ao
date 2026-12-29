@@ -16,7 +16,7 @@ test("expands labour-law questions without losing the original terms", () => {
     "relacoes laborais",
     "contrato trabalho",
     "direito trabalho",
-    "legislacao laboral"
+    "direito laboral"
   ]);
 });
 
