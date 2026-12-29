@@ -15,7 +15,7 @@ test("legal engine supplements the internal corpus with live institutional searc
 
 test("web discovery receives internal corpus matches and returns both result sets", () => {
   assert.match(edge, /Disposições já encontradas no corpus interno validado/);
-  assert.match(edge, /sources:\s*\[\.\.\.localReferences, \.\.\.webSources\]/);
+  assert.match(edge, /sources:\s*mergedSources/);
   assert.match(edge, /const mergedSources = \[\.\.\.localReferences, \.\.\.webSources\]\.map/);
   assert.match(edge, /reference: "\[" \+ \(index \+ 1\) \+ "\]"/);
   assert.match(edge, /sourceCount:\s*mergedSources\.length/);
