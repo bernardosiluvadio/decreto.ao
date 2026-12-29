@@ -1,15 +1,3 @@
-export const OFFICIAL_LEGAL_SEARCH_DOMAINS = [
-  "diariodarepublica.gov.ao",
-  "gov.ao",
-  "parlamento.ao",
-  "tribunalconstitucional.ao",
-  "tribunalsupremo.ao",
-  "oaa.ao",
-  "inacom.gov.ao",
-  "arseg.ao",
-  "maptss.gov.ao",
-];
-
 export function buildOfficialLegalWebFetchTool() {
   return {
     type: "web_fetch_20250910",
@@ -32,7 +20,6 @@ function isAllowedLegalUrl(value) {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:") return false;
-    const hostname = url.hostname.toLowerCase();
     return true;
   } catch {
     return false;
@@ -65,12 +52,12 @@ export function extractOfficialLegalWebSources(content) {
       effective_until: null,
       provision: "Referência externa — por validar",
       heading: "",
-      text: excerpt || "A referência foi localizada numa fonte institucional autorizada, mas o texto integral ainda não foi validado no corpus jurídico.",
+      text: excerpt || "Referência localizada na Web; o conteúdo e o enquadramento jurídico ainda carecem de validação.",
       official_source: sourceAuthority,
       url,
       excerpt,
       pageAge: typeof candidate.page_age === "string" ? candidate.page_age : null,
-      sourceAuthority: url.includes("diariodarepublica.gov.ao")
+      sourceAuthority: isThirdSeries ? "imprensa_nacional_iii_serie_web_only" : url.includes("diariodarepublica.gov.ao")
         ? "official_gazette_domain"
         : url.includes("parlamento.ao")
           ? "parliamentary_repository"
@@ -89,6 +76,7 @@ export function extractOfficialLegalWebSources(content) {
     if (block?.type === "web_search_tool_result" && Array.isArray(block.content)) {
       for (const result of block.content) add(result);
     }
+    if (block?.type === "web_search_result") add(block);
     if (Array.isArray(block?.search_results)) {
       for (const result of block.search_results) add(result);
     }

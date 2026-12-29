@@ -1,32 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  OFFICIAL_LEGAL_SEARCH_DOMAINS,
   buildOfficialLegalWebSearchTool,
   buildOfficialLegalWebFetchTool,
   extractOfficialLegalWebSources,
   extractLegalWebAnswer,
 } from "../supabase/functions/_shared/legal-web-search.mjs";
 
-test("official web search is restricted to approved Angolan legal and institutional domains", () => {
+test("web search is not restricted to a fixed allowlist of domains", () => {
   const tool = buildOfficialLegalWebSearchTool();
   assert.equal(tool.type, "web_search_20250305");
   assert.equal(tool.max_uses, 5);
-  assert.deepEqual(tool.allowed_domains, OFFICIAL_LEGAL_SEARCH_DOMAINS);
-  assert.ok(tool.allowed_domains.includes("diariodarepublica.gov.ao"));
-  assert.ok(tool.allowed_domains.includes("parlamento.ao"));
+  assert.equal(Object.hasOwn(tool, "allowed_domains"), false);
 });
 
-test("official document fetching is bounded and restricted to the same approved domains", () => {
+test("document fetching is bounded and includes citations", () => {
   const tool = buildOfficialLegalWebFetchTool();
   assert.equal(tool.type, "web_fetch_20250910");
   assert.equal(tool.max_uses, 2);
-  assert.deepEqual(tool.allowed_domains, OFFICIAL_LEGAL_SEARCH_DOMAINS);
   assert.deepEqual(tool.citations, { enabled: true });
   assert.equal(tool.max_content_tokens, 30000);
 });
 
-test("extracts official-domain citations and marks them as not legally validated", () => {
+test("extracts public web citations and marks them as not legally validated", () => {
   const sources = extractOfficialLegalWebSources([
     {
       type: "text",
@@ -56,9 +52,9 @@ test("extracts official-domain citations and marks them as not legally validated
     },
   ]);
 
-  assert.equal(sources.length, 2);
+  assert.equal(sources.length, 3);
   assert.equal(sources[0].validationStatus, "not_validated");
-  assert.equal(sources[1].sourceAuthority, "parliamentary_repository");
+  assert.equal(sources[2].sourceAuthority, "parliamentary_repository");
   const oaa = extractOfficialLegalWebSources([{ type: "text", citations: [{ url: "https://oaa.ao/legislacao", title: "Base de Dados da Legislação Angolana" }] }]);
   assert.equal(oaa[0].sourceAuthority, "professional_secondary_index");
   assert.equal(oaa[0].validationStatus, "not_validated");
@@ -102,4 +98,23 @@ test("external sources satisfy the workspace source-card contract", () => {
   assert.equal(source.legal_status, "por confirmar");
   assert.equal(source.validationStatus, "not_validated");
   assert.equal(source.text, "Excerto documental localizado.");
+});
+
+test("extracts a source returned as a standalone web search result block", () => {
+  const sources = extractOfficialLegalWebSources([
+    { type: "web_search_result", url: "https://example.org/law", title: "Legal reference" },
+  ]);
+  assert.equal(sources.length, 1);
+  assert.equal(sources[0].url, "https://example.org/law");
+});
+
+test("marks III Série references as web-only and excluded from ingestion", () => {
+  const [source] = extractOfficialLegalWebSources([
+    { type: "text", citations: [{
+      url: "https://diariodarepublica.gov.ao/dr/iii-serie/2026/10",
+      title: "Diário da República — III Série",
+    }] },
+  ]);
+  assert.equal(source.ingestionStatus, "excluded_from_ingestion");
+  assert.equal(source.sourceAuthority, "imprensa_nacional_iii_serie_web_only");
 });
