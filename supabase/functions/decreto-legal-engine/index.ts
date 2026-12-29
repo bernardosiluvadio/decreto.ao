@@ -176,7 +176,8 @@ Deno.serve(async (request: Request) => {
             model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
             temperature: 0.2,
             max_completion_tokens: 4096,
-            citation_options: "enabled",
+            reasoning_effort: "low",
+            tool_choice: "required",
             tools: [{ type: "browser_search" }],
             messages: [
               { role: "system", content: researchPrompt },
