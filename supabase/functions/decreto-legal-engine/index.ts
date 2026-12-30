@@ -270,15 +270,23 @@ Deno.serve(async (request: Request) => {
               ingestionStatus: isThirdSeries ? "excluded_from_ingestion" : "web_reference_only"
             });
           }
-          if (answer && (webSources.length || references.length)) {
-            const mergedSources = [...references, ...webSources].map((source, index) => ({ ...source, reference: "[" + (index + 1) + "]" }));
+          // If validated official corpus passages exist, never let a live-Web model
+          // answer directly: it may surface repealed or outdated legislation.
+          // Use Web research only when the internal corpus has no relevant passages.
+          if (answer && webSources.length > 0 && references.length === 0) {
             return json(request, {
-              answer, sources: mergedSources, sourceCount: mergedSources.length,
-              internalSourceCount: references.length, externalSourceCount: webSources.length,
+              answer, sources: webSources, sourceCount: webSources.length,
+              internalSourceCount: 0, externalSourceCount: webSources.length,
               aiConfigured: true, aiInvoked: true, aiProvider: "groq", searchMode: "groq_live_web_research",
-              researchStatus: webSources.length ? "sources_found" : "answer_without_extractable_citations",
-              partialResults: webSources.length === 0, sourceValidation: "not_validated",
+              researchStatus: "sources_found", partialResults: false, sourceValidation: "not_validated",
               legalStatusConfirmed: false, webSearchEnabled: true,
+              model: groqModelUsed
+            });
+          }
+          if (answer && references.length > 0) {
+            console.info("[decreto-legal-engine] validated internal corpus takes priority over unvalidated live-Web answer", {
+              internalSourceCount: references.length,
+              externalSourceCount: webSources.length,
               model: groqModelUsed
             });
           }
