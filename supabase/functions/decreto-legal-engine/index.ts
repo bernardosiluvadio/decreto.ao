@@ -446,7 +446,8 @@ Deno.serve(async (request: Request) => {
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
         "Não inventes artigos, diplomas, datas, vigência, alterações ou transcrições. Distingue factos documentais de interpretação.",
         "Se os excertos forem insuficientes, declara expressamente o que falta e não apresentes uma conclusão definitiva.",
-        "Cita as referências [1], [2], etc. junto às afirmações. Responde em português de Angola."
+        "Cita as referências [1], [2], etc. junto às afirmações. Responde em português de Angola.",
+        "FORMATO OBRIGATÓRIO: usa Markdown e organiza a resposta em (1) Resposta directa e enquadramento; (2) Diplomas aplicáveis e relação entre eles, com tabela Markdown Diploma | Tipo | Número | Data de publicação | Fonte | Comentário; (3) Artigos e epígrafes confirmados, com tabela Markdown Artigo | Epígrafe | Diploma | Resumo da norma | Fonte; (4) análise e limites. Preenche tabelas apenas com dados sustentados pelos excertos; não inventes linhas nem uses apenas parágrafos corridos quando os dados permitirem tabelas."
       ].join(" ");
       const synthesisMessages = [
         { role: "system", content: synthesisPrompt },
