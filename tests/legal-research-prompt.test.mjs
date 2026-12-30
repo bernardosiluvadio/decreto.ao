@@ -19,7 +19,7 @@ test("research prompt separates administrative deadlines from citizen declaratio
   const prompt = buildLegalResearchPrompt("groq");
   assert.match(prompt, /unidade de saúde/i);
   assert.match(prompt, /obrigação do cidadão/i);
-  assert.match(prompt, /não confundir prazos/i);
+  assert.match(prompt, /Não confundas prazos/i);
 });
 
 test("research prompt requires related regulations and amendment lifecycle checks", () => {
