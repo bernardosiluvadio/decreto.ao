@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  getConfiguredAiProviders,\n  getGroqResearchModels,
+  getConfiguredAiProviders,
+  getGroqResearchModels,
   extractGeminiInteraction,
   extractOpenAiCompatibleResponse
 } from "../supabase/functions/_shared/ai-provider-router.mjs";
