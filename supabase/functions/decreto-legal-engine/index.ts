@@ -5,7 +5,7 @@ import {
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
 import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
-import { getConfiguredAiProviders, getNvidiaModel, extractGeminiInteraction, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
+import { getConfiguredAiProviders, getGroqResearchModels, getNvidiaModel, extractGeminiInteraction, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "../_shared/legal-research-prompt.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
@@ -213,31 +213,40 @@ Deno.serve(async (request: Request) => {
       groqInvoked = true;
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+      let groqModelUsed = "";
       try {
         const researchPrompt = buildLegalResearchPrompt("groq");
-        const groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + groqKey, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
-            temperature: 0.2,
-            max_completion_tokens: 8192,
-            reasoning_effort: "low",
-            tool_choice: "required",
-            tools: [{ type: "browser_search" }],
-            messages: [
-              { role: "system", content: researchPrompt },
-              { role: "user", content: "Pergunta jurídica: " + query +
-                (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history) : "") +
-                (references.length ? "\n\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(references) : "") }
-            ]
-          }),
-          signal: controller.signal
-        });
-        if (!groqResponse.ok) {
+        const groqModels = getGroqResearchModels({ GROQ_MODEL: Deno.env.get("GROQ_MODEL") });
+        let groqResponse: Response | null = null;
+        for (let index = 0; index < groqModels.length; index += 1) {
+          const model = groqModels[index];
+          groqModelUsed = model;
+          groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + groqKey, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model,
+              temperature: 0.2,
+              max_completion_tokens: 4096,
+              reasoning_effort: "low",
+              tool_choice: "required",
+              tools: [{ type: "browser_search" }],
+              messages: [
+                { role: "system", content: researchPrompt },
+                { role: "user", content: "Pergunta jurídica: " + query +
+                  (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history.slice(-4)) : "") +
+                  (references.length ? "\n\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(references.slice(0, 12)) : "") }
+              ]
+            }),
+            signal: controller.signal
+          });
+          if (groqResponse.status !== 429 || index === groqModels.length - 1) break;
+          console.warn("[decreto-legal-engine] Groq quota reached; retrying with fallback model", { failedModel: model, fallbackModel: groqModels[index + 1] });
+        }
+        if (groqResponse && !groqResponse.ok) {
           const detail = await groqResponse.text();
           console.error("[decreto-legal-engine] Groq web research failed:", groqResponse.status, detail.slice(0, 500));
-        } else {
+        } else if (groqResponse) {
           const groqData = await groqResponse.json();
           const message = groqData?.choices?.[0]?.message;
           const answer = typeof message?.content === "string" ? message.content.trim() : "";
@@ -272,7 +281,7 @@ Deno.serve(async (request: Request) => {
               researchStatus: webSources.length ? "sources_found" : "answer_without_extractable_citations",
               partialResults: webSources.length === 0, sourceValidation: "not_validated",
               legalStatusConfirmed: false, webSearchEnabled: true,
-              model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b"
+              model: groqModelUsed
             });
           }
         }
