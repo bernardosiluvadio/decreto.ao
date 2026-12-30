@@ -1,8 +1,9 @@
-const DEFAULT_PROVIDER_ORDER = ["nvidia", "zai", "groq", "openai", "cloudflare"];
+const DEFAULT_PROVIDER_ORDER = ["gemini", "nvidia", "zai", "groq", "openai", "cloudflare"];
 const ALLOWED_PROVIDERS = new Set(DEFAULT_PROVIDER_ORDER);
 
 export function getConfiguredAiProviders(env = {}) {
   const configured = {
+    gemini: Boolean(env.GEMINI_API_KEY),
     nvidia: Boolean(env.NVIDIA_API_KEY),
     zai: Boolean(env.ZAI_API_KEY),
     groq: Boolean(env.GROQ_API_KEY),
@@ -13,7 +14,7 @@ export function getConfiguredAiProviders(env = {}) {
 }
 
 export function getSynthesisProviderOrder(configuredProviders = []) {
-  const priority = ["nvidia", "zai", "groq", "openai", "cloudflare"];
+  const priority = ["gemini", "nvidia", "zai", "groq", "openai", "cloudflare"];
   return priority.filter((provider) => configuredProviders.includes(provider));
 }
 
