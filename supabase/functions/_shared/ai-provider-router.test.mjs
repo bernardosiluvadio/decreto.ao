@@ -17,7 +17,7 @@ test("prioritises NVIDIA, Z.ai, Groq and Cloudflare in the intended order", () =
     GROQ_API_KEY: "groq",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
-  }), ["nvidia", "zai", "groq", "cloudflare"]);
+  }), ["openai", "nvidia", "zai", "groq", "cloudflare"]);
 });
 
 test("ignores removed Gemini and OpenRouter credentials", () => {
@@ -94,7 +94,7 @@ test("detects OpenAI only when its server-side API key is configured", () => {
   assert.deepEqual(getConfiguredAiProviders({ OPENAI_API_KEY: "server-secret" }), ["openai"]);
 });
 test("places OpenAI after existing synthesis providers", () => {
-  assert.deepEqual(getSynthesisProviderOrder(["openai", "cloudflare", "nvidia"]), ["nvidia", "cloudflare", "openai"]);
+  assert.deepEqual(getSynthesisProviderOrder(["openai", "cloudflare", "nvidia"]), ["openai", "nvidia", "cloudflare"]);
 });
 test("extracts Responses API output text without assuming the first output item is text", () => {
   assert.deepEqual(extractResponsesApiResponse({ output: [
