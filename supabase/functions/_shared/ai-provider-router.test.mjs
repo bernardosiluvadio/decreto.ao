@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   getConfiguredAiProviders,
+  getSynthesisProviderOrder,
   getNvidiaModel,
   extractOpenAiCompatibleResponse
 } from "./ai-provider-router.mjs";
@@ -37,6 +38,10 @@ test("keeps only providers with configured credentials, in priority order", () =
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
   }), ["nvidia", "groq", "cloudflare"]);
+});
+
+test("uses NVIDIA, Z.ai and Cloudflare in synthesis fallback order", () => {
+  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "zai", "nvidia", "groq"]), ["nvidia", "zai", "cloudflare"]);
 });
 
 test("uses the configured NVIDIA hosted model by default", () => {
