@@ -10,7 +10,7 @@ import {
 } from "../supabase/functions/_shared/ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "../supabase/functions/_shared/legal-research-prompt.mjs";
 
-test("prioritises NVIDIA, Z.ai, Groq, OpenAI and Cloudflare in the intended order", () => {
+test("prioritises Gemini before NVIDIA, then Z.ai, Groq, OpenAI and Cloudflare", () => {
   assert.deepEqual(getConfiguredAiProviders({
     NVIDIA_API_KEY: "nvidia",
     ZAI_API_KEY: "zai",
@@ -18,14 +18,14 @@ test("prioritises NVIDIA, Z.ai, Groq, OpenAI and Cloudflare in the intended orde
     OPENAI_API_KEY: "openai",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
-  }), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
+  }), ["gemini", "nvidia", "zai", "groq", "openai", "cloudflare"]);
 });
 
-test("ignores removed Gemini and OpenRouter credentials", () => {
+test("recognises restored Gemini and ignores OpenRouter credentials", () => {
   assert.deepEqual(getConfiguredAiProviders({
-    GEMINI_API_KEY: "must-not-be-used",
+    GEMINI_API_KEY: "gemini",
     OPENROUTER_API_KEY: "must-not-be-used"
-  }), []);
+  }), ["gemini"]);
 });
 
 test("does not configure Cloudflare unless both credentials exist", () => {
@@ -45,7 +45,7 @@ test("keeps only providers with configured credentials, in priority order", () =
 });
 
 test("uses NVIDIA, Z.ai, Groq, OpenAI and Cloudflare in synthesis fallback order", () => {
-  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "openai", "groq", "zai", "nvidia"]), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
+  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "openai", "groq", "zai", "nvidia"]), ["gemini", "nvidia", "zai", "groq", "openai", "cloudflare"]);
 });
 
 test("uses the configured NVIDIA hosted model by default", () => {
@@ -96,7 +96,7 @@ test("detects OpenAI only when its server-side API key is configured", () => {
   assert.deepEqual(getConfiguredAiProviders({ OPENAI_API_KEY: "server-secret" }), ["openai"]);
 });
 
-test("places OpenAI after Groq and before Cloudflare in synthesis fallback order", () => {
+test("places Gemini before NVIDIA and OpenAI after Groq in synthesis fallback order", () => {
   assert.deepEqual(getSynthesisProviderOrder(["openai", "cloudflare", "groq", "zai", "nvidia"]), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
 });
 
