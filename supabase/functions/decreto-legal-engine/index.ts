@@ -439,10 +439,20 @@ Deno.serve(async (request: Request) => {
       searchQuery: query, webSearchEnabled: false
     });
 
+    const synthesisConfigured = configuredProviders.some((provider) =>
+      provider === "cloudflare" || provider === "openrouter" || provider === "zai" || provider === "nvidia"
+    );
     return json(request, {
-      answer: "A pesquisa documental encontrou disposições no corpus interno. A síntese automática não está configurada; consulte as referências documentais abaixo.",
+      answer: synthesisConfigured
+        ? "Foram recuperadas referências do corpus, mas os fornecedores de síntese configurados não conseguiram produzir uma resposta nesta tentativa. Consulte as referências e tente novamente; a falha foi registada para diagnóstico."
+        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Cloudflare, OpenRouter ou Z.AI nos segredos da Edge Function.",
       sources: references, sourceCount: references.length,
-      aiConfigured: false, aiInvoked: false, searchMode: "internal_corpus_only"
+      aiConfigured: configuredProviders.length > 0,
+      aiInvoked: groqInvoked,
+      configuredProviders,
+      synthesisConfigured,
+      synthesisStatus: synthesisConfigured ? "provider_failed_or_empty_response" : "no_synthesis_provider_configured",
+      searchMode: "internal_corpus_only"
     });
   } catch (error) {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
