@@ -440,7 +440,7 @@ Deno.serve(async (request: Request) => {
 
     // Cloudflare and OpenRouter are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
-    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai" || provider === "groq")) {
+    if (references.length && configuredProviders.some((provider) => provider === "gemini" || provider === "gemini" || provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai" || provider === "groq")) {
       const synthesisPrompt = [
         "És o assistente jurídico do decreto.ao, especializado no direito angolano.",
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
@@ -457,7 +457,23 @@ Deno.serve(async (request: Request) => {
         try {
           let answer = "";
           let model = "";
-          if (provider === "cloudflare") {
+          if (provider === "gemini") {
+            model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
+            const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+              method: "POST",
+              headers: { "x-goog-api-key": Deno.env.get("GEMINI_API_KEY") || "", "Content-Type": "application/json" },
+              body: JSON.stringify({
+                model,
+                store: false,
+                input: synthesisPrompt + "\\n\\nPergunta: " + query + "\\n\\nExcerto(s) do corpus interno validado: " + JSON.stringify(synthesisReferences)
+              })
+            });
+            if (!response.ok) {
+              console.error("[decreto-legal-engine] Gemini corpus synthesis failed:", response.status, (await response.text()).slice(0, 400));
+              continue;
+            }
+            answer = extractGeminiInteraction(await response.json()).answer;
+          } else if (provider === "cloudflare") {
             model = Deno.env.get("CLOUDFLARE_MODEL") || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
             const response = await fetch(
               "https://api.cloudflare.com/client/v4/accounts/" + Deno.env.get("CLOUDFLARE_ACCOUNT_ID") + "/ai/run/" + model,
@@ -603,7 +619,7 @@ Deno.serve(async (request: Request) => {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
     return json(request, {
       error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
-      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || Deno.env.get("OPENAI_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
+      aiConfigured: Boolean(Deno.env.get("GEMINI_API_KEY") || Deno.env.get("GROQ_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || Deno.env.get("OPENAI_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
       aiInvoked: groqInvoked
     }, 500);
   }
