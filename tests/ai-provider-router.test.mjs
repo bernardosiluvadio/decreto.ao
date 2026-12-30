@@ -3,18 +3,16 @@ import assert from "node:assert/strict";
 import {
   getConfiguredAiProviders,
   getGroqResearchModels,
-  extractGeminiInteraction,
   extractOpenAiCompatibleResponse
 } from "../supabase/functions/_shared/ai-provider-router.mjs";
 
 test("selects configured providers in deterministic priority order", () => {
   const providers = getConfiguredAiProviders({
-    GEMINI_API_KEY: "configured",
     GROQ_API_KEY: "configured",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "configured"
   });
-  assert.deepEqual(providers, ["groq", "gemini", "cloudflare"]);
+  assert.deepEqual(providers, ["groq", "cloudflare"]);
 });
 
 test("uses the safe default provider order and excludes unconfigured providers", () => {
