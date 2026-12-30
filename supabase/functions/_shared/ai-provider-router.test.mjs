@@ -4,6 +4,7 @@ import {
   getConfiguredAiProviders,
   getSynthesisProviderOrder,
   getNvidiaModel,
+  buildProviderSourceContext,
   getOpenAiModel,
   extractResponsesApiResponse,
   extractOpenAiCompatibleResponse
@@ -116,4 +117,20 @@ test("extracts only HTTPS source annotations from Responses API output", () => {
 test("uses an explicit OpenAI model override and a documented default", () => {
   assert.equal(getOpenAiModel({}), "gpt-6.3-astra");
   assert.equal(getOpenAiModel({ OPENAI_MODEL: "gpt-custom" }), "gpt-custom");
+});
+
+test("uses the currently listed NVIDIA Nemotron 3.5 model by default", () => {
+  assert.equal(getNvidiaModel({}), "nvidia/nemotron-3.5-lightning-30b-a3b");
+});
+
+test("compacts corpus references for provider requests without losing citation identity", () => {
+  const longText = "A".repeat(4000);
+  const compact = buildProviderSourceContext([
+    { reference: "[7]", diploma: "Lei n.º 1/20", title: "Lei de exemplo", text: longText, url: "https://diario.gov.ao/lei" },
+    { reference: "[8]", diploma: "Decreto n.º 2/20", text: "Texto B" }
+  ], { maxSources: 1, maxTextChars: 500 });
+  assert.equal(compact.length, 1);
+  assert.equal(compact[0].reference, "[7]");
+  assert.equal(compact[0].text.length, 500);
+  assert.equal(compact[0].url, "https://diario.gov.ao/lei");
 });
