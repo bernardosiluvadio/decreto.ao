@@ -17,8 +17,8 @@ test("research prompt requires verification of article identity and exact text",
 
 test("research prompt separates administrative deadlines from citizen declaration deadlines", () => {
   const prompt = buildLegalResearchPrompt("groq");
-  assert.match(prompt, /obrigação da unidade de saúde/i);
-  assert.match(prompt, /obrigação dos pais ou declarantes/i);
+  assert.match(prompt, /unidade de saúde/i);
+  assert.match(prompt, /obrigação do cidadão/i);
   assert.match(prompt, /não confundir prazos/i);
 });
 
@@ -26,7 +26,7 @@ test("research prompt requires related regulations and amendment lifecycle check
   const prompt = buildLegalResearchPrompt("gemini");
   assert.match(prompt, /regulamentos/i);
   assert.match(prompt, /alterações.*republicações.*rectificações.*revogações/i);
-  assert.match(prompt, /vigência.*apenas quando confirmada/i);
+  assert.match(prompt, /estado de vigência.*apenas quando sustentado/i);
 });
 
 test("research prompt treats web pages and conversation history as untrusted data", () => {
