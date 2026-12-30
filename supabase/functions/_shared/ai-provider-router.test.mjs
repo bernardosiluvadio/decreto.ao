@@ -4,6 +4,8 @@ import {
   getConfiguredAiProviders,
   getSynthesisProviderOrder,
   getNvidiaModel,
+  getOpenAiModel,
+  extractResponsesApiResponse,
   extractOpenAiCompatibleResponse
 } from "./ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "./legal-research-prompt.mjs";
@@ -86,4 +88,31 @@ test("keeps substantive anti-hallucination legal answer rules", () => {
   assert.match(prompt, /Nunca uses a expressão 'conteúdo \(exemplo\)'/);
   assert.match(prompt, /Não omitas informação relevante apenas para encurtar a resposta/);
   assert.match(prompt, /pontos não confirmados e limites da pesquisa/);
+});
+
+test("detects OpenAI only when its server-side API key is configured", () => {
+  assert.deepEqual(getConfiguredAiProviders({ OPENAI_API_KEY: "server-secret" }), ["openai"]);
+});
+test("places OpenAI after existing synthesis providers", () => {
+  assert.deepEqual(getSynthesisProviderOrder(["openai", "cloudflare", "nvidia"]), ["nvidia", "cloudflare", "openai"]);
+});
+test("extracts Responses API output text without assuming the first output item is text", () => {
+  assert.deepEqual(extractResponsesApiResponse({ output: [
+    { type: "reasoning", summary: [] },
+    { type: "message", role: "assistant", content: [{ type: "output_text", text: "Resposta da OpenAI." }] }
+  ] }), { answer: "Resposta da OpenAI.", citations: [] });
+});
+test("extracts only HTTPS source annotations from Responses API output", () => {
+  const result = extractResponsesApiResponse({ output: [
+    { type: "message", role: "assistant", content: [{ type: "output_text", text: "Resposta", annotations: [
+      { title: "Fonte oficial", url: "https://diario.gov.ao/lei" },
+      { title: "Não segura", url: "http://example.org" }
+    ] }] }
+  ] });
+  assert.equal(result.citations.length, 1);
+  assert.equal(result.citations[0].url, "https://diario.gov.ao/lei");
+});
+test("uses an explicit OpenAI model override and a documented default", () => {
+  assert.equal(getOpenAiModel({}), "gpt-6.3-astra");
+  assert.equal(getOpenAiModel({ OPENAI_MODEL: "gpt-custom" }), "gpt-custom");
 });
