@@ -481,6 +481,27 @@ Deno.serve(async (request: Request) => {
             }
             const extracted = extractOpenAiCompatibleResponse(await response.json());
             answer = extracted.answer;
+          } else if (provider === "groq") {
+            model = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b";
+            const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                "Authorization": "Bearer " + Deno.env.get("GROQ_API_KEY"),
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                model,
+                messages: synthesisMessages,
+                temperature: 0.1,
+                max_completion_tokens: 6000
+              })
+            });
+            if (!response.ok) {
+              console.error("[decreto-legal-engine] Groq corpus synthesis failed:", response.status, (await response.text()).slice(0, 400));
+              continue;
+            }
+            const extracted = extractOpenAiCompatibleResponse(await response.json());
+            answer = extracted.answer;
           } else if (provider === "openai") {
             model = getOpenAiModel({ OPENAI_MODEL: Deno.env.get("OPENAI_MODEL") });
             const response = await fetch("https://api.openai.com/v1/responses", {
