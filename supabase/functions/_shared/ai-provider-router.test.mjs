@@ -10,11 +10,12 @@ import {
 } from "./ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "./legal-research-prompt.mjs";
 
-test("prioritises NVIDIA, Z.ai, Groq and Cloudflare in the intended order", () => {
+test("prioritises NVIDIA, Z.ai, Groq, OpenAI and Cloudflare in the intended order", () => {
   assert.deepEqual(getConfiguredAiProviders({
     NVIDIA_API_KEY: "nvidia",
     ZAI_API_KEY: "zai",
     GROQ_API_KEY: "groq",
+    OPENAI_API_KEY: "openai",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
   }), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
