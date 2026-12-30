@@ -7,29 +7,28 @@ const source = readFileSync(
   "utf8"
 );
 
-test("supports multiple AI providers without requiring Anthropic", () => {
+test("configures the current AI providers from server-side credentials", () => {
   assert.match(source, /GROQ_API_KEY/);
-  assert.match(source, /GEMINI_API_KEY/);
+  assert.match(source, /NVIDIA_API_KEY/);
+  assert.match(source, /ZAI_API_KEY/);
   assert.match(source, /CLOUDFLARE_ACCOUNT_ID/);
-  assert.match(source, /OPENROUTER_API_KEY/);
   assert.match(source, /getConfiguredAiProviders/);
 });
 
-test("uses native web research for Groq and Gemini", () => {
+test("uses Groq browser search for live legal research", () => {
   assert.match(source, /browser_search/);
-  assert.match(source, /v1beta\/interactions/);
-  assert.match(source, /google_search/);
-  assert.match(source, /gemini_live_web_research/);
+  assert.match(source, /groq_live_web_research/);
+  assert.match(source, /getGroqResearchModels/);
 });
 
-test("limits Cloudflare and OpenRouter to validated internal corpus synthesis", () => {
-  assert.match(source, /synthesis-only fallbacks/);
+test("prefers validated internal legal sources over unvalidated live-Web answers", () => {
+  assert.match(source, /validated official corpus passages exist/);
+  assert.match(source, /webSources\.length > 0 && references\.length === 0/);
+  assert.match(source, /validated internal corpus takes priority over unvalidated live-Web answer/);
+});
+
+test("synthesizes answers only from retrieved internal corpus passages", () => {
   assert.match(source, /if \(references\.length && configuredProviders\.some/);
   assert.match(source, /internal_corpus_synthesis/);
-  assert.match(source, /Não uses conhecimento externo para preencher lacunas/);
-});
-
-test("does not accept a live research answer without legal source evidence", () => {
-  assert.match(source, /if \(answer && \(webSources\.length \|\| references\.length\)\)/);
-  assert.match(source, /if \(extracted\.answer && \(extracted\.citations\.length \|\| references\.length\)\)/);
+  assert.match(source, /Responde exclusivamente com base nos excertos documentais fornecidos/);
 });
