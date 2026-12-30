@@ -1,4 +1,4 @@
-const DEFAULT_PROVIDER_ORDER = ["groq", "gemini", "cloudflare", "openrouter", "zai"];
+const DEFAULT_PROVIDER_ORDER = ["groq", "gemini", "cloudflare", "openrouter", "zai", "nvidia"];
 const ALLOWED_PROVIDERS = new Set(DEFAULT_PROVIDER_ORDER);
 
 export function getConfiguredAiProviders(env = {}) {
@@ -8,7 +8,8 @@ export function getConfiguredAiProviders(env = {}) {
     gemini: Boolean(env.GEMINI_API_KEY),
     cloudflare: Boolean(env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN),
     openrouter: Boolean(env.OPENROUTER_API_KEY),
-    zai: Boolean(env.ZAI_API_KEY)
+    zai: Boolean(env.ZAI_API_KEY),
+    nvidia: Boolean(env.NVIDIA_API_KEY)
   };
   const seen = new Set();
   return requested.filter((provider) => {
