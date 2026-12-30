@@ -12,6 +12,7 @@ import { buildLegalResearchPrompt } from "../supabase/functions/_shared/legal-re
 
 test("prioritises Gemini before NVIDIA, then Z.ai, Groq, OpenAI and Cloudflare", () => {
   assert.deepEqual(getConfiguredAiProviders({
+    GEMINI_API_KEY: "gemini",
     NVIDIA_API_KEY: "nvidia",
     ZAI_API_KEY: "zai",
     GROQ_API_KEY: "groq",
@@ -45,7 +46,7 @@ test("keeps only providers with configured credentials, in priority order", () =
 });
 
 test("uses NVIDIA, Z.ai, Groq, OpenAI and Cloudflare in synthesis fallback order", () => {
-  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "openai", "groq", "zai", "nvidia"]), ["gemini", "nvidia", "zai", "groq", "openai", "cloudflare"]);
+  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "openai", "groq", "zai", "nvidia", "gemini"]), ["gemini", "nvidia", "zai", "groq", "openai", "cloudflare"]);
 });
 
 test("uses the configured NVIDIA hosted model by default", () => {
@@ -97,7 +98,7 @@ test("detects OpenAI only when its server-side API key is configured", () => {
 });
 
 test("places Gemini before NVIDIA and OpenAI after Groq in synthesis fallback order", () => {
-  assert.deepEqual(getSynthesisProviderOrder(["openai", "cloudflare", "groq", "zai", "nvidia"]), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
+  assert.deepEqual(getSynthesisProviderOrder(["openai", "cloudflare", "groq", "zai", "nvidia", "gemini"]), ["gemini", "nvidia", "zai", "groq", "openai", "cloudflare"]);
 });
 
 test("extracts Responses API output text without assuming the first output item is text", () => {
