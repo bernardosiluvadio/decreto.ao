@@ -60,3 +60,8 @@ export function extractOpenAiCompatibleResponse(payload) {
   }
   return { answer, citations };
 }
+
+// Hosted NVIDIA NIM model currently listed in the official LLM API catalogue.
+export function getNvidiaModel(env = {}) {
+  return env.NVIDIA_MODEL || "nvidia/nemotron-3-super-120b-a12b";
+}
