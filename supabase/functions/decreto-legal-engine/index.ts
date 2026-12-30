@@ -440,14 +440,14 @@ Deno.serve(async (request: Request) => {
 
     // Cloudflare and OpenRouter are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
-    if (references.length && configuredProviders.some((provider) => provider === "gemini" || provider === "gemini" || provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai" || provider === "groq")) {
+    if (references.length && configuredProviders.some((provider) => provider === "gemini" || provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai" || provider === "groq")) {
       const synthesisPrompt = [
         "És o assistente jurídico do decreto.ao, especializado no direito angolano.",
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
         "Não inventes artigos, diplomas, datas, vigência, alterações ou transcrições. Distingue factos documentais de interpretação.",
         "Se os excertos forem insuficientes, declara expressamente o que falta e não apresentes uma conclusão definitiva.",
         "Cita as referências [1], [2], etc. junto às afirmações. Responde em português de Angola.",
-        "FORMATO OBRIGATÓRIO: usa Markdown e organiza a resposta em (1) Resposta directa e enquadramento; (2) Diplomas aplicáveis e relação entre eles, com tabela Markdown Diploma | Tipo | Número | Data de publicação | Fonte | Comentário; (3) Artigos e epígrafes confirmados, com tabela Markdown Artigo | Epígrafe | Diploma | Resumo da norma | Fonte; (4) análise e limites. Preenche tabelas apenas com dados sustentados pelos excertos; não inventes linhas nem uses apenas parágrafos corridos quando os dados permitirem tabelas."
+        "FORMATO VISUAL OBRIGATÓRIO — reproduz a estrutura de uma resposta jurídica profissional do decreto.ao. Não entregues uma resposta composta apenas por parágrafos. Usa exactamente estes títulos Markdown, pela mesma ordem: ## 1. Resposta directa e enquadramento; ## 2. Diplomas aplicáveis e relação entre eles; ## 3. Artigos e epígrafes confirmados. Na secção 2, apresenta uma tabela Markdown real, com linhas separadas e pipes, cabeçalho Diploma | Tipo | Número | Data de publicação | Fonte | Comentário. Na secção 3, apresenta outra tabela Markdown real, com cabeçalho Artigo | Epígrafe | Diploma | Resumo da norma | Fonte. Cada linha deve ser uma disposição efectivamente presente nos excertos. Depois das tabelas, acrescenta análise, vigência, limitações e fontes. As tabelas devem aparecer no corpo principal da resposta, não ser substituídas por cartões de fontes. Se os excertos não permitirem confirmar uma linha, omite essa linha e explica a lacuna. Nunca inventes dados para preencher tabelas. Mantém uma resposta detalhada, clara e visualmente organizada, igual ou superior ao formato estruturado aprovado pelo utilizador."
       ].join(" ");
       const synthesisMessages = [
         { role: "system", content: synthesisPrompt },
