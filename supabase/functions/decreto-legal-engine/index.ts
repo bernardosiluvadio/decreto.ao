@@ -5,7 +5,7 @@ import {
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
 import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
-import { getConfiguredAiProviders, extractGeminiInteraction, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
+import { getConfiguredAiProviders, getNvidiaModel, extractGeminiInteraction, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
@@ -381,7 +381,7 @@ Deno.serve(async (request: Request) => {
             const extracted = extractOpenAiCompatibleResponse(await response.json());
             answer = extracted.answer;
           } else if (provider === "nvidia") {
-            model = Deno.env.get("NVIDIA_MODEL") || "meta/llama-3.3-70b-instruct";
+            model = getNvidiaModel({ NVIDIA_MODEL: Deno.env.get("NVIDIA_MODEL") });
             const response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
               method: "POST",
               headers: {
