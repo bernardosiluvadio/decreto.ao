@@ -34,7 +34,7 @@ const LEGAL_QUERY_EXPANSIONS = [
   { match: ["registo criminal", "certificado registo criminal", "cadastro criminal"], queries: ["certificado registo criminal", "identificacao criminal", "antecedentes criminais", "cancelamento registo criminal"] },
   { match: ["identificacao civil", "bilhete identidade", "bilhete de identidade"], queries: ["bilhete identidade", "identificacao civil", "identificacao criminal"] },
   { match: ["relacoes laborais", "legislacao laboral", "direitos trabalhadores", "contrato trabalho", "despedimento", "salario", "ferias trabalhador"], queries: ["contrato trabalho", "direito trabalho", "direito laboral", "despedimento trabalhador"] },
-  { match: ["registo nascimento", "assento nascimento", "registo civil", "casamento", "obito"], queries: ["registo nascimento", "assento nascimento", "declaracao nascimento", "nascimento"] },
+  { match: ["registo nascimento", "assento nascimento", "registo civil", "casamento", "obito"], queries: ["registo nascimento", "assento nascimento", "declaracao nascimento"] },
   { match: ["acidente trabalho", "doenca profissional", "seguranca social", "protecao social"], queries: ["acidente trabalho", "doenca profissional", "seguranca social", "protecao social"] },
   { match: ["sociedades comerciais", "direito comercial", "empresas", "sociedade anonima", "sociedade por quotas"], queries: ["sociedades comerciais", "codigo comercial", "sociedade por quotas", "sociedade anonima"] },
   { match: ["impostos", "direito fiscal", "materia tributaria", "codigo geral tributario", "iva", "imposto rendimento"], queries: ["codigo geral tributario", "imposto valor acrescentado", "imposto rendimento", "beneficios fiscais"] },
