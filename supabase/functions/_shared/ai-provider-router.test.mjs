@@ -17,7 +17,7 @@ test("prioritises NVIDIA, Z.ai, Groq and Cloudflare in the intended order", () =
     GROQ_API_KEY: "groq",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
-  }), ["openai", "nvidia", "zai", "groq", "cloudflare"]);
+  }), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
 });
 
 test("ignores removed Gemini and OpenRouter credentials", () => {
@@ -43,7 +43,7 @@ test("keeps only providers with configured credentials, in priority order", () =
 });
 
 test("uses NVIDIA, Z.ai and Cloudflare in synthesis fallback order", () => {
-  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "zai", "nvidia", "groq"]), ["nvidia", "zai", "cloudflare"]);
+  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "openai", "groq", "zai", "nvidia"]), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
 });
 
 test("uses the configured NVIDIA hosted model by default", () => {
@@ -93,8 +93,8 @@ test("keeps substantive anti-hallucination legal answer rules", () => {
 test("detects OpenAI only when its server-side API key is configured", () => {
   assert.deepEqual(getConfiguredAiProviders({ OPENAI_API_KEY: "server-secret" }), ["openai"]);
 });
-test("places OpenAI after existing synthesis providers", () => {
-  assert.deepEqual(getSynthesisProviderOrder(["openai", "cloudflare", "nvidia"]), ["openai", "nvidia", "cloudflare"]);
+test("places OpenAI after Groq and before Cloudflare in synthesis fallback order", () => {
+  assert.deepEqual(getSynthesisProviderOrder(["openai", "cloudflare", "groq", "zai", "nvidia"]), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
 });
 test("extracts Responses API output text without assuming the first output item is text", () => {
   assert.deepEqual(extractResponsesApiResponse({ output: [
