@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  getConfiguredAiProviders,
+  getConfiguredAiProviders,\n  getGroqResearchModels,
   extractGeminiInteraction,
   extractOpenAiCompatibleResponse
 } from "../supabase/functions/_shared/ai-provider-router.mjs";
@@ -74,4 +74,22 @@ test("extracts text and citations from OpenAI-compatible provider responses", ()
   });
   assert.equal(result.answer, "Resposta fundamentada.");
   assert.equal(result.citations.length, 1);
+});
+
+test("uses GPT-OSS 20B as the default Groq web research model", () => {
+  assert.deepEqual(getGroqResearchModels({}), ["openai/gpt-oss-20b"]);
+});
+
+test("falls back to GPT-OSS 20B when a configured Groq model is rate limited", () => {
+  assert.deepEqual(
+    getGroqResearchModels({ GROQ_MODEL: "openai/gpt-oss-120b" }),
+    ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+  );
+});
+
+test("does not retry the same Groq model twice", () => {
+  assert.deepEqual(
+    getGroqResearchModels({ GROQ_MODEL: "openai/gpt-oss-20b" }),
+    ["openai/gpt-oss-20b"]
+  );
 });
