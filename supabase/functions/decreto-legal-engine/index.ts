@@ -341,7 +341,7 @@ Deno.serve(async (request: Request) => {
         { role: "system", content: synthesisPrompt },
         { role: "user", content: "Pergunta: " + query + "\n\nExcerto(s) do corpus interno validado: " + JSON.stringify(references) }
       ];
-      for (const provider of ["cloudflare", "openrouter", "zai"]) {
+      for (const provider of ["cloudflare", "openrouter", "zai", "nvidia"]) {
         if (!configuredProviders.includes(provider)) continue;
         try {
           let answer = "";
