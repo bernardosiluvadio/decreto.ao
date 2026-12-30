@@ -87,7 +87,7 @@ test("deduplicates citations and rejects non-HTTPS URLs", () => {
 test("keeps substantive anti-hallucination legal answer rules", () => {
   const prompt = buildLegalResearchPrompt("groq");
   assert.match(prompt, /explica com precisão o que a norma determina/);
-  assert.match(prompt, /Nunca uses a expressão 'conteúdo \\(exemplo\\)'/);
+  assert.ok(prompt.includes("Nunca uses a expressão 'conteúdo (exemplo)'"));
   assert.match(prompt, /Não omitas informação relevante apenas para encurtar a resposta/);
   assert.match(prompt, /pontos não confirmados e limites da pesquisa/);
 });
