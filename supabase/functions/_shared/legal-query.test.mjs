@@ -36,8 +36,7 @@ test("expands civil-registration questions", () => {
   assert.deepEqual(buildLegalSearchQueries("Como funciona o registo de nascimento?"), [
     "registo nascimento",
     "assento nascimento",
-    "registo civil",
-    "registo casamento"
+    "declaracao nascimento"
   ]);
 });
 
