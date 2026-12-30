@@ -56,7 +56,14 @@ export function extractOpenAiCompatibleResponse(payload) {
   const answer = typeof message?.content === "string" ? message.content.trim() : "";
   const citations = [];
   const seen = new Set();
-  for (const item of Array.isArray(message?.citations) ? message.citations : []) {
+  const citationItems = [
+    ...(Array.isArray(message?.citations) ? message.citations : []),
+    ...(Array.isArray(message?.annotations) ? message.annotations.map((item) => ({
+      title: item?.url_citation?.title,
+      url: item?.url_citation?.url
+    })) : [])
+  ];
+  for (const item of citationItems) {
     const url = typeof item?.url === "string" ? item.url : "";
     if (!url.startsWith("https://") || seen.has(url)) continue;
     seen.add(url);
