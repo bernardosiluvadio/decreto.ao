@@ -7,14 +7,12 @@ const source = readFileSync(
   "utf8"
 );
 
-test("supports the active AI providers without Gemini or OpenRouter", () => {
+test("configures the current AI providers from server-side credentials", () => {
   assert.match(source, /GROQ_API_KEY/);
   assert.match(source, /NVIDIA_API_KEY/);
   assert.match(source, /ZAI_API_KEY/);
   assert.match(source, /CLOUDFLARE_ACCOUNT_ID/);
   assert.match(source, /getConfiguredAiProviders/);
-  assert.doesNotMatch(source, /GEMINI_API_KEY/);
-  assert.doesNotMatch(source, /OPENROUTER_API_KEY/);
 });
 
 test("uses Groq browser search for live legal research", () => {
@@ -30,7 +28,7 @@ test("prefers validated internal legal sources over unvalidated live-Web answers
 });
 
 test("synthesizes answers only from retrieved internal corpus passages", () => {
-  assert.match(source, /if \(references\.length && configuredProviders\.length/);
+  assert.match(source, /if \(references\.length && configuredProviders\.some/);
   assert.match(source, /internal_corpus_synthesis/);
   assert.match(source, /Responde exclusivamente com base nos excertos documentais fornecidos/);
 });
