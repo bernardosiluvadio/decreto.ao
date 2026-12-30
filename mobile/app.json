@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "DECRETO",
+    "slug": "decreto-mobile",
+    "scheme": "decreto",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ao.decreto.mobile"
+    },
+    "android": {
+      "package": "ao.decreto.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#F5F2ED"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
