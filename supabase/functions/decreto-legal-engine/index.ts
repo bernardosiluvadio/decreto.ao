@@ -162,7 +162,8 @@ Deno.serve(async (request: Request) => {
       CLOUDFLARE_ACCOUNT_ID: Deno.env.get("CLOUDFLARE_ACCOUNT_ID"),
       CLOUDFLARE_API_TOKEN: Deno.env.get("CLOUDFLARE_API_TOKEN"),
       OPENROUTER_API_KEY: Deno.env.get("OPENROUTER_API_KEY"),
-      ZAI_API_KEY: Deno.env.get("ZAI_API_KEY")
+      ZAI_API_KEY: Deno.env.get("ZAI_API_KEY"),
+      NVIDIA_API_KEY: Deno.env.get("NVIDIA_API_KEY")
     });
     const references = sourceContext(sources);
     if (configuredProviders.includes("groq")) {
@@ -328,7 +329,7 @@ Deno.serve(async (request: Request) => {
 
     // Cloudflare and OpenRouter are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
-    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "openrouter" || provider === "zai")) {
+    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "openrouter" || provider === "zai" || provider === "nvidia")) {
       const synthesisPrompt = [
         "És o assistente jurídico do decreto.ao, especializado no direito angolano.",
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
@@ -375,6 +376,22 @@ Deno.serve(async (request: Request) => {
             });
             if (!response.ok) {
               console.error("[decreto-legal-engine] OpenRouter failed:", response.status, (await response.text()).slice(0, 400));
+              continue;
+            }
+            const extracted = extractOpenAiCompatibleResponse(await response.json());
+            answer = extracted.answer;
+          } else if (provider === "nvidia") {
+            model = Deno.env.get("NVIDIA_MODEL") || "meta/llama-3.3-70b-instruct";
+            const response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                "Authorization": "Bearer " + Deno.env.get("NVIDIA_API_KEY"),
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ model, messages: synthesisMessages, temperature: 0.1, max_tokens: 6000 })
+            });
+            if (!response.ok) {
+              console.error("[decreto-legal-engine] NVIDIA NIM synthesis failed:", response.status, (await response.text()).slice(0, 400));
               continue;
             }
             const extracted = extractOpenAiCompatibleResponse(await response.json());
@@ -431,7 +448,7 @@ Deno.serve(async (request: Request) => {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
     return json(request, {
       error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
-      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("GEMINI_API_KEY") || Deno.env.get("OPENROUTER_API_KEY") || Deno.env.get("ZAI_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
+      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("GEMINI_API_KEY") || Deno.env.get("OPENROUTER_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
       aiInvoked: groqInvoked
     }, 500);
   }
