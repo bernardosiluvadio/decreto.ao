@@ -11,8 +11,8 @@ test("research prompt distinguishes literal law, summary and legal interpretatio
 
 test("research prompt requires verification of article identity and exact text", () => {
   const prompt = buildLegalResearchPrompt("groq");
-  assert.match(prompt, /artigo.*pertence ao diploma/i);
-  assert.match(prompt, /não completar.*inferência/i);
+  assert.match(prompt, /número existe, que pertence ao diploma/i);
+  assert.match(prompt, /Nunca completes texto legal por inferência/i);
 });
 
 test("research prompt separates administrative deadlines from citizen declaration deadlines", () => {
