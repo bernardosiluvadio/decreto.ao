@@ -68,22 +68,68 @@ type HomeWorkspaceProps = {
 }
 
 function renderLegalAnswer(markdown: string) {
-  const renderInline = (value: string) => value.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
-    part.startsWith("**") && part.endsWith("**")
-      ? <strong key={index} className="font-semibold text-[#35241f]">{part.slice(2, -2)}</strong>
-      : part
-  );
-  return <div className="space-y-3 text-[14px] leading-7 text-[#49362e]">
-    {markdown.split(/\n+/).map((rawLine, index) => {
-      const line = rawLine.trim();
-      if (!line) return null;
-      if (/^#{1,3}\s/.test(line)) {
-        const heading = line.replace(/^#{1,3}\s+/, "");
-        return <h3 key={index} className="pt-2 text-[16px] font-semibold tracking-tight text-[#4A100F]">{renderInline(heading)}</h3>;
+  const renderInline = (value: string, keyPrefix: string) => {
+    const tokenPattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\`[^\`]+\`|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    return value.split(tokenPattern).filter(Boolean).map((part, index) => {
+      const key = `${keyPrefix}-${index}`;
+      if (part.startsWith("**") && part.endsWith("**")) return <strong key={key} className="font-semibold text-[#35241f]">{part.slice(2, -2)}</strong>;
+      if (part.startsWith("*") && part.endsWith("*")) return <em key={key}>{part.slice(1, -1)}</em>;
+      if (part.startsWith("`") && part.endsWith("`")) return <code key={key} className="rounded bg-[#f4f0ea] px-1.5 py-0.5 text-[0.92em]">{part.slice(1, -1)}</code>;
+      const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+      if (link) return <a key={key} href={link[2]} target="_blank" rel="noreferrer" className="font-medium text-[#85452e] underline decoration-[#c9b58a] underline-offset-2 hover:text-[#4A100F]">{link[1]}</a>;
+      return part;
+    });
+  };
+
+  const lines = markdown.replace(/\r/g, "").split("\n");
+  const blocks: Array<{ type: "heading" | "paragraph" | "list" | "table" | "quote"; lines: string[]; level?: number; ordered?: boolean }> = [];
+  const isTableRow = (line: string) => /^\s*\|.*\|\s*$/.test(line);
+  const isTableDivider = (line: string) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i].trim();
+    if (!line || /^---+$/.test(line) || /^___+$/.test(line) || /^\*\*\*+$/.test(line)) { i++; continue; }
+    const heading = line.match(/^(#{1,4})\s+(.+)$/);
+    if (heading) { blocks.push({ type: "heading", lines: [heading[2]], level: heading[1].length }); i++; continue; }
+    if (isTableRow(line)) {
+      const rows: string[] = [line]; i++;
+      while (i < lines.length && isTableRow(lines[i].trim())) rows.push(lines[i++].trim());
+      blocks.push({ type: "table", lines: rows }); continue;
+    }
+    if (/^>\s?/.test(line)) {
+      const quote: string[] = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) quote.push(lines[i++].replace(/^\s*>\s?/, ""));
+      blocks.push({ type: "quote", lines: quote }); continue;
+    }
+    if (/^[-*+]\s+/.test(line) || /^\d+[.)]\s+/.test(line)) {
+      const ordered = /^\d+[.)]\s+/.test(line); const items: string[] = [];
+      while (i < lines.length && (/^\s*[-*+]\s+/.test(lines[i]) || (ordered && /^\s*\d+[.)]\s+/.test(lines[i])))) {
+        items.push(lines[i++].replace(/^\s*(?:[-*+]\s+|\d+[.)]\s+)/, ""));
       }
-      if (/^[-*]\s/.test(line)) return <div key={index} className="flex gap-2 pl-1"><span className="text-[#B69A50]">•</span><p className="min-w-0 flex-1">{renderInline(line.replace(/^[-*]\s+/, ""))}</p></div>;
-      if (/^\d+[.)]\s/.test(line)) return <p key={index} className="pl-1">{renderInline(line)}</p>;
-      return <p key={index}>{renderInline(line)}</p>;
+      blocks.push({ type: "list", lines: items, ordered }); continue;
+    }
+    const paragraph = [line]; i++;
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4})\s+/.test(lines[i].trim()) && !isTableRow(lines[i].trim()) && !/^>\s?/.test(lines[i].trim()) && !/^([-*+]\s+|\d+[.)]\s+)/.test(lines[i].trim()) && !/^---+$/.test(lines[i].trim())) paragraph.push(lines[i++].trim());
+    blocks.push({ type: "paragraph", lines: paragraph });
+  }
+
+  const parseCells = (line: string) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(cell => cell.trim());
+  return <div className="legal-answer space-y-3 text-[14px] leading-7 text-[#49362e]">
+    {blocks.map((block, index) => {
+      if (block.type === "heading") {
+        const Tag = block.level === 1 ? "h2" : block.level === 2 ? "h3" : "h4";
+        return <Tag key={index} className="pt-2 font-semibold tracking-tight text-[#4A100F]">{renderInline(block.lines[0], `h-${index}`)}</Tag>;
+      }
+      if (block.type === "list") {
+        const ListTag = block.ordered ? "ol" : "ul";
+        return <ListTag key={index} className={block.ordered ? "list-decimal space-y-1 pl-6 marker:text-[#9b7b3f]" : "list-disc space-y-1 pl-6 marker:text-[#B69A50]"}>{block.lines.map((item, itemIndex) => <li key={itemIndex} className="pl-1">{renderInline(item, `l-${index}-${itemIndex}`)}</li>)}</ListTag>;
+      }
+      if (block.type === "quote") return <blockquote key={index} className="border-l-2 border-[#B69A50] bg-[#fbf8f2] py-2 pl-4 pr-3 text-[#65574d]">{block.lines.map((line, lineIndex) => <p key={lineIndex}>{renderInline(line, `q-${index}-${lineIndex}`)}</p>)}</blockquote>;
+      if (block.type === "table") {
+        const rows = block.lines.filter(row => !isTableDivider(row)).map(parseCells);
+        const header = rows[0] ?? [];
+        return <div key={index} className="my-4 w-full overflow-x-auto rounded-xl border border-[#e9e2d8]"><table className="w-full min-w-[520px] border-collapse text-left text-[13px] leading-6"><thead className="bg-[#f6f1e8]"><tr>{header.map((cell, cellIndex) => <th key={cellIndex} scope="col" className="border-b border-[#e5dccd] px-3 py-2.5 font-semibold text-[#4A100F]">{renderInline(cell, `th-${index}-${cellIndex}`)}</th>)}</tr></thead><tbody>{rows.slice(1).map((row, rowIndex) => <tr key={rowIndex} className="odd:bg-white even:bg-[#fdfbf8]">{header.map((_, cellIndex) => <td key={cellIndex} className="border-b border-[#f0ebe4] px-3 py-2.5 align-top last:border-b-0">{renderInline(row[cellIndex] ?? "", `td-${index}-${rowIndex}-${cellIndex}`)}</td>)}</tr>)}</tbody></table></div>;
+      }
+      return <p key={index}>{renderInline(block.lines.join(" "), `p-${index}`)}</p>;
     })}
   </div>;
 }
