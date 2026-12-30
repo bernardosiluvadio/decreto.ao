@@ -251,7 +251,7 @@ Deno.serve(async (request: Request) => {
           const message = groqData?.choices?.[0]?.message;
           const answer = typeof message?.content === "string" ? message.content.trim() : "";
           const citationItems = Array.isArray(message?.citations) ? message.citations : [];
-          const urlMatches = [...answer.matchAll(/\\[([^\\]]{2,240})\\]\\((https?:\\/\\/[^\\s)]+)\\)/g)];
+          const urlMatches = [...answer.matchAll(/\[([^\]]{2,240})\]\((https?:\/\/[^\s)]+)\)/g)];
           const webSources = [];
           const seenUrls = new Set();
           for (const item of [...citationItems, ...urlMatches.map((match) => ({ title: match[1], url: match[2] }))]) {
