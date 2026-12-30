@@ -5,7 +5,7 @@ import {
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
 import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
-import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, getNvidiaModel, getOpenAiModel, extractResponsesApiResponse, extractGeminiInteraction, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
+import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, buildProviderSourceContext, getNvidiaModel, getOpenAiModel, extractResponsesApiResponse, extractGeminiInteraction, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "../_shared/legal-research-prompt.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
@@ -208,6 +208,8 @@ Deno.serve(async (request: Request) => {
       OPENAI_API_KEY: Deno.env.get("OPENAI_API_KEY")
     });
     const references = sourceContext(sources);
+    const researchReferences = buildProviderSourceContext(references, { maxSources: 5, maxTextChars: 900 });
+    const synthesisReferences = buildProviderSourceContext(references, { maxSources: 8, maxTextChars: 1400 });
     if (configuredProviders.includes("groq")) {
       groqInvoked = true;
       const controller = new AbortController();
@@ -234,7 +236,7 @@ Deno.serve(async (request: Request) => {
                 { role: "system", content: researchPrompt },
                 { role: "user", content: "Pergunta jurídica: " + query +
                   (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history.slice(-4)) : "") +
-                  (references.length ? "\n\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(references.slice(0, 12)) : "") }
+                  (researchReferences.length ? "\n\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(researchReferences) : "") }
               ]
             }),
             signal: controller.signal
@@ -438,7 +440,7 @@ Deno.serve(async (request: Request) => {
 
     // Cloudflare and OpenRouter are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
-    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai")) {
+    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai" || provider === "groq")) {
       const synthesisPrompt = [
         "És o assistente jurídico do decreto.ao, especializado no direito angolano.",
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
@@ -448,7 +450,7 @@ Deno.serve(async (request: Request) => {
       ].join(" ");
       const synthesisMessages = [
         { role: "system", content: synthesisPrompt },
-        { role: "user", content: "Pergunta: " + query + "\n\nExcerto(s) do corpus interno validado: " + JSON.stringify(references) }
+        { role: "user", content: "Pergunta: " + query + "\n\nExcerto(s) do corpus interno validado: " + JSON.stringify(synthesisReferences) }
       ];
       for (const provider of getSynthesisProviderOrder(configuredProviders)) {
         if (!configuredProviders.includes(provider)) continue;
