@@ -11,6 +11,11 @@ export function getConfiguredAiProviders(env = {}) {
   return DEFAULT_PROVIDER_ORDER.filter((provider) => ALLOWED_PROVIDERS.has(provider) && configured[provider]);
 }
 
+export function getSynthesisProviderOrder(configuredProviders = []) {
+  const priority = ["nvidia", "zai", "cloudflare"];
+  return priority.filter((provider) => configuredProviders.includes(provider));
+}
+
 export function getGroqResearchModels(env = {}) {
   const primary = typeof env.GROQ_MODEL === "string" && env.GROQ_MODEL.trim()
     ? env.GROQ_MODEL.trim()
