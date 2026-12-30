@@ -5,7 +5,7 @@ import {
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
 import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
-import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, getNvidiaModel, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
+import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, getNvidiaModel, getOpenAiModel, extractResponsesApiResponse, extractGeminiInteraction, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "../_shared/legal-research-prompt.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
@@ -204,7 +204,8 @@ Deno.serve(async (request: Request) => {
       CLOUDFLARE_ACCOUNT_ID: Deno.env.get("CLOUDFLARE_ACCOUNT_ID"),
       CLOUDFLARE_API_TOKEN: Deno.env.get("CLOUDFLARE_API_TOKEN"),
       ZAI_API_KEY: Deno.env.get("ZAI_API_KEY"),
-      NVIDIA_API_KEY: Deno.env.get("NVIDIA_API_KEY")
+      NVIDIA_API_KEY: Deno.env.get("NVIDIA_API_KEY"),
+      OPENAI_API_KEY: Deno.env.get("OPENAI_API_KEY")
     });
     const references = sourceContext(sources);
     if (configuredProviders.includes("groq")) {
@@ -429,7 +430,7 @@ Deno.serve(async (request: Request) => {
 
     // Cloudflare and OpenRouter are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
-    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia")) {
+    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai")) {
       const synthesisPrompt = [
         "És o assistente jurídico do decreto.ao, especializado no direito angolano.",
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
@@ -479,6 +480,19 @@ Deno.serve(async (request: Request) => {
               continue;
             }
             const extracted = extractOpenAiCompatibleResponse(await response.json());
+            answer = extracted.answer;
+          } else if (provider === "openai") {
+            model = getOpenAiModel({ OPENAI_MODEL: Deno.env.get("OPENAI_MODEL") });
+            const response = await fetch("https://api.openai.com/v1/responses", {
+              method: "POST",
+              headers: { "Authorization": "Bearer " + Deno.env.get("OPENAI_API_KEY"), "Content-Type": "application/json" },
+              body: JSON.stringify({ model, store: false, input: synthesisMessages })
+            });
+            if (!response.ok) {
+              console.error("[decreto-legal-engine] OpenAI Responses synthesis failed:", response.status, (await response.text()).slice(0, 400));
+              continue;
+            }
+            const extracted = extractResponsesApiResponse(await response.json());
             answer = extracted.answer;
           } else if (provider === "nvidia") {
             model = getNvidiaModel({ NVIDIA_MODEL: Deno.env.get("NVIDIA_MODEL") });
@@ -540,12 +554,12 @@ Deno.serve(async (request: Request) => {
     });
 
     const synthesisConfigured = configuredProviders.some((provider) =>
-      provider === "cloudflare" || provider === "openrouter" || provider === "zai" || provider === "nvidia"
+      provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai"
     );
     return json(request, {
       answer: synthesisConfigured
         ? "Foram recuperadas referências do corpus, mas os fornecedores de síntese configurados não conseguiram produzir uma resposta nesta tentativa. Consulte as referências e tente novamente; a falha foi registada para diagnóstico."
-        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Z.AI, Groq ou Cloudflare Workers AI nos segredos da Edge Function.",
+        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Z.AI, Groq, Cloudflare Workers AI ou OpenAI nos segredos da Edge Function.",
       sources: references, sourceCount: references.length,
       aiConfigured: configuredProviders.length > 0,
       aiInvoked: groqInvoked,
@@ -558,7 +572,7 @@ Deno.serve(async (request: Request) => {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
     return json(request, {
       error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
-      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
+      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || Deno.env.get("OPENAI_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
       aiInvoked: groqInvoked
     }, 500);
   }
