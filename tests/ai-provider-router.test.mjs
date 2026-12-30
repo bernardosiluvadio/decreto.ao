@@ -49,7 +49,7 @@ test("uses NVIDIA, Z.ai, Groq, OpenAI and Cloudflare in synthesis fallback order
 });
 
 test("uses the configured NVIDIA hosted model by default", () => {
-  assert.equal(getNvidiaModel({}), "nvidia/nemotron-3-super-120b-a12b");
+  assert.equal(getNvidiaModel({}), "nvidia/nemotron-3.5-lightning-30b-a3b");
 });
 
 test("allows an explicit NVIDIA model override", () => {
