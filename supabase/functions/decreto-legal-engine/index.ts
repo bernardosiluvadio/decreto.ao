@@ -5,7 +5,7 @@ import {
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
 import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
-import { getConfiguredAiProviders, getGroqResearchModels, getNvidiaModel, extractGeminiInteraction, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
+import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, getNvidiaModel, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "../_shared/legal-research-prompt.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
@@ -104,57 +104,6 @@ Deno.serve(async (request: Request) => {
   }
 
   // Authenticated provider diagnostics use the server-side secret and never expose it.
-  if (body?.action === "provider_health" && body?.provider === "openrouter") {
-    const { data: allowed, error: quotaError } = await context.supabaseAdmin.rpc(
-      "consume_legal_query_quota", { p_user_id: userId, p_limit: 20 }
-    );
-    if (quotaError || allowed !== true) {
-      return json(request, { error: quotaError ? "Não foi possível validar o limite de consultas." : "Limite de consultas atingido." }, quotaError ? 503 : 429);
-    }
-    const apiKey = Deno.env.get("OPENROUTER_API_KEY");
-    const model = Deno.env.get("OPENROUTER_MODEL") || "openrouter/auto";
-    if (!apiKey) return json(request, { provider: "openrouter", model, status: "failed", error: "OPENROUTER_API_KEY não configurada." }, 503);
-    const startedAt = Date.now();
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20_000);
-    console.info("[decreto-legal-engine] OpenRouter health check started", { model });
-    try {
-      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + apiKey,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://decretoao.vercel.app",
-          "X-Title": "decreto.ao"
-        },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "user", content: "Responde apenas: OpenRouter OK." }],
-          temperature: 0,
-          max_tokens: 24
-        }),
-        signal: controller.signal
-      });
-      const latencyMs = Date.now() - startedAt;
-      if (!response.ok) {
-        const detail = (await response.text()).replace(/Bearer\\s+\\S+/gi, "Bearer [redacted]").slice(0, 240);
-        console.error("[decreto-legal-engine] OpenRouter health check failed", { model, httpStatus: response.status, latencyMs });
-        return json(request, { provider: "openrouter", model, status: "failed", httpStatus: response.status, latencyMs, error: "OpenRouter rejeitou o pedido: " + detail }, 502);
-      }
-      const extracted = extractOpenAiCompatibleResponse(await response.json());
-      if (!extracted.answer) return json(request, { provider: "openrouter", model, status: "failed", httpStatus: response.status, latencyMs, error: "OpenRouter respondeu sem conteúdo." }, 502);
-      console.info("[decreto-legal-engine] OpenRouter health check succeeded", { model, latencyMs });
-      return json(request, { provider: "openrouter", model, status: "ok", httpStatus: response.status, latencyMs, message: "Ligação OpenRouter confirmada." });
-    } catch (error) {
-      const latencyMs = Date.now() - startedAt;
-      const timedOut = error instanceof DOMException && error.name === "AbortError";
-      console.error("[decreto-legal-engine] OpenRouter health check error", { model, latencyMs, timedOut });
-      return json(request, { provider: "openrouter", model, status: "failed", latencyMs, error: timedOut ? "Tempo limite de 20 segundos excedido." : "Falha de ligação ao OpenRouter." }, 502);
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  }
-
   if (body?.action === "provider_health" && body?.provider === "nvidia") {
     const { data: allowed, error: quotaError } = await context.supabaseAdmin.rpc(
       "consume_legal_query_quota", { p_user_id: userId, p_limit: 20 }
@@ -252,10 +201,8 @@ Deno.serve(async (request: Request) => {
     const groqKey = Deno.env.get("GROQ_API_KEY");
     const configuredProviders = getConfiguredAiProviders({
       GROQ_API_KEY: groqKey,
-      GEMINI_API_KEY: Deno.env.get("GEMINI_API_KEY"),
       CLOUDFLARE_ACCOUNT_ID: Deno.env.get("CLOUDFLARE_ACCOUNT_ID"),
       CLOUDFLARE_API_TOKEN: Deno.env.get("CLOUDFLARE_API_TOKEN"),
-      OPENROUTER_API_KEY: Deno.env.get("OPENROUTER_API_KEY"),
       ZAI_API_KEY: Deno.env.get("ZAI_API_KEY"),
       NVIDIA_API_KEY: Deno.env.get("NVIDIA_API_KEY")
     });
@@ -482,7 +429,7 @@ Deno.serve(async (request: Request) => {
 
     // Cloudflare and OpenRouter are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
-    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "openrouter" || provider === "zai" || provider === "nvidia")) {
+    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia")) {
       const synthesisPrompt = [
         "És o assistente jurídico do decreto.ao, especializado no direito angolano.",
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
@@ -494,7 +441,7 @@ Deno.serve(async (request: Request) => {
         { role: "system", content: synthesisPrompt },
         { role: "user", content: "Pergunta: " + query + "\n\nExcerto(s) do corpus interno validado: " + JSON.stringify(references) }
       ];
-      for (const provider of ["cloudflare", "openrouter", "zai", "nvidia"]) {
+      for (const provider of getSynthesisProviderOrder(configuredProviders)) {
         if (!configuredProviders.includes(provider)) continue;
         try {
           let answer = "";
@@ -582,7 +529,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (!sources.length) return json(request, {
-      answer: configuredProviders.some((provider) => provider === "groq" || provider === "gemini")
+      answer: configuredProviders.some((provider) => provider === "groq")
         ? "Os fornecedores de pesquisa jurídica configurados não concluíram a consulta nesta tentativa. Verifique os limites e a disponibilidade dos fornecedores."
         : configuredProviders.length
           ? "Não foram encontradas disposições internas validadas para esta pergunta. Os fornecedores de síntese configurados não podem responder sem fontes jurídicas."
@@ -598,7 +545,7 @@ Deno.serve(async (request: Request) => {
     return json(request, {
       answer: synthesisConfigured
         ? "Foram recuperadas referências do corpus, mas os fornecedores de síntese configurados não conseguiram produzir uma resposta nesta tentativa. Consulte as referências e tente novamente; a falha foi registada para diagnóstico."
-        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Cloudflare, OpenRouter ou Z.AI nos segredos da Edge Function.",
+        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Z.AI, Groq ou Cloudflare Workers AI nos segredos da Edge Function.",
       sources: references, sourceCount: references.length,
       aiConfigured: configuredProviders.length > 0,
       aiInvoked: groqInvoked,
@@ -611,7 +558,7 @@ Deno.serve(async (request: Request) => {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
     return json(request, {
       error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
-      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("GEMINI_API_KEY") || Deno.env.get("OPENROUTER_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
+      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
       aiInvoked: groqInvoked
     }, 500);
   }
