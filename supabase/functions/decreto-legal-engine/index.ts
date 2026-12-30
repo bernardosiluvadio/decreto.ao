@@ -102,6 +102,48 @@ Deno.serve(async (request: Request) => {
     return json(request, { error: "O pedido não contém JSON válido." }, 400);
   }
 
+  // Authenticated provider diagnostics use the server-side secret and never expose it.
+  if (body?.action === "provider_health" && body?.provider === "nvidia") {
+    const { data: allowed, error: quotaError } = await context.supabaseAdmin.rpc(
+      "consume_legal_query_quota", { p_user_id: userId, p_limit: 20 }
+    );
+    if (quotaError || allowed !== true) {
+      return json(request, { error: quotaError ? "Não foi possível validar o limite de consultas." : "Limite de consultas atingido." }, quotaError ? 503 : 429);
+    }
+    const apiKey = Deno.env.get("NVIDIA_API_KEY");
+    const model = getNvidiaModel({ NVIDIA_MODEL: Deno.env.get("NVIDIA_MODEL") });
+    if (!apiKey) return json(request, { provider: "nvidia", model, status: "failed", error: "NVIDIA_API_KEY não configurada." }, 503);
+    const startedAt = Date.now();
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20_000);
+    console.info("[decreto-legal-engine] NVIDIA NIM health check started", { model });
+    try {
+      const response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages: [{ role: "user", content: "Responde apenas: NVIDIA NIM OK." }], temperature: 0, max_tokens: 16 }),
+        signal: controller.signal
+      });
+      const latencyMs = Date.now() - startedAt;
+      if (!response.ok) {
+        const detail = (await response.text()).replace(/Bearer\\s+\\S+/gi, "Bearer [redacted]").slice(0, 240);
+        console.error("[decreto-legal-engine] NVIDIA NIM health check failed", { model, httpStatus: response.status, latencyMs });
+        return json(request, { provider: "nvidia", model, status: "failed", httpStatus: response.status, latencyMs, error: "NVIDIA NIM rejeitou o pedido: " + detail }, 502);
+      }
+      const extracted = extractOpenAiCompatibleResponse(await response.json());
+      if (!extracted.answer) return json(request, { provider: "nvidia", model, status: "failed", httpStatus: response.status, latencyMs, error: "A NVIDIA respondeu sem conteúdo." }, 502);
+      console.info("[decreto-legal-engine] NVIDIA NIM health check succeeded", { model, latencyMs });
+      return json(request, { provider: "nvidia", model, status: "ok", httpStatus: response.status, latencyMs, message: "Ligação NVIDIA NIM confirmada." });
+    } catch (error) {
+      const latencyMs = Date.now() - startedAt;
+      const timedOut = error instanceof DOMException && error.name === "AbortError";
+      console.error("[decreto-legal-engine] NVIDIA NIM health check error", { model, latencyMs, timedOut });
+      return json(request, { provider: "nvidia", model, status: "failed", latencyMs, error: timedOut ? "Tempo limite de 20 segundos excedido." : "Falha de ligação à NVIDIA NIM." }, 502);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   const query = cleanQuestion(body?.query);
   if (!query) return json(request, { error: "Escreva a sua pergunta jurídica." }, 400);
   const history = cleanHistory(body?.history);
