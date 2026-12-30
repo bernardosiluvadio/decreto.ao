@@ -1,9 +1,45 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getNvidiaModel, extractOpenAiCompatibleResponse } from "./ai-provider-router.mjs";
+import {
+  getConfiguredAiProviders,
+  getNvidiaModel,
+  extractOpenAiCompatibleResponse
+} from "./ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "./legal-research-prompt.mjs";
 
-test("uses a currently catalogued NVIDIA hosted model by default", () => {
+test("prioritises NVIDIA, Z.ai, Groq and Cloudflare in the intended order", () => {
+  assert.deepEqual(getConfiguredAiProviders({
+    NVIDIA_API_KEY: "nvidia",
+    ZAI_API_KEY: "zai",
+    GROQ_API_KEY: "groq",
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token"
+  }), ["nvidia", "zai", "groq", "cloudflare"]);
+});
+
+test("ignores removed Gemini and OpenRouter credentials", () => {
+  assert.deepEqual(getConfiguredAiProviders({
+    GEMINI_API_KEY: "must-not-be-used",
+    OPENROUTER_API_KEY: "must-not-be-used"
+  }), []);
+});
+
+test("does not configure Cloudflare unless both credentials exist", () => {
+  assert.deepEqual(getConfiguredAiProviders({
+    CLOUDFLARE_ACCOUNT_ID: "account"
+  }), []);
+});
+
+test("keeps only providers with configured credentials, in priority order", () => {
+  assert.deepEqual(getConfiguredAiProviders({
+    GROQ_API_KEY: "groq",
+    NVIDIA_API_KEY: "nvidia",
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token"
+  }), ["nvidia", "groq", "cloudflare"]);
+});
+
+test("uses the configured NVIDIA hosted model by default", () => {
   assert.equal(getNvidiaModel({}), "nvidia/nemotron-3-super-120b-a12b");
 });
 
@@ -11,41 +47,38 @@ test("allows an explicit NVIDIA model override", () => {
   assert.equal(getNvidiaModel({ NVIDIA_MODEL: "custom/model-id" }), "custom/model-id");
 });
 
-test("requires substantive article-by-article explanations and forbids example content presented as law", () => {
-  const prompt = buildLegalResearchPrompt("groq");
-  assert.match(prompt, /explica com precisão o que a norma determina/);
-  assert.match(prompt, /Nunca uses a expressão 'conteúdo \(exemplo\)'/);
-  assert.match(prompt, /Não omitas informação relevante apenas para encurtar a resposta/);
-  assert.match(prompt, /pontos não confirmados e limites da pesquisa/);
-});
-
-test("extracts OpenRouter web-search URL annotations as citations", () => {
+test("extracts HTTPS citations from OpenAI-compatible responses", () => {
   const result = extractOpenAiCompatibleResponse({
     choices: [{ message: {
-      content: "A lei aplicável está publicada [Diário da República](https://diario.example.ao/lei).",
-      annotations: [{
-        type: "url_citation",
-        url_citation: {
-          title: "Diário da República",
-          url: "https://diario.example.ao/lei"
-        }
-      }]
+      content: "Resposta jurídica.",
+      annotations: [{ url_citation: { title: "Diário da República", url: "https://diario.example.ao/lei" } }]
     }}]
   });
-  assert.equal(result.answer.startsWith("A lei aplicável"), true);
+  assert.equal(result.answer, "Resposta jurídica.");
   assert.deepEqual(result.citations, [{
     title: "Diário da República",
     url: "https://diario.example.ao/lei"
   }]);
 });
 
-test("deduplicates citations from OpenRouter annotations and citation arrays", () => {
+test("deduplicates citations and rejects non-HTTPS URLs", () => {
   const result = extractOpenAiCompatibleResponse({
     choices: [{ message: {
       content: "Resposta",
-      citations: [{ title: "Fonte", url: "https://fonte.example.ao/a" }],
+      citations: [
+        { title: "Fonte", url: "https://fonte.example.ao/a" },
+        { title: "Insegura", url: "http://example.ao/a" }
+      ],
       annotations: [{ url_citation: { title: "Fonte", url: "https://fonte.example.ao/a" } }]
     }}]
   });
   assert.equal(result.citations.length, 1);
+});
+
+test("keeps substantive anti-hallucination legal answer rules", () => {
+  const prompt = buildLegalResearchPrompt("groq");
+  assert.match(prompt, /explica com precisão o que a norma determina/);
+  assert.match(prompt, /Nunca uses a expressão 'conteúdo \(exemplo\)'/);
+  assert.match(prompt, /Não omitas informação relevante apenas para encurtar a resposta/);
+  assert.match(prompt, /pontos não confirmados e limites da pesquisa/);
 });
