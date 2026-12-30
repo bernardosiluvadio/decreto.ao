@@ -1,4 +1,4 @@
-const DEFAULT_PROVIDER_ORDER = ["nvidia", "zai", "groq", "cloudflare"];
+const DEFAULT_PROVIDER_ORDER = ["nvidia", "zai", "groq", "cloudflare", "openai"];
 const ALLOWED_PROVIDERS = new Set(DEFAULT_PROVIDER_ORDER);
 
 export function getConfiguredAiProviders(env = {}) {
@@ -6,13 +6,14 @@ export function getConfiguredAiProviders(env = {}) {
     nvidia: Boolean(env.NVIDIA_API_KEY),
     zai: Boolean(env.ZAI_API_KEY),
     groq: Boolean(env.GROQ_API_KEY),
-    cloudflare: Boolean(env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN)
+    cloudflare: Boolean(env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN),
+    openai: Boolean(env.OPENAI_API_KEY)
   };
   return DEFAULT_PROVIDER_ORDER.filter((provider) => ALLOWED_PROVIDERS.has(provider) && configured[provider]);
 }
 
 export function getSynthesisProviderOrder(configuredProviders = []) {
-  const priority = ["nvidia", "zai", "cloudflare"];
+  const priority = ["nvidia", "zai", "cloudflare", "openai"];
   return priority.filter((provider) => configuredProviders.includes(provider));
 }
 
@@ -50,4 +51,59 @@ export function extractOpenAiCompatibleResponse(payload) {
 // Hosted NVIDIA NIM model; override only when a model is explicitly configured.
 export function getNvidiaModel(env = {}) {
   return env.NVIDIA_MODEL || "nvidia/nemotron-3-super-120b-a12b";
+}
+
+
+export function getOpenAiModel(env = {}) {
+  return typeof env.OPENAI_MODEL === "string" && env.OPENAI_MODEL.trim()
+    ? env.OPENAI_MODEL.trim()
+    : "gpt-6.3-astra";
+}
+
+export function extractResponsesApiResponse(payload) {
+  const answer = typeof payload?.output_text === "string"
+    ? payload.output_text.trim()
+    : (Array.isArray(payload?.output) ? payload.output : [])
+      .filter((item) => item?.type === "message" && item?.role === "assistant")
+      .flatMap((item) => Array.isArray(item.content) ? item.content : [])
+      .filter((item) => item?.type === "output_text" && typeof item.text === "string")
+      .map((item) => item.text.trim())
+      .filter(Boolean)
+      .join("\n");
+  const citations = [];
+  const seen = new Set();
+  for (const output of Array.isArray(payload?.output) ? payload.output : []) {
+    for (const item of Array.isArray(output?.content) ? output.content : []) {
+      for (const annotation of Array.isArray(item?.annotations) ? item.annotations : []) {
+        const url = typeof annotation?.url === "string" ? annotation.url : "";
+        if (!url.startsWith("https://") || seen.has(url)) continue;
+        seen.add(url);
+        citations.push({ title: typeof annotation.title === "string" ? annotation.title.slice(0, 300) : url, url });
+      }
+    }
+  }
+  return { answer, citations };
+}
+
+export function extractGeminiInteraction(payload) {
+  const answerParts = [];
+  const citations = [];
+  const seen = new Set();
+  for (const step of Array.isArray(payload?.steps) ? payload.steps : []) {
+    if (step?.type !== "model_output") continue;
+    for (const block of Array.isArray(step.content) ? step.content : []) {
+      if (block?.type !== "text" || typeof block.text !== "string") continue;
+      if (block.text.trim()) answerParts.push(block.text.trim());
+      for (const annotation of Array.isArray(block.annotations) ? block.annotations : []) {
+        const url = typeof annotation?.url === "string" ? annotation.url : "";
+        if (!url.startsWith("https://") || seen.has(url)) continue;
+        seen.add(url);
+        citations.push({ title: typeof annotation.title === "string" ? annotation.title.slice(0, 300) : url, url });
+      }
+    }
+  }
+  return {
+    answer: answerParts.join("\n").trim() || (typeof payload?.output_text === "string" ? payload.output_text.trim() : ""),
+    citations
+  };
 }
