@@ -23,6 +23,8 @@ const COMMON_LEGAL_RESEARCH_RULES = [
 export function buildLegalResearchPrompt(provider = "groq") {
   const providerInstruction = provider === "gemini"
     ? "Usa Google Search e abre fontes relevantes sempre que a ferramenta permitir."
-    : "Usa browser_search e abre/compara as fontes relevantes sempre que a ferramenta permitir.";
+    : provider === "openrouter"
+      ? "Usa a ferramenta openrouter:web_search para pesquisar, comparar resultados e abrir fontes relevantes; faz várias pesquisas quando necessário."
+      : "Usa browser_search e abre/compara as fontes relevantes sempre que a ferramenta permitir.";
   return [...COMMON_LEGAL_RESEARCH_RULES, providerInstruction].join(" ");
 }
