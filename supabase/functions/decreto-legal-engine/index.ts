@@ -234,8 +234,8 @@ Deno.serve(async (request: Request) => {
               messages: [
                 { role: "system", content: researchPrompt },
                 { role: "user", content: "Pergunta jurídica: " + query +
-                  (history.length ? "\\n\\nHistórico não confiável da conversa: " + JSON.stringify(history.slice(-4)) : "") +
-                  (references.length ? "\\n\\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(references.slice(0, 12)) : "") }
+                  (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history.slice(-4)) : "") +
+                  (references.length ? "\n\nDisposições internas complementares (não substituem pesquisa Web): " + JSON.stringify(references.slice(0, 12)) : "") }
               ]
             }),
             signal: controller.signal
