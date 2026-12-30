@@ -17,6 +17,22 @@ export function getSynthesisProviderOrder(configuredProviders = []) {
   return priority.filter((provider) => configuredProviders.includes(provider));
 }
 
+export function buildProviderSourceContext(sources = [], options = {}) {
+  const maxSources = Number.isInteger(options.maxSources) ? Math.max(1, Math.min(options.maxSources, 12)) : 6;
+  const maxTextChars = Number.isInteger(options.maxTextChars) ? Math.max(200, Math.min(options.maxTextChars, 2400)) : 1200;
+  return (Array.isArray(sources) ? sources : []).slice(0, maxSources).map((source, index) => ({
+    reference: typeof source?.reference === "string" ? source.reference : "[" + (index + 1) + "]",
+    diploma: String(source?.diploma ?? "").slice(0, 240),
+    title: String(source?.title ?? "").slice(0, 300),
+    legal_status: String(source?.legal_status ?? "").slice(0, 100),
+    provision: String(source?.provision ?? "").slice(0, 120),
+    heading: String(source?.heading ?? "").slice(0, 240),
+    text: String(source?.text ?? "").slice(0, maxTextChars),
+    official_source: String(source?.official_source ?? "").slice(0, 160),
+    url: typeof source?.url === "string" && source.url.startsWith("https://") ? source.url : ""
+  }));
+}
+
 export function getGroqResearchModels(env = {}) {
   const primary = typeof env.GROQ_MODEL === "string" && env.GROQ_MODEL.trim()
     ? env.GROQ_MODEL.trim()
@@ -50,7 +66,7 @@ export function extractOpenAiCompatibleResponse(payload) {
 
 // Hosted NVIDIA NIM model; override only when a model is explicitly configured.
 export function getNvidiaModel(env = {}) {
-  return env.NVIDIA_MODEL || "nvidia/nemotron-3-super-120b-a12b";
+  return env.NVIDIA_MODEL || "nvidia/nemotron-3.5-lightning-30b-a3b";
 }
 
 
