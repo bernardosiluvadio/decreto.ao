@@ -1,18 +1,124 @@
-test("prioritises NVIDIA, Z.ai, Groq, OpenAI and Cloudflare in the intended order", () => {
-  const providers = getConfiguredAiProviders({
-    NVIDIA_API_KEY: "configured",
-    ZAI_API_KEY: "configured",
-    GROQ_API_KEY: "configured",
-    OPENAI_API_KEY: "configured",
-    CLOUDFLARE_ACCOUNT_ID: "account",
-    CLOUDFLARE_API_TOKEN: "configured"
-  });
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  getConfiguredAiProviders,
+  getSynthesisProviderOrder,
+  getNvidiaModel,
+  getOpenAiModel,
+  extractResponsesApiResponse,
+  extractOpenAiCompatibleResponse
+} from "../supabase/functions/_shared/ai-provider-router.mjs";
+import { buildLegalResearchPrompt } from "../supabase/functions/_shared/legal-research-prompt.mjs";
 
-  assert.deepEqual(providers, [
-    "nvidia",
-    "zai",
-    "groq",
-    "openai",
-    "cloudflare"
-  ]);
+test("prioritises NVIDIA, Z.ai, Groq, OpenAI and Cloudflare in the intended order", () => {
+  assert.deepEqual(getConfiguredAiProviders({
+    NVIDIA_API_KEY: "nvidia",
+    ZAI_API_KEY: "zai",
+    GROQ_API_KEY: "groq",
+    OPENAI_API_KEY: "openai",
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token"
+  }), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
+});
+
+test("ignores removed Gemini and OpenRouter credentials", () => {
+  assert.deepEqual(getConfiguredAiProviders({
+    GEMINI_API_KEY: "must-not-be-used",
+    OPENROUTER_API_KEY: "must-not-be-used"
+  }), []);
+});
+
+test("does not configure Cloudflare unless both credentials exist", () => {
+  assert.deepEqual(getConfiguredAiProviders({
+    CLOUDFLARE_ACCOUNT_ID: "account"
+  }), []);
+});
+
+test("keeps only providers with configured credentials, in priority order", () => {
+  assert.deepEqual(getConfiguredAiProviders({
+    GROQ_API_KEY: "groq",
+    NVIDIA_API_KEY: "nvidia",
+    OPENAI_API_KEY: "openai",
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token"
+  }), ["nvidia", "groq", "openai", "cloudflare"]);
+});
+
+test("uses NVIDIA, Z.ai, Groq, OpenAI and Cloudflare in synthesis fallback order", () => {
+  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "openai", "groq", "zai", "nvidia"]), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
+});
+
+test("uses the configured NVIDIA hosted model by default", () => {
+  assert.equal(getNvidiaModel({}), "nvidia/nemotron-3-super-120b-a12b");
+});
+
+test("allows an explicit NVIDIA model override", () => {
+  assert.equal(getNvidiaModel({ NVIDIA_MODEL: "custom/model-id" }), "custom/model-id");
+});
+
+test("extracts HTTPS citations from OpenAI-compatible responses", () => {
+  const result = extractOpenAiCompatibleResponse({
+    choices: [{ message: {
+      content: "Resposta jurídica.",
+      annotations: [{ url_citation: { title: "Diário da República", url: "https://diario.example.ao/lei" } }]
+    }}]
+  });
+  assert.equal(result.answer, "Resposta jurídica.");
+  assert.deepEqual(result.citations, [{
+    title: "Diário da República",
+    url: "https://diario.example.ao/lei"
+  }]);
+});
+
+test("deduplicates citations and rejects non-HTTPS URLs", () => {
+  const result = extractOpenAiCompatibleResponse({
+    choices: [{ message: {
+      content: "Resposta",
+      citations: [
+        { title: "Fonte", url: "https://fonte.example.ao/a" },
+        { title: "Insegura", url: "http://example.ao/a" }
+      ],
+      annotations: [{ url_citation: { title: "Fonte", url: "https://fonte.example.ao/a" } }]
+    }}]
+  });
+  assert.equal(result.citations.length, 1);
+});
+
+test("keeps substantive anti-hallucination legal answer rules", () => {
+  const prompt = buildLegalResearchPrompt("groq");
+  assert.match(prompt, /explica com precisão o que a norma determina/);
+  assert.match(prompt, /Nunca uses a expressão 'conteúdo \\(exemplo\\)'/);
+  assert.match(prompt, /Não omitas informação relevante apenas para encurtar a resposta/);
+  assert.match(prompt, /pontos não confirmados e limites da pesquisa/);
+});
+
+test("detects OpenAI only when its server-side API key is configured", () => {
+  assert.deepEqual(getConfiguredAiProviders({ OPENAI_API_KEY: "server-secret" }), ["openai"]);
+});
+
+test("places OpenAI after Groq and before Cloudflare in synthesis fallback order", () => {
+  assert.deepEqual(getSynthesisProviderOrder(["openai", "cloudflare", "groq", "zai", "nvidia"]), ["nvidia", "zai", "groq", "openai", "cloudflare"]);
+});
+
+test("extracts Responses API output text without assuming the first output item is text", () => {
+  assert.deepEqual(extractResponsesApiResponse({ output: [
+    { type: "reasoning", summary: [] },
+    { type: "message", role: "assistant", content: [{ type: "output_text", text: "Resposta da OpenAI." }] }
+  ] }), { answer: "Resposta da OpenAI.", citations: [] });
+});
+
+test("extracts only HTTPS source annotations from Responses API output", () => {
+  const result = extractResponsesApiResponse({ output: [
+    { type: "message", role: "assistant", content: [{ type: "output_text", text: "Resposta", annotations: [
+      { title: "Fonte oficial", url: "https://diario.gov.ao/lei" },
+      { title: "Não segura", url: "http://example.org" }
+    ] }] }
+  ] });
+  assert.equal(result.citations.length, 1);
+  assert.equal(result.citations[0].url, "https://diario.gov.ao/lei");
+});
+
+test("uses an explicit OpenAI model override and configured default", () => {
+  assert.equal(getOpenAiModel({}), "gpt-6.3-astra");
+  assert.equal(getOpenAiModel({ OPENAI_MODEL: "gpt-custom" }), "gpt-custom");
 });
