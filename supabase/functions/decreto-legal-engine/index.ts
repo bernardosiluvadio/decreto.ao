@@ -356,6 +356,79 @@ Deno.serve(async (request: Request) => {
       }
     }
 
+    // OpenRouter is an independent live-web research fallback. Its web-search
+    // server tool returns URL annotations that remain explicitly unvalidated.
+    const openRouterKey = Deno.env.get("OPENROUTER_API_KEY");
+    if (configuredProviders.includes("openrouter") && openRouterKey) {
+      groqInvoked = true;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+      try {
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + openRouterKey,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://decretoao.vercel.app",
+            "X-Title": "decreto.ao"
+          },
+          body: JSON.stringify({
+            model: Deno.env.get("OPENROUTER_MODEL") || "openrouter/auto",
+            temperature: 0.1,
+            max_tokens: 8192,
+            tools: [{ type: "openrouter:web_search", max_results: 10 }],
+            tool_choice: "auto",
+            messages: [
+              { role: "system", content: buildLegalResearchPrompt("openrouter") },
+              { role: "user", content: "Pergunta jurídica: " + query +
+                (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history.slice(-4)) : "") +
+                (references.length ? "\n\nDisposições internas complementares (não substituem a pesquisa Web): " + JSON.stringify(references.slice(0, 12)) : "") }
+            ]
+          }),
+          signal: controller.signal
+        });
+        if (response.ok) {
+          const payload = await response.json();
+          const extracted = extractOpenAiCompatibleResponse(payload);
+          if (extracted.answer && (extracted.citations.length || references.length)) {
+            const webSources = extracted.citations.map((citation, index) => {
+              const isThirdSeries = /iii.?s[eé]rie|terceira s[eé]rie/i.test(citation.title + " " + citation.url);
+              return {
+                reference: "[" + (references.length + index + 1) + "]",
+                diploma: citation.title, title: citation.title, legal_status: "por confirmar",
+                publication_date: null, effective_from: null, effective_until: null,
+                provision: "Referência Web — por validar", heading: "",
+                text: "Resultado localizado através da pesquisa Web OpenRouter; validar o documento original.",
+                official_source: isThirdSeries ? "Imprensa Nacional — III Série (referência Web, não ingerida)" : new URL(citation.url).hostname,
+                url: citation.url, excerpt: "",
+                sourceAuthority: isThirdSeries ? "imprensa_nacional_iii_serie_web_only" : "external_web_reference",
+                validationStatus: "not_validated",
+                ingestionStatus: isThirdSeries ? "excluded_from_ingestion" : "web_reference_only"
+              };
+            });
+            const mergedSources = [...references, ...webSources].map((source, index) => ({ ...source, reference: "[" + (index + 1) + "]" }));
+            return json(request, {
+              answer: extracted.answer, sources: mergedSources, sourceCount: mergedSources.length,
+              internalSourceCount: references.length, externalSourceCount: webSources.length,
+              aiConfigured: true, aiInvoked: true, aiProvider: "openrouter",
+              searchMode: "openrouter_live_web_research",
+              researchStatus: webSources.length ? "sources_found" : "answer_without_extractable_citations",
+              partialResults: webSources.length === 0, sourceValidation: "not_validated",
+              legalStatusConfirmed: false, webSearchEnabled: true,
+              model: Deno.env.get("OPENROUTER_MODEL") || "openrouter/auto"
+            });
+          }
+          console.warn("[decreto-legal-engine] OpenRouter returned no answer with extractable citations; continuing to corpus-only fallbacks");
+        } else {
+          console.error("[decreto-legal-engine] OpenRouter web research failed:", response.status, (await response.text()).slice(0, 500));
+        }
+      } catch (error) {
+        console.error("[decreto-legal-engine] OpenRouter unavailable:", error instanceof Error ? error.message : "unknown");
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
     // Cloudflare and OpenRouter are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
     if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "openrouter" || provider === "zai" || provider === "nvidia")) {
