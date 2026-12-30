@@ -22,6 +22,19 @@ test("expands labour-law questions without losing the original terms", () => {
   ]);
 });
 
+test("expands juridico-labour questions to the current Lei Geral do Trabalho corpus", () => {
+  assert.deepEqual(
+    buildLegalSearchQueries("Que lei regula as relações jurídico-laborais?"),
+    [
+      "relacoes juridico-laborais",
+      "geral trabalho",
+      "contrato trabalho",
+      "direito trabalho",
+      "direito laboral"
+    ]
+  );
+});
+
 test("expands fiscal questions into tax-law vocabulary", () => {
   assert.deepEqual(buildLegalSearchQueries("Quais as regras sobre IVA e impostos?"), [
     "iva impostos",
