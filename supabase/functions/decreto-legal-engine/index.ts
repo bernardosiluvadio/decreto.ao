@@ -5,7 +5,7 @@ import {
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
 import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
-import { getConfiguredAiProviders, getGroqResearchModels, getNvidiaModel, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
+import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, getNvidiaModel, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "../_shared/legal-research-prompt.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
@@ -429,7 +429,7 @@ Deno.serve(async (request: Request) => {
 
     // Cloudflare and OpenRouter are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
-    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "openrouter" || provider === "zai" || provider === "nvidia")) {
+    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia")) {
       const synthesisPrompt = [
         "És o assistente jurídico do decreto.ao, especializado no direito angolano.",
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
@@ -441,7 +441,7 @@ Deno.serve(async (request: Request) => {
         { role: "system", content: synthesisPrompt },
         { role: "user", content: "Pergunta: " + query + "\n\nExcerto(s) do corpus interno validado: " + JSON.stringify(references) }
       ];
-      for (const provider of ["cloudflare", "openrouter", "zai", "nvidia"]) {
+      for (const provider of getSynthesisProviderOrder(configuredProviders)) {
         if (!configuredProviders.includes(provider)) continue;
         try {
           let answer = "";
@@ -529,7 +529,7 @@ Deno.serve(async (request: Request) => {
     }
 
     if (!sources.length) return json(request, {
-      answer: configuredProviders.some((provider) => provider === "groq" || provider === "gemini")
+      answer: configuredProviders.some((provider) => provider === "groq")
         ? "Os fornecedores de pesquisa jurídica configurados não concluíram a consulta nesta tentativa. Verifique os limites e a disponibilidade dos fornecedores."
         : configuredProviders.length
           ? "Não foram encontradas disposições internas validadas para esta pergunta. Os fornecedores de síntese configurados não podem responder sem fontes jurídicas."
@@ -545,7 +545,7 @@ Deno.serve(async (request: Request) => {
     return json(request, {
       answer: synthesisConfigured
         ? "Foram recuperadas referências do corpus, mas os fornecedores de síntese configurados não conseguiram produzir uma resposta nesta tentativa. Consulte as referências e tente novamente; a falha foi registada para diagnóstico."
-        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Cloudflare, OpenRouter ou Z.AI nos segredos da Edge Function.",
+        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Z.AI, Groq ou Cloudflare Workers AI nos segredos da Edge Function.",
       sources: references, sourceCount: references.length,
       aiConfigured: configuredProviders.length > 0,
       aiInvoked: groqInvoked,
