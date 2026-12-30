@@ -1,7 +1,7 @@
 const DEFAULT_PROVIDER_ORDER = ["groq", "gemini", "cloudflare", "openrouter", "zai", "nvidia"];
 const ALLOWED_PROVIDERS = new Set(DEFAULT_PROVIDER_ORDER);
 
-export function getConfiguredAiProviders(env = {}) {
+export function getGroqResearchModels(env = {}) {\n  const primary = typeof env.GROQ_MODEL === "string" && env.GROQ_MODEL.trim()\n    ? env.GROQ_MODEL.trim()\n    : "openai/gpt-oss-20b";\n  return [...new Set([primary, "openai/gpt-oss-20b"])];\n}\n\nexport function getConfiguredAiProviders(env = {}) {
   const requested = DEFAULT_PROVIDER_ORDER;
   const configured = {
     groq: Boolean(env.GROQ_API_KEY),
