@@ -1,4 +1,4 @@
-export async function askLegalQuestion({ client, query, history = [] }) {
+export async function askLegalQuestion({ client, query, history = [], timeoutMs: requestedTimeoutMs }) {
   const question = typeof query === "string" ? query.trim().slice(0, 500) : "";
   if (!question) throw new TypeError("Escreva a sua pergunta jurídica.");
   if (!client) throw new Error("O motor jurídico não está configurado neste ambiente.");
@@ -27,9 +27,36 @@ export async function askLegalQuestion({ client, query, history = [] }) {
       })
     : [];
 
-  const { data, error } = await client.functions.invoke("decreto-legal-engine", {
-    body: { query: question, history: safeHistory }
-  });
+  const timeoutMs = Number.isFinite(requestedTimeoutMs) ? Math.max(1, requestedTimeoutMs) : 90_000;
+  const controller = new AbortController();
+  let timeoutId;
+  let timedOut = false;
+  let invocation;
+  try {
+    invocation = await Promise.race([
+      client.functions.invoke("decreto-legal-engine", {
+        body: { query: question, history: safeHistory },
+        signal: controller.signal
+      }),
+      new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+          reject(new Error("A consulta demorou demasiado e foi interrompida. Tente novamente."));
+        }, timeoutMs);
+      })
+    ]);
+  } catch (cause) {
+    if (timedOut) throw new Error("A consulta demorou demasiado e foi interrompida. Tente novamente.");
+    if (cause instanceof Error && cause.name === "AbortError") {
+      throw new Error("A consulta foi interrompida. Tente novamente.");
+    }
+    throw cause;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  const { data, error } = invocation;
 
   if (error) {
     let message = "Não foi possível concluir a consulta jurídica.";

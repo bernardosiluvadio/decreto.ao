@@ -410,12 +410,7 @@ function HomeWorkspace({ onNavigate }: HomeWorkspaceProps) {
                 {isSubmitting ? <Clock className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
               </button>
             </div>
-          </form>
-          <p className="mt-2 w-full max-w-[760px] px-2 text-[10px] leading-5 text-[#9b9085]">
-            Aviso de dados: a consulta é processada pelo motor documental e pode utilizar fornecedores externos de IA configurados no serviço, como Groq, Google Gemini, Cloudflare ou OpenRouter. Conforme o fornecedor e o percurso da consulta, podem ser enviados a pergunta, o histórico recente e os excertos documentais recuperados. Não inclua dados pessoais nem informação confidencial.
-          </p>
-
-          {errorMessage && (
+          </form>{errorMessage && (
             <p role="alert" className="mt-4 w-full max-w-[760px] rounded-lg border border-[#ead3cf] bg-[#fff8f7] px-4 py-3 text-[12px] leading-5 text-[#8b2922]">
               {errorMessage}
             </p>

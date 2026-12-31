@@ -72,3 +72,16 @@ test("distinguishes an available AI key from an AI call that was not needed", as
   assert.equal(result.aiConfigured, true);
   assert.equal(result.aiInvoked, false);
 });
+
+
+test("aborts a legal query that does not return before the timeout", async () => {
+  const client = fakeClient();
+  client.functions.invoke = (_name, options) => new Promise((_resolve, reject) => {
+    options.signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+  });
+  await assert.rejects(
+    () => askLegalQuestion({ client, query: "Que lei regula as relações jurídico-laborais?", timeoutMs: 15 }),
+    /tempo limite|demorou demasiado/i
+  );
+  assert.equal(client.calls.signIn, 1);
+});
