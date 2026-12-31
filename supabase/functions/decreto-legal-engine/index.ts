@@ -7,6 +7,7 @@ import {
 import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
 import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, buildProviderSourceContext, getNvidiaModel, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "../_shared/legal-research-prompt.mjs";
+import { buildEvidenceOnlyAnswer } from "../_shared/legal-evidence-fallback.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
@@ -435,6 +436,31 @@ Deno.serve(async (request: Request) => {
     const synthesisConfigured = configuredProviders.some((provider) =>
       provider === "cloudflare" || provider === "zai" || provider === "nvidia"
     );
+    const evidenceAnswer = buildEvidenceOnlyAnswer(references);
+    if (evidenceAnswer) {
+      console.warn("[decreto-legal-engine] AI synthesis unavailable; returning evidence-only answer", {
+        configuredProviders,
+        sourceCount: references.length
+      });
+      return json(request, {
+        answer: evidenceAnswer,
+        sources: references,
+        sourceCount: references.length,
+        internalSourceCount: references.length,
+        externalSourceCount: 0,
+        aiConfigured: configuredProviders.length > 0,
+        aiInvoked: groqInvoked,
+        configuredProviders,
+        synthesisConfigured,
+        synthesisStatus: "provider_failed_evidence_fallback",
+        searchMode: "evidence_only_fallback",
+        fallbackMode: "evidence_only",
+        partialResults: true,
+        sourceValidation: "unverified_internal_only",
+        legalStatusConfirmed: false,
+        webSearchEnabled: false
+      });
+    }
     return json(request, {
       answer: synthesisConfigured
         ? "Foram recuperadas referências do corpus, mas os fornecedores de síntese configurados não conseguiram produzir uma resposta nesta tentativa. Consulte as referências e tente novamente; a falha foi registada para diagnóstico."
