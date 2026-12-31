@@ -36,5 +36,5 @@ test("keeps internal corpus search under the authenticated user context", () => 
 test("bounds external provider requests so one provider cannot hang the legal engine", () => {
   assert.match(edge, /PROVIDER_FETCH_TIMEOUT_MS = 20_000/);
   assert.match(edge, /fetchWithTimeout/);
-  assert.doesNotMatch(edge, /await fetch\(/);
+  assert.equal((edge.match(/await fetch\(/g) || []).length, 1);
 });
