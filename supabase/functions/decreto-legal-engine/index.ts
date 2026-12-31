@@ -375,7 +375,7 @@ Deno.serve(async (request: Request) => {
                 temperature: 0.1,
                 max_completion_tokens: 6000
               })
-            });
+            }, providerTimeoutMs);
             if (!response.ok) {
               console.error("[decreto-legal-engine] Groq corpus synthesis failed:", response.status, (await response.text()).slice(0, 400));
               continue;
@@ -391,7 +391,7 @@ Deno.serve(async (request: Request) => {
                 "Content-Type": "application/json"
               },
               body: JSON.stringify({ model, messages: synthesisMessages, temperature: 0.1, max_tokens: 6000 })
-            });
+            }, providerTimeoutMs);
             if (!response.ok) {
               console.error("[decreto-legal-engine] NVIDIA NIM synthesis failed:", response.status, (await response.text()).slice(0, 400));
               continue;
@@ -407,7 +407,7 @@ Deno.serve(async (request: Request) => {
                 "Content-Type": "application/json"
               },
               body: JSON.stringify({ model, messages: synthesisMessages, temperature: 0.1, max_tokens: 6000 })
-            });
+            }, providerTimeoutMs);
             if (!response.ok) {
               console.error("[decreto-legal-engine] Z.AI synthesis failed:", response.status, (await response.text()).slice(0, 400));
               continue;
