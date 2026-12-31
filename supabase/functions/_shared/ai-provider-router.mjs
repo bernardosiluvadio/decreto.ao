@@ -1,4 +1,9 @@
 const DEFAULT_PROVIDER_ORDER = ["nvidia", "zai", "groq", "cloudflare"];
+
+export function getProviderTimeoutMs(startedAt, budgetMs, maxTimeoutMs, now = Date.now()) {
+  const remaining = Math.max(0, budgetMs - (now - startedAt));
+  return Math.min(Math.max(0, maxTimeoutMs), remaining);
+}
 const ALLOWED_PROVIDERS = new Set(DEFAULT_PROVIDER_ORDER);
 
 export function getConfiguredAiProviders(env = {}) {
