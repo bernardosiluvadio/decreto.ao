@@ -316,7 +316,7 @@ Deno.serve(async (request: Request) => {
     }
 
 
-    // Cloudflare and Z.AI are synthesis-only fallbacks: they may only
+    // Cloudflare and Z.A.I. are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
     if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "groq")) {
       const synthesisPrompt = [
