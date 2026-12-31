@@ -32,4 +32,5 @@ export function askLegalQuestion(options: {
   client: SupabaseClient | null;
   query: string;
   history?: LegalHistoryMessage[];
+  timeoutMs?: number;
 }): Promise<LegalAnswer>;
