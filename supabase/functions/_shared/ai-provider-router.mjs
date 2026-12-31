@@ -69,28 +69,3 @@ export function getNvidiaModel(env = {}) {
 }
 
 
-export function extractResponsesApiResponse(payload) {
-  const answer = typeof payload?.output_text === "string"
-    ? payload.output_text.trim()
-    : (Array.isArray(payload?.output) ? payload.output : [])
-      .filter((item) => item?.type === "message" && item?.role === "assistant")
-      .flatMap((item) => Array.isArray(item.content) ? item.content : [])
-      .filter((item) => item?.type === "output_text" && typeof item.text === "string")
-      .map((item) => item.text.trim())
-      .filter(Boolean)
-      .join("\n");
-  const citations = [];
-  const seen = new Set();
-  for (const output of Array.isArray(payload?.output) ? payload.output : []) {
-    for (const item of Array.isArray(output?.content) ? output.content : []) {
-      for (const annotation of Array.isArray(item?.annotations) ? item.annotations : []) {
-        const url = typeof annotation?.url === "string" ? annotation.url : "";
-        if (!url.startsWith("https://") || seen.has(url)) continue;
-        seen.add(url);
-        citations.push({ title: typeof annotation.title === "string" ? annotation.title.slice(0, 300) : url, url });
-      }
-    }
-  }
-  return { answer, citations };
-}
-
