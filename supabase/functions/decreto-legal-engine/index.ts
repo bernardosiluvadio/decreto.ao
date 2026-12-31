@@ -5,12 +5,27 @@ import {
   RequestBodyTooLargeError
 } from "../_shared/request-security.mjs";
 import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/legal-query.mjs";
-import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, buildProviderSourceContext, getNvidiaModel, getOpenAiModel, extractResponsesApiResponse, extractGeminiInteraction, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
+import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, buildProviderSourceContext, getNvidiaModel, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "../_shared/legal-research-prompt.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
-const AI_TIMEOUT_MS = 60_000;
+const AI_TIMEOUT_MS = 25_000;
+
+const PROVIDER_FETCH_TIMEOUT_MS = 20_000;
+
+async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}, timeoutMs = PROVIDER_FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const signals = [init.signal, controller.signal].filter(Boolean) as AbortSignal[];
+  const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
+  try {
+    return await fetch(input, { ...init, signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 
 function getAllowedOrigins() {
   const configured = (Deno.env.get("CORS_ALLOWED_ORIGINS") || "")
@@ -119,7 +134,7 @@ Deno.serve(async (request: Request) => {
     const timeoutId = setTimeout(() => controller.abort(), 20_000);
     console.info("[decreto-legal-engine] NVIDIA NIM health check started", { model });
     try {
-      const response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+      const response = await fetchWithTimeout("https://integrate.api.nvidia.com/v1/chat/completions", {
         method: "POST",
         headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({ model, messages: [{ role: "user", content: "Responde apenas: NVIDIA NIM OK." }], temperature: 0, max_tokens: 16 }),
@@ -205,7 +220,6 @@ Deno.serve(async (request: Request) => {
       CLOUDFLARE_API_TOKEN: Deno.env.get("CLOUDFLARE_API_TOKEN"),
       ZAI_API_KEY: Deno.env.get("ZAI_API_KEY"),
       NVIDIA_API_KEY: Deno.env.get("NVIDIA_API_KEY"),
-      OPENAI_API_KEY: Deno.env.get("OPENAI_API_KEY")
     });
     const references = sourceContext(sources);
     const researchReferences = buildProviderSourceContext(references, { maxSources: 5, maxTextChars: 900 });
@@ -222,7 +236,7 @@ Deno.serve(async (request: Request) => {
         for (let index = 0; index < groqModels.length; index += 1) {
           const model = groqModels[index];
           groqModelUsed = model;
-          groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          groqResponse = await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
             headers: { "Authorization": "Bearer " + groqKey, "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -302,145 +316,9 @@ Deno.serve(async (request: Request) => {
     }
 
 
-    // Gemini is the second live-research provider. Its Google Search grounding
-    // returns URL annotations which are exposed as unvalidated Web references.
-    const geminiKey = Deno.env.get("GEMINI_API_KEY");
-    if (configuredProviders.includes("gemini")) {
-      groqInvoked = true;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-      try {
-        const legalResearchPrompt = buildLegalResearchPrompt("gemini");
-        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-          method: "POST",
-          headers: { "x-goog-api-key": geminiKey, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash",
-            store: false,
-            input: legalResearchPrompt + "\n\nPergunta jurídica: " + query +
-              (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history) : "") +
-              (references.length ? "\n\nDisposições internas complementares (não substituem a pesquisa Web): " + JSON.stringify(references) : ""),
-            tools: [{ type: "google_search" }]
-          }),
-          signal: controller.signal
-        });
-        if (response.ok) {
-          const payload = await response.json();
-          const extracted = extractGeminiInteraction(payload);
-          if (extracted.answer && (extracted.citations.length || references.length)) {
-            const webSources = extracted.citations.map((citation, index) => {
-              const isThirdSeries = /iii.?s[eé]rie|terceira s[eé]rie/i.test(citation.title + " " + citation.url);
-              return {
-                reference: "[" + (references.length + index + 1) + "]",
-                diploma: citation.title, title: citation.title, legal_status: "por confirmar",
-                publication_date: null, effective_from: null, effective_until: null,
-                provision: "Referência Web — por validar", heading: "",
-                text: "Fonte localizada através do Google Search do Gemini; validar o documento original.",
-                official_source: isThirdSeries ? "Imprensa Nacional — III Série (referência Web, não ingerida)" : new URL(citation.url).hostname,
-                url: citation.url, excerpt: "",
-                sourceAuthority: isThirdSeries ? "imprensa_nacional_iii_serie_web_only" : "external_web_reference",
-                validationStatus: "not_validated",
-                ingestionStatus: isThirdSeries ? "excluded_from_ingestion" : "web_reference_only"
-              };
-            });
-            const mergedSources = [...references, ...webSources].map((source, index) => ({ ...source, reference: "[" + (index + 1) + "]" }));
-            return json(request, {
-              answer: extracted.answer, sources: mergedSources, sourceCount: mergedSources.length,
-              internalSourceCount: references.length, externalSourceCount: webSources.length,
-              aiConfigured: true, aiInvoked: true, aiProvider: "gemini",
-              searchMode: "gemini_live_web_research",
-              researchStatus: webSources.length ? "sources_found" : "answer_without_extractable_citations",
-              partialResults: webSources.length === 0, sourceValidation: "not_validated",
-              legalStatusConfirmed: false, webSearchEnabled: true,
-              model: Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash"
-            });
-          }
-        } else {
-          console.error("[decreto-legal-engine] Gemini web research failed:", response.status, (await response.text()).slice(0, 500));
-        }
-      } catch (error) {
-        console.error("[decreto-legal-engine] Gemini unavailable:", error instanceof Error ? error.message : "unknown");
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    }
-
-    // OpenRouter is an independent live-web research fallback. Its web-search
-    // server tool returns URL annotations that remain explicitly unvalidated.
-    const openRouterKey = Deno.env.get("OPENROUTER_API_KEY");
-    if (configuredProviders.includes("openrouter") && openRouterKey) {
-      groqInvoked = true;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-      try {
-        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": "Bearer " + openRouterKey,
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://decretoao.vercel.app",
-            "X-Title": "decreto.ao"
-          },
-          body: JSON.stringify({
-            model: Deno.env.get("OPENROUTER_MODEL") || "openrouter/auto",
-            temperature: 0.1,
-            max_tokens: 8192,
-            tools: [{ type: "openrouter:web_search", max_results: 10 }],
-            tool_choice: "auto",
-            messages: [
-              { role: "system", content: buildLegalResearchPrompt("openrouter") },
-              { role: "user", content: "Pergunta jurídica: " + query +
-                (history.length ? "\n\nHistórico não confiável da conversa: " + JSON.stringify(history.slice(-4)) : "") +
-                (references.length ? "\n\nDisposições internas complementares (não substituem a pesquisa Web): " + JSON.stringify(references.slice(0, 12)) : "") }
-            ]
-          }),
-          signal: controller.signal
-        });
-        if (response.ok) {
-          const payload = await response.json();
-          const extracted = extractOpenAiCompatibleResponse(payload);
-          if (extracted.answer && (extracted.citations.length || references.length)) {
-            const webSources = extracted.citations.map((citation, index) => {
-              const isThirdSeries = /iii.?s[eé]rie|terceira s[eé]rie/i.test(citation.title + " " + citation.url);
-              return {
-                reference: "[" + (references.length + index + 1) + "]",
-                diploma: citation.title, title: citation.title, legal_status: "por confirmar",
-                publication_date: null, effective_from: null, effective_until: null,
-                provision: "Referência Web — por validar", heading: "",
-                text: "Resultado localizado através da pesquisa Web OpenRouter; validar o documento original.",
-                official_source: isThirdSeries ? "Imprensa Nacional — III Série (referência Web, não ingerida)" : new URL(citation.url).hostname,
-                url: citation.url, excerpt: "",
-                sourceAuthority: isThirdSeries ? "imprensa_nacional_iii_serie_web_only" : "external_web_reference",
-                validationStatus: "not_validated",
-                ingestionStatus: isThirdSeries ? "excluded_from_ingestion" : "web_reference_only"
-              };
-            });
-            const mergedSources = [...references, ...webSources].map((source, index) => ({ ...source, reference: "[" + (index + 1) + "]" }));
-            return json(request, {
-              answer: extracted.answer, sources: mergedSources, sourceCount: mergedSources.length,
-              internalSourceCount: references.length, externalSourceCount: webSources.length,
-              aiConfigured: true, aiInvoked: true, aiProvider: "openrouter",
-              searchMode: "openrouter_live_web_research",
-              researchStatus: webSources.length ? "sources_found" : "answer_without_extractable_citations",
-              partialResults: webSources.length === 0, sourceValidation: "not_validated",
-              legalStatusConfirmed: false, webSearchEnabled: true,
-              model: Deno.env.get("OPENROUTER_MODEL") || "openrouter/auto"
-            });
-          }
-          console.warn("[decreto-legal-engine] OpenRouter returned no answer with extractable citations; continuing to corpus-only fallbacks");
-        } else {
-          console.error("[decreto-legal-engine] OpenRouter web research failed:", response.status, (await response.text()).slice(0, 500));
-        }
-      } catch (error) {
-        console.error("[decreto-legal-engine] OpenRouter unavailable:", error instanceof Error ? error.message : "unknown");
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    }
-
-    // Cloudflare and OpenRouter are synthesis-only fallbacks: they may only
+    // Cloudflare and Z.AI are synthesis-only fallbacks: they may only
     // answer from validated internal corpus passages, never invent Web sources.
-    if (references.length && configuredProviders.some((provider) => provider === "gemini" || provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai" || provider === "groq")) {
+    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "groq")) {
       const synthesisPrompt = [
         "És o assistente jurídico do decreto.ao, especializado no direito angolano.",
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
@@ -458,25 +336,9 @@ Deno.serve(async (request: Request) => {
         try {
           let answer = "";
           let model = "";
-          if (provider === "gemini") {
-            model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
-            const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-              method: "POST",
-              headers: { "x-goog-api-key": Deno.env.get("GEMINI_API_KEY") || "", "Content-Type": "application/json" },
-              body: JSON.stringify({
-                model,
-                store: false,
-                input: synthesisPrompt + "\\n\\nPergunta: " + query + "\\n\\nExcerto(s) do corpus interno validado: " + JSON.stringify(synthesisReferences)
-              })
-            });
-            if (!response.ok) {
-              console.error("[decreto-legal-engine] Gemini corpus synthesis failed:", response.status, (await response.text()).slice(0, 400));
-              continue;
-            }
-            answer = extractGeminiInteraction(await response.json()).answer;
-          } else if (provider === "cloudflare") {
+          if (provider === "cloudflare") {
             model = Deno.env.get("CLOUDFLARE_MODEL") || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-            const response = await fetch(
+            const response = await fetchWithTimeout(
               "https://api.cloudflare.com/client/v4/accounts/" + Deno.env.get("CLOUDFLARE_ACCOUNT_ID") + "/ai/run/" + model,
               {
                 method: "POST",
@@ -490,27 +352,9 @@ Deno.serve(async (request: Request) => {
             }
             const payload = await response.json();
             answer = typeof payload?.result?.response === "string" ? payload.result.response.trim() : "";
-          } else if (provider === "openrouter") {
-            model = Deno.env.get("OPENROUTER_MODEL") || "openrouter/free";
-            const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-              method: "POST",
-              headers: {
-                "Authorization": "Bearer " + Deno.env.get("OPENROUTER_API_KEY"),
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://decretoao.vercel.app",
-                "X-Title": "DECRETO.AO"
-              },
-              body: JSON.stringify({ model, messages: synthesisMessages, temperature: 0.1, max_tokens: 6000 })
-            });
-            if (!response.ok) {
-              console.error("[decreto-legal-engine] OpenRouter failed:", response.status, (await response.text()).slice(0, 400));
-              continue;
-            }
-            const extracted = extractOpenAiCompatibleResponse(await response.json());
-            answer = extracted.answer;
           } else if (provider === "groq") {
             model = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b";
-            const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            const response = await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
               method: "POST",
               headers: {
                 "Authorization": "Bearer " + Deno.env.get("GROQ_API_KEY"),
@@ -529,22 +373,9 @@ Deno.serve(async (request: Request) => {
             }
             const extracted = extractOpenAiCompatibleResponse(await response.json());
             answer = extracted.answer;
-          } else if (provider === "openai") {
-            model = getOpenAiModel({ OPENAI_MODEL: Deno.env.get("OPENAI_MODEL") });
-            const response = await fetch("https://api.openai.com/v1/responses", {
-              method: "POST",
-              headers: { "Authorization": "Bearer " + Deno.env.get("OPENAI_API_KEY"), "Content-Type": "application/json" },
-              body: JSON.stringify({ model, store: false, input: synthesisMessages })
-            });
-            if (!response.ok) {
-              console.error("[decreto-legal-engine] OpenAI Responses synthesis failed:", response.status, (await response.text()).slice(0, 400));
-              continue;
-            }
-            const extracted = extractResponsesApiResponse(await response.json());
-            answer = extracted.answer;
           } else if (provider === "nvidia") {
             model = getNvidiaModel({ NVIDIA_MODEL: Deno.env.get("NVIDIA_MODEL") });
-            const response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+            const response = await fetchWithTimeout("https://integrate.api.nvidia.com/v1/chat/completions", {
               method: "POST",
               headers: {
                 "Authorization": "Bearer " + Deno.env.get("NVIDIA_API_KEY"),
@@ -560,7 +391,7 @@ Deno.serve(async (request: Request) => {
             answer = extracted.answer;
           } else {
             model = Deno.env.get("ZAI_MODEL") || "glm-4.7-flash";
-            const response = await fetch("https://api.z.ai/api/paas/v4/chat/completions", {
+            const response = await fetchWithTimeout("https://api.z.ai/api/paas/v4/chat/completions", {
               method: "POST",
               headers: {
                 "Authorization": "Bearer " + Deno.env.get("ZAI_API_KEY"),
@@ -602,12 +433,12 @@ Deno.serve(async (request: Request) => {
     });
 
     const synthesisConfigured = configuredProviders.some((provider) =>
-      provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "openai"
+      provider === "cloudflare" || provider === "zai" || provider === "nvidia"
     );
     return json(request, {
       answer: synthesisConfigured
         ? "Foram recuperadas referências do corpus, mas os fornecedores de síntese configurados não conseguiram produzir uma resposta nesta tentativa. Consulte as referências e tente novamente; a falha foi registada para diagnóstico."
-        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Z.AI, Groq, Cloudflare Workers AI ou OpenAI nos segredos da Edge Function.",
+        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Z.AI, Groq ou Cloudflare Workers AI nos segredos da Edge Function.",
       sources: references, sourceCount: references.length,
       aiConfigured: configuredProviders.length > 0,
       aiInvoked: groqInvoked,
@@ -620,7 +451,7 @@ Deno.serve(async (request: Request) => {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
     return json(request, {
       error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
-      aiConfigured: Boolean(Deno.env.get("GEMINI_API_KEY") || Deno.env.get("GROQ_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || Deno.env.get("OPENAI_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
+      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
       aiInvoked: groqInvoked
     }, 500);
   }
