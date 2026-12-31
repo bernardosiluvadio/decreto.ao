@@ -50,6 +50,6 @@ export function buildEvidenceOnlyAnswer(sources = []) {
     "",
     "## 5. Fontes",
     "",
-    ...usable.slice(0, 8).map((source) => "- " + cleanCell(source.reference, 12) + " " + cleanCell(source.title || source.diploma, 180) + (source.url ? " — " + source.url : ""))
+    ...usable.slice(0, 8).map((source) => "- " + cleanCell(source.reference, 12) + " " + cleanCell(source.title || source.diploma, 180) + (typeof source.url === "string" && source.url.startsWith("https://") ? " — " + source.url : ""))
   ].join("\n");
 }
