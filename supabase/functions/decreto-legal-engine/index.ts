@@ -11,9 +11,9 @@ import { buildEvidenceOnlyAnswer } from "../_shared/legal-evidence-fallback.mjs"
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
-const AI_TIMEOUT_MS = 25_000;
+const AI_TIMEOUT_MS = 8_000;
 
-const PROVIDER_FETCH_TIMEOUT_MS = 20_000;
+const PROVIDER_FETCH_TIMEOUT_MS = 6_000;
 
 async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}, timeoutMs = PROVIDER_FETCH_TIMEOUT_MS) {
   const controller = new AbortController();
@@ -184,24 +184,26 @@ Deno.serve(async (request: Request) => {
     // Search runs with the user's JWT so public-content RLS policies remain active.
     const searchQueries = buildLegalSearchQueries(query);
     const collectedRows: any[] = [];
-    let searchError: any = null;
-    for (const searchQuery of searchQueries) {
+    const searchResults = await Promise.all(searchQueries.map(async (searchQuery) => {
       const { data: rows, error } = await context.supabase.rpc(
         "search_legal_provisions",
         { p_query: searchQuery, p_limit: 10 }
       );
       if (error) {
-        searchError = error;
         console.error("[decreto-legal-engine] legal search failed:", error.message);
-        break;
+        return { rows: [], error };
       }
-      if (Array.isArray(rows)) {
-        for (const row of rows) {
-          const key = row?.id ?? [row?.version_id, row?.provision_number, row?.heading].join("|");
-          if (!collectedRows.some((existing) => (existing?.id ?? [existing?.version_id, existing?.provision_number, existing?.heading].join("|")) === key)) {
-            collectedRows.push(row);
-          }
-        }
+      return { rows: Array.isArray(rows) ? rows : [], error: null };
+    }));
+    const searchError = searchResults.find((result) => result.error)?.error ?? null;
+    const seenRows = new Set<string>();
+    for (const result of searchResults) {
+      for (const row of result.rows) {
+        const key = String(row?.id ?? [row?.version_id, row?.provision_number, row?.heading].join("|"));
+        if (seenRows.has(key)) continue;
+        seenRows.add(key);
+        collectedRows.push(row);
+        if (collectedRows.length >= 30) break;
       }
       if (collectedRows.length >= 30) break;
     }
@@ -225,7 +227,7 @@ Deno.serve(async (request: Request) => {
     const references = sourceContext(sources);
     const researchReferences = buildProviderSourceContext(references, { maxSources: 5, maxTextChars: 900 });
     const synthesisReferences = buildProviderSourceContext(references, { maxSources: 8, maxTextChars: 1400 });
-    if (configuredProviders.includes("groq")) {
+    if (references.length === 0 && configuredProviders.includes("groq")) {
       groqInvoked = true;
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
@@ -332,8 +334,15 @@ Deno.serve(async (request: Request) => {
         { role: "system", content: synthesisPrompt },
         { role: "user", content: "Pergunta: " + query + "\n\nExcerto(s) do corpus interno validado: " + JSON.stringify(synthesisReferences) }
       ];
+      const synthesisStartedAt = Date.now();
+      const synthesisBudgetMs = 12_000;
       for (const provider of getSynthesisProviderOrder(configuredProviders)) {
         if (!configuredProviders.includes(provider)) continue;
+        const providerTimeoutMs = Math.min(6_000, synthesisBudgetMs - (Date.now() - synthesisStartedAt));
+        if (providerTimeoutMs <= 0) {
+          console.warn("[decreto-legal-engine] synthesis time budget exhausted; using evidence fallback");
+          break;
+        }
         try {
           let answer = "";
           let model = "";
@@ -345,8 +354,7 @@ Deno.serve(async (request: Request) => {
                 method: "POST",
                 headers: { "Authorization": "Bearer " + Deno.env.get("CLOUDFLARE_API_TOKEN"), "Content-Type": "application/json" },
                 body: JSON.stringify({ messages: synthesisMessages })
-              }
-            );
+              }, providerTimeoutMs);
             if (!response.ok) {
               console.error("[decreto-legal-engine] Cloudflare AI failed:", response.status, (await response.text()).slice(0, 400));
               continue;
@@ -367,7 +375,7 @@ Deno.serve(async (request: Request) => {
                 temperature: 0.1,
                 max_completion_tokens: 6000
               })
-            });
+            }, providerTimeoutMs);
             if (!response.ok) {
               console.error("[decreto-legal-engine] Groq corpus synthesis failed:", response.status, (await response.text()).slice(0, 400));
               continue;
@@ -383,7 +391,7 @@ Deno.serve(async (request: Request) => {
                 "Content-Type": "application/json"
               },
               body: JSON.stringify({ model, messages: synthesisMessages, temperature: 0.1, max_tokens: 6000 })
-            });
+            }, providerTimeoutMs);
             if (!response.ok) {
               console.error("[decreto-legal-engine] NVIDIA NIM synthesis failed:", response.status, (await response.text()).slice(0, 400));
               continue;
@@ -399,7 +407,7 @@ Deno.serve(async (request: Request) => {
                 "Content-Type": "application/json"
               },
               body: JSON.stringify({ model, messages: synthesisMessages, temperature: 0.1, max_tokens: 6000 })
-            });
+            }, providerTimeoutMs);
             if (!response.ok) {
               console.error("[decreto-legal-engine] Z.AI synthesis failed:", response.status, (await response.text()).slice(0, 400));
               continue;

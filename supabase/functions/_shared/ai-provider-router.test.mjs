@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   getConfiguredAiProviders,
+  getProviderTimeoutMs,
   getSynthesisProviderOrder,
   getNvidiaModel,
   buildProviderSourceContext,
@@ -103,4 +104,10 @@ test("compacts corpus references for provider requests without losing citation i
   assert.equal(compact[0].reference, "[7]");
   assert.equal(compact[0].text.length, 500);
   assert.equal(compact[0].url, "https://diario.gov.ao/lei");
+});
+
+test("caps provider timeouts to the remaining global request budget", () => {
+  assert.equal(getProviderTimeoutMs(1000, 12000, 6000, 2000), 6000);
+  assert.equal(getProviderTimeoutMs(1000, 12000, 6000, 8000), 5000);
+  assert.equal(getProviderTimeoutMs(1000, 12000, 6000, 13000), 0);
 });
