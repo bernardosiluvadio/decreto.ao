@@ -68,13 +68,13 @@ function cleanArticleBody(lines) {
   let skipChapterTitle = false;
   return lines
     .filter((line) => {
-      if (/^CAPÍTULO\\s+[IVXLCDM]+$/i.test(line)) { skipChapterTitle = true; return false; }
+      if (/^CAPÍTULO\s+[IVXLCDM]+$/i.test(line)) { skipChapterTitle = true; return false; }
       if (skipChapterTitle) { skipChapterTitle = false; return false; }
-      return !/^Início da Página$/i.test(line) && !/^\\d{4,5}$/.test(line);
+      return !/^Início da Página$/i.test(line) && !/^\d{4,5}$/.test(line);
     })
-    .join("\\n")
-    .replace(/[ \\t]+\\n/g, "\\n")
-    .replace(/\\n{3,}/g, "\\n\\n")
+    .join("\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 
@@ -88,7 +88,9 @@ export function parseIrpsArticlesFromHtml(html) {
   const sequence = findCodeArticleSequence(lines);
   const articles = sequence.map((heading, index) => {
     const next = sequence[index + 1];
-    const section = lines.slice(heading.index + 1, next ? next.index : lines.length);
+    const annexIndex = next ? -1 : lines.findIndex((line, lineIndex) => lineIndex > heading.index && /^ANEXO I$/i.test(line));
+    const sectionEnd = next ? next.index : annexIndex >= 0 ? annexIndex : lines.length;
+    const section = lines.slice(heading.index + 1, sectionEnd);
     const title = section[0] ?? "";
     const body = cleanArticleBody(section.slice(title ? 1 : 0));
     if (!body || body.length < 20) {
