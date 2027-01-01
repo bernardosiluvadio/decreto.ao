@@ -77,7 +77,7 @@ test("deduplicates citations and rejects non-HTTPS URLs", () => {
         { title: "Insegura", url: "http://example.ao/a" }
       ],
       annotations: [{ url_citation: { title: "Fonte", url: "https://fonte.example.ao/a" } }]
-    }}
+    }}]
   });
   assert.equal(result.citations.length, 1);
 });
