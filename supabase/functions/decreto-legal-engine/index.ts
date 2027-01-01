@@ -231,9 +231,9 @@ Deno.serve(async (request: Request) => {
 
     // Keep the official publication discoverable and return the requested
     // article text when the internal verified corpus has not indexed it yet.
-    if (references.length === 0) {
-      const officialSource = getKnownAngolanLegalSource(query);
-      if (officialSource) {
+    const officialSource = getKnownAngolanLegalSource(query);
+    const hasMatchingIrpsCorpusSource = references.some((reference) => /12\\/26|IRPS/i.test(String(reference.diploma) + " " + String(reference.title)));
+    if (officialSource && !hasMatchingIrpsCorpusSource) {
         try {
           const articleSources = await fetchIrpsArticleSources(query);
           return json(request, {
