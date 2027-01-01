@@ -31,6 +31,7 @@ export function normalizeLegalSearchQuery(value) {
 }
 
 const LEGAL_QUERY_EXPANSIONS = [
+  { match: ["irps", "12/26", "codigo imposto rendimentos pessoas singulares", "imposto rendimentos pessoas singulares"], queries: ["IRPS", "Lei 12/26", "codigo imposto rendimentos pessoas singulares", "imposto rendimentos pessoas singulares"] },
   { match: ["registo criminal", "certificado registo criminal", "cadastro criminal"], queries: ["certificado registo criminal", "identificacao criminal", "antecedentes criminais", "cancelamento registo criminal"] },
   { match: ["identificacao civil", "bilhete identidade", "bilhete de identidade"], queries: ["bilhete identidade", "identificacao civil", "identificacao criminal"] },
   {
