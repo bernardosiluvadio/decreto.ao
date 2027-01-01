@@ -219,6 +219,7 @@ Deno.serve(async (request: Request) => {
     const groqKey = Deno.env.get("GROQ_API_KEY");
     const configuredProviders = getConfiguredAiProviders({
       GROQ_API_KEY: groqKey,
+      GEMINI_API_KEY: Deno.env.get("GEMINI_API_KEY"),
       CLOUDFLARE_ACCOUNT_ID: Deno.env.get("CLOUDFLARE_ACCOUNT_ID"),
       CLOUDFLARE_API_TOKEN: Deno.env.get("CLOUDFLARE_API_TOKEN"),
       ZAI_API_KEY: Deno.env.get("ZAI_API_KEY"),
@@ -321,7 +322,7 @@ Deno.serve(async (request: Request) => {
 
     // Groq, Z.A.I., NVIDIA and Cloudflare are ordered synthesis fallbacks; they may only
     // answer from validated internal corpus passages, never invent Web sources.
-    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "groq")) {
+    if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "gemini" || provider === "groq")) {
       const synthesisPrompt = [
         "És o assistente jurídico do decreto.ao, especializado no direito angolano.",
         "Responde exclusivamente com base nos excertos documentais fornecidos. Não uses conhecimento externo para preencher lacunas.",
@@ -378,6 +379,22 @@ Deno.serve(async (request: Request) => {
             }, providerTimeoutMs);
             if (!response.ok) {
               console.error("[decreto-legal-engine] Groq corpus synthesis failed:", response.status, (await response.text()).slice(0, 400));
+              continue;
+            }
+            const extracted = extractOpenAiCompatibleResponse(await response.json());
+            answer = extracted.answer;
+          } else if (provider === "gemini") {
+            model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+            const response = await fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+              method: "POST",
+              headers: {
+                "Authorization": "Bearer " + Deno.env.get("GEMINI_API_KEY"),
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({ model, messages: synthesisMessages, temperature: 0.1, max_tokens: 6000 })
+            }, providerTimeoutMs);
+            if (!response.ok) {
+              console.error("[decreto-legal-engine] Gemini synthesis failed:", response.status, (await response.text()).slice(0, 400));
               continue;
             }
             const extracted = extractOpenAiCompatibleResponse(await response.json());
@@ -442,7 +459,7 @@ Deno.serve(async (request: Request) => {
     });
 
     const synthesisConfigured = configuredProviders.some((provider) =>
-      provider === "groq" || provider === "zai" || provider === "nvidia" || provider === "cloudflare"
+      provider === "groq" || provider === "gemini" || provider === "zai" || provider === "nvidia" || provider === "cloudflare"
     );
     const evidenceAnswer = buildEvidenceOnlyAnswer(references);
     if (evidenceAnswer) {
@@ -472,7 +489,7 @@ Deno.serve(async (request: Request) => {
     return json(request, {
       answer: synthesisConfigured
         ? "Foram recuperadas referências do corpus, mas os fornecedores de síntese configurados não conseguiram produzir uma resposta nesta tentativa. Consulte as referências e tente novamente; a falha foi registada para diagnóstico."
-        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure Groq, Z.AI, NVIDIA NIM ou Cloudflare Workers AI nos segredos da Edge Function.",
+        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure Groq, Gemini, Z.AI, NVIDIA NIM ou Cloudflare Workers AI nos segredos da Edge Function.",
       sources: references, sourceCount: references.length,
       aiConfigured: configuredProviders.length > 0,
       aiInvoked: groqInvoked,
@@ -485,7 +502,7 @@ Deno.serve(async (request: Request) => {
     console.error("[decreto-legal-engine] request failed:", error instanceof Error ? error.message : "unknown");
     return json(request, {
       error: "Ocorreu um erro interno durante a consulta jurídica. Tente novamente.",
-      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
+      aiConfigured: Boolean(Deno.env.get("GROQ_API_KEY") || Deno.env.get("GEMINI_API_KEY") || Deno.env.get("ZAI_API_KEY") || Deno.env.get("NVIDIA_API_KEY") || (Deno.env.get("CLOUDFLARE_ACCOUNT_ID") && Deno.env.get("CLOUDFLARE_API_TOKEN"))),
       aiInvoked: groqInvoked
     }, 500);
   }
