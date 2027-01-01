@@ -1,4 +1,4 @@
-const DEFAULT_PROVIDER_ORDER = ["groq", "zai", "nvidia", "cloudflare"];
+const DEFAULT_PROVIDER_ORDER = ["groq", "gemini", "zai", "nvidia", "cloudflare"];
 
 export function getProviderTimeoutMs(startedAt, budgetMs, maxTimeoutMs, now = Date.now()) {
   const remaining = Math.max(0, budgetMs - (now - startedAt));
@@ -9,6 +9,7 @@ const ALLOWED_PROVIDERS = new Set(DEFAULT_PROVIDER_ORDER);
 export function getConfiguredAiProviders(env = {}) {
   const configured = {
     groq: Boolean(env.GROQ_API_KEY),
+    gemini: Boolean(env.GEMINI_API_KEY),
     zai: Boolean(env.ZAI_API_KEY),
     nvidia: Boolean(env.NVIDIA_API_KEY),
     cloudflare: Boolean(env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN)
