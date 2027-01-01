@@ -25,7 +25,7 @@ export function getKnownAngolanLegalSource(query) {
   const articleMatch = normalized.match(/\b(?:artigo|art\.?|art)\s*(\d{1,3})\b/u);
   const requestedArticle = articleMatch?.[1] ?? null;
   const articleNote = requestedArticle
-    ? "Foi identificado um pedido de consulta do artigo " + requestedArticle + ". O texto integral no Diário da República deve ser consultado; a referência não substitui a transcrição nem confirma o conteúdo do artigo; esta referência de fallback não substitui a transcrição nem confirma o conteúdo do artigo."
+    ? "Foi identificado um pedido de consulta do artigo " + requestedArticle + ". O texto integral no Diário da República deve ser consultado; esta referência não substitui a transcrição nem confirma o conteúdo do artigo."
     : "A Lei n.º 12/26 aprova o Código do Imposto sobre os Rendimentos das Pessoas Singulares (IRPS).";
 
   return {
