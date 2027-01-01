@@ -61,3 +61,24 @@ test("returns no variants for empty and non-string queries", () => {
   assert.deepEqual(buildLegalSearchQueries("   "), []);
   assert.deepEqual(buildLegalSearchQueries(null), []);
 });
+
+
+test("expands child-protection and juvenile-justice queries into Portuguese legal terminology", () => {
+  assert.deepEqual(buildLegalSearchQueries("lei de protecção de menores"), [
+    "protecao menores",
+    "protecao crianca",
+    "direitos crianca",
+    "julgado menores",
+    "menores tutelares"
+  ]);
+});
+
+test("expands common child-protection synonyms without requiring an act number", () => {
+  assert.deepEqual(buildLegalSearchQueries("Quais as normas sobre direitos da criança e tutelares?"), [
+    "direitos crianca tutelares",
+    "protecao crianca",
+    "protecao menores",
+    "julgado menores",
+    "medidas tutelares"
+  ]);
+});
