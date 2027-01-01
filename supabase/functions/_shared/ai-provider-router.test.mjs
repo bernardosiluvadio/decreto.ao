@@ -10,14 +10,14 @@ import {
 } from "./ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "./legal-research-prompt.mjs";
 
-test("prioritises only active providers: NVIDIA, Z.AI, Groq and Cloudflare", () => {
+test("prioritises Groq, Z.AI and NVIDIA before the remaining configured providers", () => {
   assert.deepEqual(getConfiguredAiProviders({
     NVIDIA_API_KEY: "nvidia",
     ZAI_API_KEY: "zai",
     GROQ_API_KEY: "groq",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
-  }), ["nvidia", "zai", "groq", "cloudflare"]);
+  }), ["groq", "zai", "nvidia", "cloudflare"]);
 });
 
 test("ignores retired Gemini and OpenRouter credentials", () => {
@@ -33,17 +33,17 @@ test("does not configure Cloudflare unless both credentials exist", () => {
   }), []);
 });
 
-test("keeps only providers with configured credentials, in priority order", () => {
+test("keeps only configured providers in Groq, Z.AI, NVIDIA priority order", () => {
   assert.deepEqual(getConfiguredAiProviders({
     GROQ_API_KEY: "groq",
     NVIDIA_API_KEY: "nvidia",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
-  }), ["nvidia", "groq", "cloudflare"]);
+  }), ["groq", "nvidia", "cloudflare"]);
 });
 
-test("uses only active providers in synthesis fallback order", () => {
-  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "groq", "zai", "nvidia", "gemini", "openai"]), ["nvidia", "zai", "groq", "cloudflare"]);
+test("uses Groq, Z.AI, NVIDIA then remaining providers for synthesis fallback", () => {
+  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "groq", "zai", "nvidia", "gemini", "openai"]), ["groq", "zai", "nvidia", "cloudflare"]);
 });
 
 test("uses the configured NVIDIA hosted model by default", () => {
@@ -77,7 +77,7 @@ test("deduplicates citations and rejects non-HTTPS URLs", () => {
         { title: "Insegura", url: "http://example.ao/a" }
       ],
       annotations: [{ url_citation: { title: "Fonte", url: "https://fonte.example.ao/a" } }]
-    }}]
+    }}
   });
   assert.equal(result.citations.length, 1);
 });
@@ -85,7 +85,7 @@ test("deduplicates citations and rejects non-HTTPS URLs", () => {
 test("keeps substantive anti-hallucination legal answer rules", () => {
   const prompt = buildLegalResearchPrompt("groq");
   assert.match(prompt, /explica com precisão o que a norma determina/);
-  assert.match(prompt, /Nunca uses a expressão 'conteúdo \(exemplo\)'/);
+  assert.match(prompt, /Nunca uses a expressão 'conteúdo \\(exemplo\\)'/);
   assert.match(prompt, /Não omitas informação relevante apenas para encurtar a resposta/);
   assert.match(prompt, /pontos não confirmados e limites da pesquisa/);
 });
