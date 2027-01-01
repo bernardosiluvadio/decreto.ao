@@ -31,7 +31,7 @@ function htmlToLines(html) {
 }
 
 function articleHeading(line) {
-  const match = String(line ?? "").match(/^Artigo\s+(\d{1,2})\s*[º°o.]?$/i);
+  const match = String(line ?? "").match(/^Artigo\s+(\d{1,2})(?:\s*[.º°o]+)?$/i);
   return match ? Number(match[1]) : null;
 }
 
