@@ -10,7 +10,7 @@ const ALLOWED_ACCESS_POLICIES = new Set([
   "contract_active",
 ]);
 
-const ACT_REFERENCE_PATTERN = /\\b(Lei|Decreto\\s+Presidencial|Decreto\\s+Executivo|Decreto\\s+Legislativo\\s+Presidencial|Decreto-Lei|Resolução|Rectificação|Retificação|Despacho|Aviso)\\s+(?:n\\.?\\s*[ºo°]\\s*)?([0-9]{1,4})\\s*\\/\\s*([0-9]{2,4})\\b/giu;
+const ACT_REFERENCE_PATTERN = /\b(Lei|Decreto\s+Presidencial|Decreto\s+Executivo|Decreto\s+Legislativo\s+Presidencial|Decreto-Lei|Resolução|Rectificação|Retificação|Despacho|Aviso)\s+(?:n\.?\s*[ºo°]\s*)?([0-9]{1,4})\s*\/\s*([0-9]{2,4})\b/giu;
 
 function clean(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -21,13 +21,13 @@ function field(value, camelCase, snakeCase) {
 }
 
 function parseIsoDate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
-  const date = new Date(`${value}T00:00:00.000Z`);
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value + "T00:00:00.000Z");
   return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
 }
 
 function normalizeActType(value) {
-  return clean(value).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/\\s+/g, " ");
+  return clean(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ");
 }
 
 function normalizeYear(value) {
@@ -41,7 +41,7 @@ function normalizeHost(value) {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:") return null;
-    return url.hostname.toLowerCase().replace(/\\.$/, "");
+    return url.hostname.toLowerCase().replace(/\.$/, "");
   } catch {
     return null;
   }
@@ -54,7 +54,7 @@ function hostBelongsToRegistry(url, registry) {
   const alternateUrls = field(registry, "alternateUrls", "alternate_urls");
   const registeredUrls = [canonicalUrl, ...(Array.isArray(alternateUrls) ? alternateUrls : [])];
   const registeredHosts = registeredUrls.map(normalizeHost).filter(Boolean);
-  return registeredHosts.some((host) => candidateHost === host || candidateHost.endsWith(`.${host}`));
+  return registeredHosts.some((host) => candidateHost === host || candidateHost.endsWith("." + host));
 }
 
 async function sha256Hex(bytes) {
@@ -68,10 +68,10 @@ function extractActReferences(text) {
   for (const match of text.matchAll(ACT_REFERENCE_PATTERN)) {
     const year = normalizeYear(match[3]);
     const reference = {
-      actType: match[1].replace(/\\s+/g, " "),
+      actType: match[1].replace(/\s+/g, " "),
       actNumber: match[2],
       actYear: year,
-      label: `${match[1]} n.º ${match[2]}/${match[3]}`,
+      label: match[1] + " n.º " + match[2] + "/" + match[3],
     };
     if (!references.some((item) => item.label.toLowerCase() === reference.label.toLowerCase())) references.push(reference);
   }
@@ -79,15 +79,15 @@ function extractActReferences(text) {
 }
 
 function analyseLegalSignals(text) {
-  const normalized = text.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+  const normalized = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const references = extractActReferences(text);
   const relations = [];
   const relationRules = [
-    { type: "amended_by", pattern: /\\b(alter\\w*|modifica\\w*|nova redaccao|nova redacao)\\b/ },
-    { type: "repealed_by", pattern: /\\b(revog\\w*|fica(m)?\\s+revogado(s|a|as)?)\\b/ },
-    { type: "rectifies", pattern: /\\b(rectifica|rectificacao|retifica|retificacao)\\b/ },
-    { type: "regulates", pattern: /\\b(regulamenta|regulamento)\\b/ },
-    { type: "consolidates", pattern: /\\b(republica|republicacao|texto consolidado)\\b/ },
+    { type: "amended_by", pattern: /\b(alter\w*|modifica\w*|nova redaccao|nova redacao)\b/ },
+    { type: "repealed_by", pattern: /\b(revog\w*|fica(m)?\s+revogado(s|a|as)?)\b/ },
+    { type: "rectifies", pattern: /\b(rectifica|rectificacao|retifica|retificacao)\b/ },
+    { type: "regulates", pattern: /\b(regulamenta|regulamento)\b/ },
+    { type: "consolidates", pattern: /\b(republica|republicacao|texto consolidado)\b/ },
   ];
   for (const rule of relationRules) {
     if (rule.pattern.test(normalized)) {
@@ -97,9 +97,9 @@ function analyseLegalSignals(text) {
   return {
     referencedActs: references,
     candidateRelations: relations,
-    hasTransitionalProvisions: /disposicoes?\\s+transitorias|normas?\\s+transitorias|regime\\s+transitorio/i.test(normalized),
-    hasEntryIntoForceClause: /entra\\s+em\\s+vigor|entrada\\s+em\\s+vigor|produz\\s+efeitos/i.test(normalized),
-    hasRepealClause: /\\brevog\\w*\\b|fica(m)?\\s+revogado/i.test(normalized),
+    hasTransitionalProvisions: /disposicoes?\s+transitorias|normas?\s+transitorias|regime\s+transitorio/i.test(normalized),
+    hasEntryIntoForceClause: /entra\s+em\s+vigor|entrada\s+em\s+vigor|produz\s+efeitos/i.test(normalized),
+    hasRepealClause: /\brevog\w*\b|fica(m)?\s+revogado/i.test(normalized),
   };
 }
 
@@ -148,8 +148,8 @@ export async function validateLegalDocument({
   const accessPolicy = field(sourceRegistry, "accessPolicy", "access_policy");
   const registryAllowed = isOfficial === true && isListed === true && discoveryEnabled === true
     && ingestionEnabled === true && ALLOWED_ACCESS_POLICIES.has(accessPolicy);
-  const registryRejected = isOfficial === false || isListed === false || ingestionEnabled === false
-    || (accessPolicy && !ALLOWED_ACCESS_POLICIES.has(accessPolicy));
+  const registryRejected = isOfficial === false || isListed === false
+    || accessPolicy === "subscription_only" || accessPolicy === "excluded_by_owner";
   addCheck("source_registry_authorized", registryAllowed, "A fonte está registada como oficial e autoriza ingestão pública.", registryRejected ? "blocking" : "warning");
 
   const registeredHostCount = [field(sourceRegistry, "canonicalUrl", "canonical_url"), ...(field(sourceRegistry, "alternateUrls", "alternate_urls") ?? [])]
