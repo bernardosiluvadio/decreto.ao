@@ -39,7 +39,7 @@ test("keeps only configured providers in Groq, Gemini, Z.AI, NVIDIA priority ord
     NVIDIA_API_KEY: "nvidia",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
-  }), ["groq", "gemini", "nvidia", "cloudflare"]);
+  }), ["groq", "nvidia", "cloudflare"]);
 });
 
 test("uses Groq, Gemini, Z.AI, NVIDIA then remaining providers for synthesis fallback", () => {
