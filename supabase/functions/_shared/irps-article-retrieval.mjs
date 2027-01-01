@@ -101,6 +101,7 @@ export function parseIrpsArticlesFromHtml(html) {
       throw new Error("O artigo " + heading.number + " não contém texto suficiente na transcrição consultada.");
     }
     return {
+      reference: "[" + (index + 1) + "]",
       act_type: "Lei",
       act_number: "12/26",
       act_year: 2026,
