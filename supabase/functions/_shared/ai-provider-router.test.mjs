@@ -10,19 +10,19 @@ import {
 } from "./ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "./legal-research-prompt.mjs";
 
-test("prioritises only active providers: NVIDIA, Z.AI, Groq and Cloudflare", () => {
+test("prioritises Groq, Gemini, Z.AI and NVIDIA before the remaining configured providers", () => {
   assert.deepEqual(getConfiguredAiProviders({
     NVIDIA_API_KEY: "nvidia",
     ZAI_API_KEY: "zai",
     GROQ_API_KEY: "groq",
+    GEMINI_API_KEY: "gemini",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
-  }), ["nvidia", "zai", "groq", "cloudflare"]);
+  }), ["groq", "gemini", "zai", "nvidia", "cloudflare"]);
 });
 
-test("ignores retired Gemini and OpenRouter credentials", () => {
+test("ignores OpenRouter credentials", () => {
   assert.deepEqual(getConfiguredAiProviders({
-    GEMINI_API_KEY: "gemini",
     OPENROUTER_API_KEY: "must-not-be-used"
   }), []);
 });
@@ -33,17 +33,17 @@ test("does not configure Cloudflare unless both credentials exist", () => {
   }), []);
 });
 
-test("keeps only providers with configured credentials, in priority order", () => {
+test("keeps only configured providers in Groq, Gemini, Z.AI, NVIDIA priority order", () => {
   assert.deepEqual(getConfiguredAiProviders({
     GROQ_API_KEY: "groq",
     NVIDIA_API_KEY: "nvidia",
     CLOUDFLARE_ACCOUNT_ID: "account",
     CLOUDFLARE_API_TOKEN: "token"
-  }), ["nvidia", "groq", "cloudflare"]);
+  }), ["groq", "nvidia", "cloudflare"]);
 });
 
-test("uses only active providers in synthesis fallback order", () => {
-  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "groq", "zai", "nvidia", "gemini", "openai"]), ["nvidia", "zai", "groq", "cloudflare"]);
+test("uses Groq, Gemini, Z.AI, NVIDIA then remaining providers for synthesis fallback", () => {
+  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "groq", "zai", "nvidia", "gemini", "openai"]), ["groq", "gemini", "zai", "nvidia", "cloudflare"]);
 });
 
 test("uses the configured NVIDIA hosted model by default", () => {
