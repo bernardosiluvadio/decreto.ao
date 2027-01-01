@@ -10,7 +10,8 @@ const edge = readFileSync(
 test("supplements the internal corpus with Groq live web research and keeps Gemini synthesis-only", () => {
   assert.match(edge, /buildLegalSearchQueries/);
   assert.match(edge, /groq_live_web_research/);
-  assert.match(edge, /GEMINI_API_KEY/);\n  assert.match(edge, /provider === "gemini"/);\n  assert.doesNotMatch(edge, /google_search|openrouter/i);
+  assert.match(edge, /GEMINI_API_KEY/);
+  assert.match(edge, /provider === "gemini"/);\n  assert.doesNotMatch(edge, /google_search|openrouter/i);
   assert.match(edge, /browser_search/);
 });
 
@@ -22,7 +23,7 @@ test("keeps external web references explicitly unvalidated", () => {
 });
 
 test("does not let synthesis-only fallbacks invent or discover legal sources", () => {
-  assert.match(edge, /Cloudflare and Z\.A\.I\. are synthesis-only fallbacks/);
+  assert.match(edge, /Groq, Z\.A\.I\., NVIDIA and Cloudflare are ordered synthesis fallbacks/);
   assert.match(edge, /internal_corpus_synthesis/);
   assert.match(edge, /Responde exclusivamente com base nos excertos documentais fornecidos/);
   assert.match(edge, /if \(references\.length && configuredProviders\.some/);
