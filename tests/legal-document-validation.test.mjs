@@ -77,6 +77,24 @@ test("rejects an exact duplicate by SHA-256 or external reference", async () => 
   assert.equal(result.duplicate, true);
 });
 
+test("keeps access_to_verify sources inconclusive instead of rejecting the document as invalid", async () => {
+  const result = await validateLegalDocument({
+    document: validDocument(),
+    sourceRegistry: { ...sourceRegistry, accessPolicy: "access_to_verify", ingestionEnabled: false },
+  });
+  assert.equal(result.status, legalValidationStatuses.INCONCLUSIVE);
+  assert.ok(result.warnings.includes("source_registry_authorized"));
+});
+
+test("rejects sources explicitly excluded by owner policy", async () => {
+  const result = await validateLegalDocument({
+    document: validDocument(),
+    sourceRegistry: { ...sourceRegistry, accessPolicy: "excluded_by_owner", ingestionEnabled: false },
+  });
+  assert.equal(result.status, legalValidationStatuses.REJECTED);
+  assert.ok(result.blockers.includes("source_registry_authorized"));
+});
+
 test("blocks the Third Series unless a direct verified contract and explicit authorization exist", async () => {
   const result = await validateLegalDocument({
     document: validDocument({ publicationSeries: "III" }),
@@ -149,7 +167,7 @@ test("does not treat a supplied file hash as verified when only extracted text i
 
 test("returns candidate legal relations as review signals, not as verified relationships", async () => {
   const result = await validateLegalDocument({
-    document: validDocument({ extractedText: `${documentText} A presente lei altera a Lei n.º 10/18 e revoga a Lei n.º 2/20.` }),
+    document: validDocument({ extractedText: documentText + " A presente lei altera a Lei n.º 10/18 e revoga a Lei n.º 2/20." }),
     sourceRegistry,
   });
   assert.ok(result.legalSignals.candidateRelations.some((item) => item.relationType === "amended_by"));
