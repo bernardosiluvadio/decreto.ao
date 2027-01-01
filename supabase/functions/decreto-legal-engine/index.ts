@@ -442,7 +442,7 @@ Deno.serve(async (request: Request) => {
     });
 
     const synthesisConfigured = configuredProviders.some((provider) =>
-      provider === "cloudflare" || provider === "zai" || provider === "nvidia"
+      provider === "groq" || provider === "zai" || provider === "nvidia" || provider === "cloudflare"
     );
     const evidenceAnswer = buildEvidenceOnlyAnswer(references);
     if (evidenceAnswer) {
@@ -472,7 +472,7 @@ Deno.serve(async (request: Request) => {
     return json(request, {
       answer: synthesisConfigured
         ? "Foram recuperadas referências do corpus, mas os fornecedores de síntese configurados não conseguiram produzir uma resposta nesta tentativa. Consulte as referências e tente novamente; a falha foi registada para diagnóstico."
-        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure NVIDIA NIM, Z.AI, Groq ou Cloudflare Workers AI nos segredos da Edge Function.",
+        : "A pesquisa documental encontrou disposições no corpus interno, mas não existe um fornecedor de síntese do corpus disponível. Configure Groq, Z.AI, NVIDIA NIM ou Cloudflare Workers AI nos segredos da Edge Function.",
       sources: references, sourceCount: references.length,
       aiConfigured: configuredProviders.length > 0,
       aiInvoked: groqInvoked,
