@@ -9,6 +9,7 @@ import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchMod
 import { buildLegalResearchPrompt } from "../_shared/legal-research-prompt.mjs";
 import { buildEvidenceOnlyAnswer } from "../_shared/legal-evidence-fallback.mjs";
 import { getKnownAngolanLegalSource, buildKnownAngolanLegalAnswer } from "../_shared/angolan-official-legal-sources.mjs";
+import { fetchIrpsArticleSources, buildIrpsArticleAnswer } from "../_shared/irps-article-retrieval.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
@@ -228,26 +229,48 @@ Deno.serve(async (request: Request) => {
     });
     const references = sourceContext(sources);
 
-    // Known official Angolan publications remain discoverable even when the
-    // internal corpus has not indexed them yet and external AI providers fail.
+    // Keep the official publication discoverable and return the requested
+    // article text when the internal verified corpus has not indexed it yet.
     if (references.length === 0) {
       const officialSource = getKnownAngolanLegalSource(query);
       if (officialSource) {
-        return json(request, {
-          answer: buildKnownAngolanLegalAnswer(officialSource),
-          sources: [officialSource],
-          sourceCount: 1,
-          internalSourceCount: 0,
-          externalSourceCount: 1,
-          aiConfigured: configuredProviders.length > 0,
-          aiInvoked: false,
-          searchMode: "official_gazette_registry_fallback",
-          researchStatus: "official_source_identified",
-          partialResults: Boolean(officialSource.requested_article),
-          sourceValidation: "official_publication_metadata_confirmed",
-          legalStatusConfirmed: true,
-          webSearchEnabled: false
-        });
+        try {
+          const articleSources = await fetchIrpsArticleSources(query);
+          return json(request, {
+            answer: buildIrpsArticleAnswer(articleSources, query),
+            sources: articleSources,
+            sourceCount: articleSources.length,
+            internalSourceCount: 0,
+            externalSourceCount: articleSources.length,
+            aiConfigured: configuredProviders.length > 0,
+            aiInvoked: false,
+            searchMode: "official_irps_article_text_fallback",
+            researchStatus: "official_articles_retrieved",
+            partialResults: false,
+            sourceValidation: "official_publication_metadata_confirmed_secondary_transcription_not_independently_verified",
+            textValidationStatus: "secondary_transcription_not_independently_verified",
+            legalStatusConfirmed: true,
+            webSearchEnabled: false
+          });
+        } catch (articleError) {
+          console.error("[decreto-legal-engine] IRPS article retrieval failed:", articleError instanceof Error ? articleError.message : "unknown");
+          return json(request, {
+            answer: buildKnownAngolanLegalAnswer(officialSource) +
+              "\\n\\n**Texto dos artigos:** A transcrição integral não ficou disponível nesta tentativa. Consulte a edição oficial do Diário da República.",
+            sources: [officialSource],
+            sourceCount: 1,
+            internalSourceCount: 0,
+            externalSourceCount: 1,
+            aiConfigured: configuredProviders.length > 0,
+            aiInvoked: false,
+            searchMode: "official_gazette_registry_fallback",
+            researchStatus: "official_source_identified_article_text_unavailable",
+            partialResults: true,
+            sourceValidation: "official_publication_metadata_confirmed",
+            legalStatusConfirmed: true,
+            webSearchEnabled: false
+          });
+        }
       }
     }
     const researchReferences = buildProviderSourceContext(references, { maxSources: 5, maxTextChars: 900 });
