@@ -8,6 +8,7 @@ import { normalizeLegalSearchQuery, buildLegalSearchQueries } from "../_shared/l
 import { getConfiguredAiProviders, getSynthesisProviderOrder, getGroqResearchModels, buildProviderSourceContext, getNvidiaModel, extractOpenAiCompatibleResponse } from "../_shared/ai-provider-router.mjs";
 import { buildLegalResearchPrompt } from "../_shared/legal-research-prompt.mjs";
 import { buildEvidenceOnlyAnswer } from "../_shared/legal-evidence-fallback.mjs";
+import { getKnownAngolanLegalSource, buildKnownAngolanLegalAnswer } from "../_shared/angolan-official-legal-sources.mjs";
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
@@ -226,6 +227,29 @@ Deno.serve(async (request: Request) => {
       NVIDIA_API_KEY: Deno.env.get("NVIDIA_API_KEY"),
     });
     const references = sourceContext(sources);
+
+    // Known official Angolan publications remain discoverable even when the
+    // internal corpus has not indexed them yet and external AI providers fail.
+    if (references.length === 0) {
+      const officialSource = getKnownAngolanLegalSource(query);
+      if (officialSource) {
+        return json(request, {
+          answer: buildKnownAngolanLegalAnswer(officialSource),
+          sources: [officialSource],
+          sourceCount: 1,
+          internalSourceCount: 0,
+          externalSourceCount: 1,
+          aiConfigured: configuredProviders.length > 0,
+          aiInvoked: false,
+          searchMode: "official_gazette_registry_fallback",
+          researchStatus: "official_source_identified",
+          partialResults: Boolean(officialSource.requested_article),
+          sourceValidation: "official_publication_metadata_confirmed",
+          legalStatusConfirmed: true,
+          webSearchEnabled: false
+        });
+      }
+    }
     const researchReferences = buildProviderSourceContext(references, { maxSources: 5, maxTextChars: 900 });
     const synthesisReferences = buildProviderSourceContext(references, { maxSources: 8, maxTextChars: 1400 });
     if (references.length === 0 && configuredProviders.includes("groq")) {
