@@ -58,7 +58,7 @@ const LEGAL_QUERY_EXPANSIONS = [
   { match: ["seguros", "actividade seguradora", "fundos de pensoes"], queries: ["actividade seguradora", "contrato seguro", "fundos de pensoes", "supervisao seguros"] },
   { match: ["constituicao", "direitos fundamentais", "liberdades fundamentais", "organizacao do estado"], queries: ["constituicao republica angola", "direitos fundamentais", "organizacao estado", "garantias constitucionais"] },
   { match: ["processo penal", "codigo penal", "crime", "crimes", "medida de coaccao"], queries: ["codigo penal", "processo penal", "responsabilidade criminal", "medidas coaccao"] },
-  { match: ["protecao menores", "protecao crianca", "protecao criancas", "direitos crianca", "direitos menores", "julgado menores", "medidas tutelares"], queries: ["protecao crianca", "protecao menores", "direitos crianca", "julgado menores", "medidas tutelares"] },
+  { match: ["protecao menores", "protecao crianca", "protecao criancas", "direitos crianca", "direitos menores", "julgado menores", "medidas tutelares"], queries: ["protecao crianca", "protecao menores", "direitos crianca", "julgado menores", "medidas tutelares"] }
 ];
 
 export function buildLegalSearchQueries(value) {
