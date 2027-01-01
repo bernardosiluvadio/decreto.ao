@@ -6,22 +6,22 @@ Aumentar a disponibilidade do assistente jurídico sem substituir a infraestrutu
 
 ## Fluxo
 
-1. O cliente inicia ou reutiliza uma sessão anónima Supabase e envia a pergunta à Edge Function.
-2. A função valida o JWT, aplica a quota existente de 20 consultas por utilizador/hora e pesquisa o corpus com o cliente Supabase autenticado.
-3. A pesquisa Web tenta Groq e, se não produzir resposta, Gemini.
-4. Se a pesquisa Web falhar, Cloudflare Workers AI e OpenRouter podem sintetizar exclusivamente a partir de disposições internas validadas. Sem fontes internas, não respondem.
-5. A resposta devolve fornecedor/modelo, modo de pesquisa, fontes internas e externas e estado de validação.
+1. O cliente inicia ou reutiliza uma sessão Supabase e envia a pergunta à Edge Function.
+2. A função valida o JWT, aplica a quota existente de 20 consultas por utilizador/hora e pesquisa o corpus com o cliente Supabase autenticado. As variantes de pesquisa SQL são executadas em paralelo e os resultados são deduplicados.
+3. Quando o corpus não contém disposições relevantes, Groq é o primeiro fornecedor de pesquisa Web, usando `browser_search`. As referências externas permanecem não validadas.
+4. Quando existem disposições internas, a síntese segue a ordem Groq → Z.AI → NVIDIA NIM → Cloudflare Workers AI, usando apenas os excertos internos fornecidos.
+5. Se um fornecedor falhar, o motor passa ao próximo dentro de um orçamento temporal global limitado. A resposta devolve fornecedor/modelo, modo de pesquisa, fontes internas e externas e estado de validação.
 
-## Fornecedores e limites de responsabilidade
+## Fornecedores e prioridades
 
-| Fornecedor | Papel | Pode pesquisar a Web nesta implementação? |
-| --- | --- | --- |
-| Groq | Principal motor de pesquisa e síntese | Sim, via `browser_search` |
-| Gemini | Segundo motor de pesquisa e síntese | Sim, via Google Search grounding |
-| Cloudflare Workers AI | Fallback de síntese a partir do corpus | Não |
-| OpenRouter | Último fallback de síntese a partir do corpus | Não |
+| Prioridade | Fornecedor | Papel | Pesquisa Web |
+| --- | --- | --- | --- |
+| 1 | Groq | Pesquisa Web principal e primeira opção de síntese | Sim, via `browser_search` |
+| 2 | Z.AI | Primeira reserva de síntese do corpus | Não nesta implementação |
+| 3 | NVIDIA NIM | Segunda reserva de síntese do corpus | Não nesta implementação |
+| 4 | Cloudflare Workers AI | Reserva final de síntese do corpus | Não |
 
-Cloudflare e OpenRouter não podem criar referências, artigos ou conclusões jurídicas sem documentos internos. O fallback não transforma excertos parciais em texto integral.
+Z.AI, NVIDIA e Cloudflare não podem inventar fontes, artigos ou conclusões jurídicas. Só podem sintetizar disposições internas validadas. A pesquisa Web é executada pelo Groq nesta versão; não se deve anunciar os outros fornecedores como motores de pesquisa Web enquanto não existir integração de pesquisa externa comprovada para cada um.
 
 ## Segurança e governação jurídica
 
@@ -42,17 +42,17 @@ Em Supabase > Edge Functions > Secrets, no projecto dedicado DECRETO.AO:
 
 | Segredo | Obrigatório? | Utilização |
 | --- | --- | --- |
-| `GROQ_API_KEY` | Recomendado | Pesquisa Web principal |
-| `GROQ_MODEL` | Não | Modelo Groq; default `openai/gpt-oss-120b` |
-| `GEMINI_API_KEY` | Recomendado | Pesquisa Web de reserva |
-| `GEMINI_MODEL` | Não | Modelo Gemini; default `gemini-3.8-flash` |
+| `GROQ_API_KEY` | Recomendado | Pesquisa Web principal e síntese |
+| `GROQ_MODEL` | Não | Modelo Groq; default `openai/gpt-oss-20b` |
+| `ZAI_API_KEY` | Opcional | Primeira reserva de síntese |
+| `ZAI_MODEL` | Não | Modelo Z.AI; default `glm-4.7-flash` |
+| `NVIDIA_API_KEY` | Opcional | Segunda reserva de síntese |
+| `NVIDIA_MODEL` | Não | Modelo NVIDIA NIM; default `nvidia/nemotron-3.5-lightning-30b-a3b` |
 | `CLOUDFLARE_ACCOUNT_ID` | Opcional | Conta Workers AI |
 | `CLOUDFLARE_API_TOKEN` | Opcional | Token com permissões Workers AI |
-| `CLOUDFLARE_MODEL` | Não | Modelo; default `@cf/meta/llama-3.3-70b-instruct-fp8-fast` |
-| `OPENROUTER_API_KEY` | Opcional | Fallback de síntese |
-| `OPENROUTER_MODEL` | Não | Modelo; default `openrouter/free` |
+| `CLOUDFLARE_MODEL` | Não | Modelo Workers AI |
 
-A ordem implementada é Groq → Gemini → Cloudflare → OpenRouter. Os fornecedores só são tentados quando os respectivos segredos estão configurados.
+A ordem efectiva de utilização é Groq → Z.AI → NVIDIA NIM → Cloudflare Workers AI. Só são tentados fornecedores cujos segredos estejam configurados. Gemini e OpenRouter não fazem parte da lista activa.
 
 ## Limites gratuitos
 
@@ -68,4 +68,4 @@ Não existe API comercial que garanta uso ilimitado e gratuito. Os planos gratui
 
 ## Estado desta alteração
 
-Esta arquitectura é implementada numa branch de trabalho e deve ser validada em CI e no ambiente Supabase antes de ser promovida para produção. A criação de um PR não significa que a função já esteja publicada ou que os novos segredos já estejam configurados.
+Esta arquitectura é implementada numa branch de trabalho e deve ser validada em CI e no ambiente Supabase antes de ser promovida para produção. A criação de um PR não significa que a função já esteja publicada ou que os segredos estejam configurados. Os limites temporais reduzem a espera sequencial, mas a latência real depende da disponibilidade e da rede de cada fornecedor.
