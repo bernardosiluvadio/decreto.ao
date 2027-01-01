@@ -68,6 +68,7 @@ test("expands child-protection and juvenile-justice queries into Portuguese lega
   assert.deepEqual(buildLegalSearchQueries("lei de protecção de menores"), [
     "proteccao menores",
     "protecao crianca",
+    "protecao menores",
     "direitos crianca",
     "julgado menores"
   ]);
@@ -78,6 +79,7 @@ test("expands common child-protection synonyms without requiring an act number",
     "direitos crianca tutelares",
     "protecao crianca",
     "protecao menores",
+    "direitos crianca",
     "julgado menores"
   ]);
 });
