@@ -11,7 +11,8 @@ test("supplements the internal corpus with Groq live web research and keeps Gemi
   assert.match(edge, /buildLegalSearchQueries/);
   assert.match(edge, /groq_live_web_research/);
   assert.match(edge, /GEMINI_API_KEY/);
-  assert.match(edge, /provider === "gemini"/);\n  assert.doesNotMatch(edge, /google_search|openrouter/i);
+  assert.match(edge, /provider === "gemini"/);
+  assert.doesNotMatch(edge, /google_search|openrouter/i);
   assert.match(edge, /browser_search/);
 });
 
