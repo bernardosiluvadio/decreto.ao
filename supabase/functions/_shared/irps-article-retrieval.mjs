@@ -2,6 +2,10 @@ const IRPS_HTML_URL = "https://www.angolex.com/paginas/leis/codigo-imposto-rendi
 const OFFICIAL_READER_URL = "https://diariodarepublica.gov.ao/dr/i-serie/2026/246/ler";
 const OFFICIAL_PDF_URL = "https://diariodarepublica.gov.ao/dr/i-serie/2026/246/pdf";
 
+let cachedArticles = null;
+let cachedAt = 0;
+const ARTICLE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
 function decodeHtml(value) {
   return String(value ?? "")
     .replace(/&nbsp;|&#160;/gi, " ")
@@ -161,9 +165,16 @@ export async function fetchIrpsArticleSources(query, timeoutMs = 6500) {
       signal: controller.signal
     });
     if (!response.ok) throw new Error("A fonte de transcrição respondeu com HTTP " + response.status + ".");
-    const html = await response.text();
-    if (html.length < 30000 || html.length > 8_000_000) throw new Error("A transcrição da Lei n.º 12/26 está incompleta ou excede o limite de segurança.");
-    const articles = parseIrpsArticlesFromHtml(html);
+    let articles = cachedArticles;
+    if (!articles || Date.now() - cachedAt > ARTICLE_CACHE_TTL_MS) {
+      const html = await response.text();
+      if (html.length < 30000 || html.length > 8_000_000) throw new Error("A transcrição da Lei n.º 12/26 está incompleta ou excede o limite de segurança.");
+      articles = parseIrpsArticlesFromHtml(html);
+      cachedArticles = articles;
+      cachedAt = Date.now();
+    } else {
+      await response.body?.cancel();
+    }
     const selected = selectIrpsArticles(articles, query, 5);
     if (!selected.length) throw new Error("Não foi possível localizar o artigo ou os artigos solicitados.");
     return selected;
@@ -198,7 +209,7 @@ export function buildIrpsArticleAnswer(articles, query) {
     "",
     "[Consultar a edição oficial no Diário da República](" + OFFICIAL_READER_URL + ") · [Abrir o PDF oficial](" + OFFICIAL_PDF_URL + ")",
     "",
-    "_Nota de integridade: a publicação, a identificação do diploma e a numeração dos 65 artigos são confirmadas pela edição oficial. O texto apresentado é obtido de uma transcrição secundária para disponibilização imediata e ainda deve ser confrontado integralmente com o PDF oficial antes de ser marcado como transcrição jurídica verificada no corpus._"
+    "_Nota de integridade: a publicação, a identificação do diploma e a numeração dos 65 artigos são confirmadas pela edição oficial. O texto foi recuperado da transcrição secundária da AngoLEX para disponibilização imediata; ainda deve ser confrontado integralmente com o PDF oficial antes de ser marcado como transcrição jurídica verificada no corpus._"
   );
   return sections.join("\n");
 }
