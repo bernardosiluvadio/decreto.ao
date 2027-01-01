@@ -69,7 +69,7 @@ test("expands child-protection and juvenile-justice queries into Portuguese lega
     "protecao crianca",
     "direitos crianca",
     "julgado menores",
-    "menores tutelares"
+    "medidas tutelares"
   ]);
 });
 
