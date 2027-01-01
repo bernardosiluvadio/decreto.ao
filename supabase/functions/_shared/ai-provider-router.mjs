@@ -1,4 +1,4 @@
-const DEFAULT_PROVIDER_ORDER = ["nvidia", "zai", "groq", "cloudflare"];
+const DEFAULT_PROVIDER_ORDER = ["groq", "zai", "nvidia", "cloudflare"];
 
 export function getProviderTimeoutMs(startedAt, budgetMs, maxTimeoutMs, now = Date.now()) {
   const remaining = Math.max(0, budgetMs - (now - startedAt));
@@ -8,17 +8,16 @@ const ALLOWED_PROVIDERS = new Set(DEFAULT_PROVIDER_ORDER);
 
 export function getConfiguredAiProviders(env = {}) {
   const configured = {
-    nvidia: Boolean(env.NVIDIA_API_KEY),
-    zai: Boolean(env.ZAI_API_KEY),
     groq: Boolean(env.GROQ_API_KEY),
+    zai: Boolean(env.ZAI_API_KEY),
+    nvidia: Boolean(env.NVIDIA_API_KEY),
     cloudflare: Boolean(env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN)
   };
   return DEFAULT_PROVIDER_ORDER.filter((provider) => ALLOWED_PROVIDERS.has(provider) && configured[provider]);
 }
 
 export function getSynthesisProviderOrder(configuredProviders = []) {
-  const priority = ["nvidia", "zai", "groq", "cloudflare"];
-  return priority.filter((provider) => configuredProviders.includes(provider));
+  return DEFAULT_PROVIDER_ORDER.filter((provider) => configuredProviders.includes(provider));
 }
 
 export function buildProviderSourceContext(sources = [], options = {}) {
@@ -72,5 +71,3 @@ export function extractOpenAiCompatibleResponse(payload) {
 export function getNvidiaModel(env = {}) {
   return env.NVIDIA_MODEL || "nvidia/nemotron-3.5-lightning-30b-a3b";
 }
-
-
