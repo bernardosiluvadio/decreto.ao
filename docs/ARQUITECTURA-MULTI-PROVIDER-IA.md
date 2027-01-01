@@ -9,7 +9,7 @@ Aumentar a disponibilidade do assistente jurídico sem substituir a infraestrutu
 1. O cliente inicia ou reutiliza uma sessão Supabase e envia a pergunta à Edge Function.
 2. A função valida o JWT, aplica a quota existente de 20 consultas por utilizador/hora e pesquisa o corpus com o cliente Supabase autenticado. As variantes de pesquisa SQL são executadas em paralelo e os resultados são deduplicados.
 3. Quando o corpus não contém disposições relevantes, Groq é o primeiro fornecedor de pesquisa Web, usando `browser_search`. As referências externas permanecem não validadas.
-4. Quando existem disposições internas, a síntese segue a ordem Groq → Z.AI → NVIDIA NIM → Cloudflare Workers AI, usando apenas os excertos internos fornecidos.
+4. Quando existem disposições internas, a síntese segue a ordem Groq → Gemini → Z.AI → NVIDIA NIM → Cloudflare Workers AI, usando apenas os excertos internos fornecidos.
 5. Se um fornecedor falhar, o motor passa ao próximo dentro de um orçamento temporal global limitado. A resposta devolve fornecedor/modelo, modo de pesquisa, fontes internas e externas e estado de validação.
 
 ## Fornecedores e prioridades
@@ -17,9 +17,10 @@ Aumentar a disponibilidade do assistente jurídico sem substituir a infraestrutu
 | Prioridade | Fornecedor | Papel | Pesquisa Web |
 | --- | --- | --- | --- |
 | 1 | Groq | Pesquisa Web principal e primeira opção de síntese | Sim, via `browser_search` |
-| 2 | Z.AI | Primeira reserva de síntese do corpus | Não nesta implementação |
-| 3 | NVIDIA NIM | Segunda reserva de síntese do corpus | Não nesta implementação |
-| 4 | Cloudflare Workers AI | Reserva final de síntese do corpus | Não |
+| 2 | Gemini | Reserva de síntese do corpus | Não nesta implementação |
+| 3 | Z.AI | Primeira reserva de síntese do corpus | Não nesta implementação |
+| 4 | NVIDIA NIM | Segunda reserva de síntese do corpus | Não nesta implementação |
+| 5 | Cloudflare Workers AI | Reserva final de síntese do corpus | Não |
 
 Z.AI, NVIDIA e Cloudflare não podem inventar fontes, artigos ou conclusões jurídicas. Só podem sintetizar disposições internas validadas. A pesquisa Web é executada pelo Groq nesta versão; não se deve anunciar os outros fornecedores como motores de pesquisa Web enquanto não existir integração de pesquisa externa comprovada para cada um.
 
@@ -44,6 +45,8 @@ Em Supabase > Edge Functions > Secrets, no projecto dedicado DECRETO.AO:
 | --- | --- | --- |
 | `GROQ_API_KEY` | Recomendado | Pesquisa Web principal e síntese |
 | `GROQ_MODEL` | Não | Modelo Groq; default `openai/gpt-oss-20b` |
+| `GEMINI_API_KEY` | Opcional | Segunda opção de síntese do corpus, via API compatível com OpenAI |
+| `GEMINI_MODEL` | Não | Modelo Gemini; default `gemini-2.5-flash` |
 | `ZAI_API_KEY` | Opcional | Primeira reserva de síntese |
 | `ZAI_MODEL` | Não | Modelo Z.AI; default `glm-4.7-flash` |
 | `NVIDIA_API_KEY` | Opcional | Segunda reserva de síntese |
@@ -52,7 +55,7 @@ Em Supabase > Edge Functions > Secrets, no projecto dedicado DECRETO.AO:
 | `CLOUDFLARE_API_TOKEN` | Opcional | Token com permissões Workers AI |
 | `CLOUDFLARE_MODEL` | Não | Modelo Workers AI |
 
-A ordem efectiva de utilização é Groq → Z.AI → NVIDIA NIM → Cloudflare Workers AI. Só são tentados fornecedores cujos segredos estejam configurados. Gemini e OpenRouter não fazem parte da lista activa.
+A ordem efectiva de utilização é Groq → Gemini → Z.AI → NVIDIA NIM → Cloudflare Workers AI. Só são tentados fornecedores cujos segredos estejam configurados. OpenRouter não faz parte da lista activa.
 
 ## Limites gratuitos
 
