@@ -42,7 +42,7 @@ test("keeps only providers with configured credentials, in priority order", () =
 });
 
 test("uses only supported providers in synthesis fallback order", () => {
-  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "groq", "zai", "nvidia", "gemini", "openai"]), ["nvidia", "zai", "groq", "cloudflare"]);
+  assert.deepEqual(getSynthesisProviderOrder(["cloudflare", "groq", "zai", "nvidia", "gemini", "openai"]), ["groq", "gemini", "zai", "nvidia", "cloudflare"]);
 });
 
 test("uses the configured NVIDIA hosted model by default", () => {
