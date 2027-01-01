@@ -157,30 +157,29 @@ export function selectIrpsArticles(articles, query, limit = 5) {
 }
 
 export async function fetchIrpsArticleSources(query, timeoutMs = 6500) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(IRPS_HTML_URL, {
-      headers: { "Accept": "text/html,application/xhtml+xml", "User-Agent": "DECRETO.AO-Legal-Research/1.0" },
-      signal: controller.signal
-    });
-    if (!response.ok) throw new Error("A fonte de transcrição respondeu com HTTP " + response.status + ".");
-    let articles = cachedArticles;
-    if (!articles || Date.now() - cachedAt > ARTICLE_CACHE_TTL_MS) {
+  let articles = cachedArticles;
+  if (!articles || Date.now() - cachedAt > ARTICLE_CACHE_TTL_MS) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(IRPS_HTML_URL, {
+        headers: { "Accept": "text/html,application/xhtml+xml", "User-Agent": "DECRETO.AO-Legal-Research/1.0" },
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error("A fonte de transcrição respondeu com HTTP " + response.status + ".");
       const html = await response.text();
       if (html.length < 30000 || html.length > 8_000_000) throw new Error("A transcrição da Lei n.º 12/26 está incompleta ou excede o limite de segurança.");
       articles = parseIrpsArticlesFromHtml(html);
       cachedArticles = articles;
       cachedAt = Date.now();
-    } else {
-      await response.body?.cancel();
+    } finally {
+      clearTimeout(timeout);
     }
-    const selected = selectIrpsArticles(articles, query, 5);
-    if (!selected.length) throw new Error("Não foi possível localizar o artigo ou os artigos solicitados.");
-    return selected;
-  } finally {
-    clearTimeout(timeout);
   }
+
+  const selected = selectIrpsArticles(articles, query, 5);
+  if (!selected.length) throw new Error("Não foi possível localizar o artigo ou os artigos solicitados.");
+  return selected;
 }
 
 export function buildIrpsArticleAnswer(articles, query) {
