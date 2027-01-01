@@ -11,7 +11,7 @@ import { buildEvidenceOnlyAnswer } from "../_shared/legal-evidence-fallback.mjs"
 
 const DEFAULT_ALLOWED_ORIGINS = ["https://decretoao.vercel.app"];
 const MAX_REQUEST_BYTES = 32 * 1024;
-const AI_TIMEOUT_MS = 8_000;
+const AI_TIMEOUT_MS = 7_000;
 
 const PROVIDER_FETCH_TIMEOUT_MS = 6_000;
 
@@ -319,7 +319,7 @@ Deno.serve(async (request: Request) => {
     }
 
 
-    // Cloudflare and Z.A.I. are synthesis-only fallbacks: they may only
+    // Groq, Z.A.I., NVIDIA and Cloudflare are ordered synthesis fallbacks; they may only
     // answer from validated internal corpus passages, never invent Web sources.
     if (references.length && configuredProviders.some((provider) => provider === "cloudflare" || provider === "zai" || provider === "nvidia" || provider === "groq")) {
       const synthesisPrompt = [
@@ -335,10 +335,10 @@ Deno.serve(async (request: Request) => {
         { role: "user", content: "Pergunta: " + query + "\n\nExcerto(s) do corpus interno validado: " + JSON.stringify(synthesisReferences) }
       ];
       const synthesisStartedAt = Date.now();
-      const synthesisBudgetMs = 12_000;
+      const synthesisBudgetMs = 9_000;
       for (const provider of getSynthesisProviderOrder(configuredProviders)) {
         if (!configuredProviders.includes(provider)) continue;
-        const providerTimeoutMs = Math.min(6_000, synthesisBudgetMs - (Date.now() - synthesisStartedAt));
+        const providerTimeoutMs = Math.min(3_000, synthesisBudgetMs - (Date.now() - synthesisStartedAt));
         if (providerTimeoutMs <= 0) {
           console.warn("[decreto-legal-engine] synthesis time budget exhausted; using evidence fallback");
           break;
