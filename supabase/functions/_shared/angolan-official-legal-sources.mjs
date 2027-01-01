@@ -25,7 +25,7 @@ export function getKnownAngolanLegalSource(query) {
   const articleMatch = normalized.match(/\b(?:artigo|art\.?|art)\s*(\d{1,3})\b/u);
   const requestedArticle = articleMatch?.[1] ?? null;
   const articleNote = requestedArticle
-    ? "Foi identificado um pedido de consulta do artigo " + requestedArticle + ". O texto integral desse artigo deve ser consultado no diploma oficial; esta referência de fallback não substitui a transcrição nem confirma o conteúdo do artigo."
+    ? "Foi identificado um pedido de consulta do artigo " + requestedArticle + ". O texto integral no Diário da República deve ser consultado; a referência não substitui a transcrição nem confirma o conteúdo do artigo; esta referência de fallback não substitui a transcrição nem confirma o conteúdo do artigo."
     : "A Lei n.º 12/26 aprova o Código do Imposto sobre os Rendimentos das Pessoas Singulares (IRPS).";
 
   return {
@@ -62,7 +62,7 @@ export function getKnownAngolanLegalSource(query) {
 
 export function buildKnownAngolanLegalAnswer(source) {
   const articleMessage = source.requested_article
-    ? "\\n\\n**Artigo solicitado:** " + source.requested_article + ". O texto integral do artigo deve ser aberto no Diário da República; não apresento uma transcrição que ainda não foi indexada no corpus."
+    ? "\n\n**Artigo solicitado:** " + source.requested_article + ". O texto integral do artigo deve ser aberto no Diário da República; não apresento uma transcrição que ainda não foi indexada no corpus."
     : "";
   return [
     "## 1. Diploma identificado",
@@ -78,5 +78,5 @@ export function buildKnownAngolanLegalAnswer(source) {
     articleMessage,
     "",
     "_Nota: esta resposta identifica o diploma e os seus dados de publicação. Para análise de taxas, categorias ou artigos específicos, deve ser consultado o texto integral oficial._"
-  ].join("\\n");
+  ].join("\n");
 }
