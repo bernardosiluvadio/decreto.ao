@@ -232,7 +232,7 @@ Deno.serve(async (request: Request) => {
     // Keep the official publication discoverable and return the requested
     // article text when the internal verified corpus has not indexed it yet.
     const officialSource = getKnownAngolanLegalSource(query);
-    const hasMatchingIrpsCorpusSource = references.some((reference) => /12\\/26|IRPS/i.test(String(reference.diploma) + " " + String(reference.title)));
+    const hasMatchingIrpsCorpusSource = references.some((reference) => /12\/26|IRPS/i.test(String(reference.diploma) + " " + String(reference.title)));
     if (officialSource && !hasMatchingIrpsCorpusSource) {
         try {
           const articleSources = await fetchIrpsArticleSources(query);
@@ -256,7 +256,7 @@ Deno.serve(async (request: Request) => {
           console.error("[decreto-legal-engine] IRPS article retrieval failed:", articleError instanceof Error ? articleError.message : "unknown");
           return json(request, {
             answer: buildKnownAngolanLegalAnswer(officialSource) +
-              "\\n\\n**Texto dos artigos:** A transcrição integral não ficou disponível nesta tentativa. Consulte a edição oficial do Diário da República.",
+              "\n\n**Texto dos artigos:** A transcrição integral não ficou disponível nesta tentativa. Consulte a edição oficial do Diário da República.",
             sources: [officialSource],
             sourceCount: 1,
             internalSourceCount: 0,
@@ -272,7 +272,6 @@ Deno.serve(async (request: Request) => {
           });
         }
       }
-    }
     const researchReferences = buildProviderSourceContext(references, { maxSources: 5, maxTextChars: 900 });
     const synthesisReferences = buildProviderSourceContext(references, { maxSources: 8, maxTextChars: 1400 });
     if (references.length === 0 && configuredProviders.includes("groq")) {
