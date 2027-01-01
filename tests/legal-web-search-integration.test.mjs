@@ -7,10 +7,10 @@ const edge = readFileSync(
   "utf8"
 );
 
-test("supplements the internal corpus with Groq live web research and no retired provider", () => {
+test("supplements the internal corpus with Groq live web research and keeps Gemini synthesis-only", () => {
   assert.match(edge, /buildLegalSearchQueries/);
   assert.match(edge, /groq_live_web_research/);
-  assert.doesNotMatch(edge, /gemini|google_search|openrouter/i);
+  assert.match(edge, /GEMINI_API_KEY/);\n  assert.match(edge, /provider === "gemini"/);\n  assert.doesNotMatch(edge, /google_search|openrouter/i);
   assert.match(edge, /browser_search/);
 });
 
