@@ -65,12 +65,16 @@ function findCodeArticleSequence(lines) {
 }
 
 function cleanArticleBody(lines) {
+  let skipChapterTitle = false;
   return lines
-    .filter((line) => !/^Início da Página$/i.test(line))
-    .filter((line) => !/^\d{4,5}$/.test(line))
-    .join("\n")
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
+    .filter((line) => {
+      if (/^CAPÍTULO\\s+[IVXLCDM]+$/i.test(line)) { skipChapterTitle = true; return false; }
+      if (skipChapterTitle) { skipChapterTitle = false; return false; }
+      return !/^Início da Página$/i.test(line) && !/^\\d{4,5}$/.test(line);
+    })
+    .join("\\n")
+    .replace(/[ \\t]+\\n/g, "\\n")
+    .replace(/\\n{3,}/g, "\\n\\n")
     .trim();
 }
 
